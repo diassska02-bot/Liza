@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Убежище Созвездия</title>
   <meta name="theme-color" content="#060810">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -2694,6 +2694,8 @@
     @media(max-width:480px){.meeting-progress-card{padding:15px 10px 13px}.meeting-progress-stage{height:88px;margin:0}.meeting-progress-line,.meeting-progress-fill-left,.meeting-progress-fill-right{top:39px}.meeting-progress-center{top:31px}.meeting-traveler{top:11px;min-width:48px}.meeting-traveler-star{width:38px;height:38px;font-size:1.2rem}.meeting-traveler-name{font-size:.53rem}.meeting-progress-dates{font-size:.56rem}.meeting-progress-caption{font-size:.63rem}}
 
 </style>
+  <link rel='stylesheet' href='./shelter.css'>
+  <script src='./shelter.js'></script>
 </head>
 <body class="time-night auth-pending">
   <div class="boot-screen" id="boot-screen">✦ СОЗВЕЗДИЕ ЗАГРУЖАЕТСЯ</div>
@@ -2702,16 +2704,21 @@
   <div class="auth-screen hidden" id="auth-screen">
     <div class="auth-card">
       <div class="auth-mark">✦</div>
-      <h1>Вход в Созвездие</h1>
-      <p>У каждого здесь своё место. Войди в свой аккаунт — состояние, рекорды и права больше не смешиваются.</p>
-      <input class="auth-input" id="auth-email" type="email" autocomplete="username" placeholder="Почта аккаунта">
-      <input class="auth-input" id="auth-password" type="password" autocomplete="current-password" placeholder="Пароль">
-      <button class="auth-btn" id="auth-login-btn" onclick="loginToConstellation()">Войти ✨</button>
-      <div class="auth-error" id="auth-error"></div>
+      <h1>Войти в Убежище</h1>
+      <form id="auth-form">
+        <label for="auth-email">Почта</label>
+        <input class="auth-input" id="auth-email" type="email" autocomplete="username" required>
+        <label for="auth-password">Пароль</label>
+        <input class="auth-input" id="auth-password" type="password" autocomplete="current-password" required>
+        <button class="auth-btn" id="auth-login-btn" type="submit">Войти</button>
+        <div class="auth-error" id="auth-error" role="alert"></div>
+      </form>
+      <button class="shelter-action" id="auth-demo-return" type="button" hidden onclick="shelterStartDemo()">Вернуться в предпросмотр</button>
     </div>
   </div>
 
-  <canvas id="stars-canvas"></canvas>
+  <div class="shelter-atmosphere" aria-hidden="true"></div>
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
   <div id="weather-effects" aria-hidden="true"></div>
   <div id="liza-toast" class="liza-toast" role="status" aria-live="polite"></div>
 
@@ -2732,16 +2739,17 @@
     <input class="mini-player-progress" id="mini-player-progress" type="range" min="0" max="1000" value="0">
   </div>
 
-  <div class="logout-modal" id="logout-modal">
+  <dialog class="shelter-logout-dialog" id="logout-modal" aria-labelledby="logout-title" aria-describedby="logout-description">
     <div class="site-modal-card">
-      <h2>Выйти из Убежища?</h2>
-      <p>Текущая сессия завершится, и для следующего входа снова понадобятся почта и пароль.</p>
+      <h2 id="logout-title">Выйти из Убежища?</h2>
+      <p id="logout-description">При следующем входе понадобятся почта и пароль.</p>
+      <p id="logout-error" role="alert"></p>
       <div class="modal-actions">
-        <button class="modal-btn" onclick="closeLogoutModal()">Остаться</button>
-        <button class="modal-btn danger" onclick="confirmLogoutFromConstellation()">Выйти</button>
+        <button class="modal-btn" id="logout-cancel" autofocus onclick="closeLogoutModal()">Остаться</button>
+        <button class="modal-btn danger" id="logout-confirm" onclick="confirmLogoutFromConstellation()">Выйти</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="cipher-preview-modal" id="cipher-preview-modal">
     <div class="site-modal-card">
@@ -2761,6 +2769,17 @@
     </div>
   </div>
 
+
+  <header class="edition-header" aria-label="Убежище">
+    <button class="edition-brand" onclick="switchTab('tab-home')"><span aria-hidden="true">✦</span> Убежище</button>
+    <nav class="edition-nav" aria-label="Основные разделы">
+      <button onclick="currentRole === 'admin' ? openAdminSection('inbox') : switchTab('tab-letters')">Письма</button>
+      <button onclick="switchTab('tab-calendar')">Календарь</button>
+      <button onclick="switchTab('tab-catcher')">Ловец звёзд</button>
+    </nav>
+    <button class="edition-menu" onclick="toggleSidebar()" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">☰</button>
+    <button class="edition-logout" onclick="logoutFromConstellation()">Выйти</button>
+  </header>
 
   <!-- Верхняя панель -->
   <div class="top-nav">
@@ -2798,33 +2817,31 @@
 
   <!-- Сайдбар -->
   <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-  <div class="sidebar" id="sidebar">
+  <nav class="sidebar" id="sidebar" aria-label="Все разделы" inert>
+    <button class="sidebar-close" onclick="toggleSidebar()">Закрыть меню</button>
     <button class="nav-btn active" onclick="switchTab('tab-home')">
       <span>🌌</span> Твой уголок
     </button>
-    <button class="nav-btn liza-only" onclick="switchTab('tab-cipher')">
-      <span>🔑</span> Ввести шифр <span class="nav-badge" id="ciphers-nav-new">NEW</span>
+    <button class="nav-btn" onclick="switchTab('tab-cipher')">
+      <span>🔑</span> Книга тайн <span class="nav-badge" id="ciphers-nav-new">Новое</span>
     </button>
-    <button class="nav-btn liza-only" onclick="switchTab('tab-support')">
-      <span>💊</span> Аптечка тепла
-    </button>
+    <button class="nav-btn" onclick="switchTab('tab-share')"><span>＋</span> Добавить</button>
+    <button class="nav-btn liza-only" onclick="switchTab('tab-comfort')"><span aria-hidden="true">✦</span> Открыть, когда…</button>
     <button class="nav-btn" onclick="switchTab('tab-coupons')">
       <span>🎟️</span> Купоны желаний
     </button>
     <button class="nav-btn liza-only" onclick="switchTab('tab-letters')">
       <span>✉️</span> Письма Созвездию
     </button>
-    <button class="nav-btn liza-only" onclick="switchTab('tab-crystal')">
-      <span>🔮</span> Оракул чувств
-    </button>
+
     <button class="nav-btn" onclick="switchTab('tab-catcher')">
       <span>⭐</span> Ловец звёзд
     </button>
     <button class="nav-btn" onclick="switchTab('tab-poems')">
-      <span>📜</span> Свиток стихов <span class="nav-badge" id="poems-nav-new">NEW</span>
+      <span>📜</span> Свиток стихов <span class="nav-badge" id="poems-nav-new">Новое</span>
     </button>
     <button class="nav-btn" onclick="switchTab('tab-songs')">
-      <span>🎵</span> Архив песен <span class="nav-badge" id="songs-nav-new">NEW</span>
+      <span>🎵</span> Архив песен <span class="nav-badge" id="songs-nav-new">Новое</span>
     </button>
     <button class="nav-btn" onclick="switchTab('tab-gallery')">
       <span>🌠</span> Галерея звёзд
@@ -2835,7 +2852,7 @@
     <button class="nav-btn admin-only" id="admin-nav-btn" onclick="switchTab('tab-admin')">
       <span>⚙️</span> Панель Созвездия
     </button>
-  </div>
+  </nav>
 
   <div class="gallery-viewer" id="gallery-viewer" onclick="galleryViewerBackdrop(event)">
     <div class="gallery-viewer-inner">
@@ -2855,6 +2872,31 @@
     <!-- 1. ТВОЙ УГОЛОК (ГЛАВНАЯ) -->
     <div class="tab-content active" id="tab-home">
       <div class="card home-card">
+        <section class="edition-home liza-only" aria-labelledby="edition-greeting">
+          <div class="edition-hero edition-hero-heart">
+            <div class="edition-hero-photo" aria-hidden="true"></div>
+            <div class="edition-hero-copy">
+              <p id="edition-hero-caption" hidden>Письмо от Диаса</p>
+              <h1 id="edition-greeting">Привет, Лиза.</h1>
+              <button class="edition-primary" id="edition-hero-action" onclick="shelterHeroOpen()"><span>Открыть, когда…</span><span class="edition-chevron" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="edition-home-strip">
+            <details class="edition-weather" aria-label="Погода и время">
+              <summary><span class="edition-weather-summary"></span><span class="edition-weather-label">Прогноз</span></summary>
+              <div class="edition-weather-detail">
+                <p><strong>Дедовск</strong><span id="dedovsk-forecast">Загружаю прогноз…</span></p>
+                <p><strong>Алматы</strong><span id="almaty-forecast">Загружаю прогноз…</span></p>
+              </div>
+            </details>
+            <button class="edition-text-button" onclick="switchTab('tab-comfort')">Открыть, когда… <span class="edition-chevron" aria-hidden="true"></span></button>
+          </div>
+        </section>
+        <nav class="edition-destinations liza-only" aria-label="Быстрые переходы">
+          <button onclick="switchTab('tab-letters')"><span class="edition-destination-icon" aria-hidden="true">✉</span>Письма<span class="edition-chevron" aria-hidden="true"></span></button>
+          <button onclick="switchTab('tab-calendar')"><span class="edition-destination-icon" aria-hidden="true">♡</span>До встречи<span class="edition-chevron" aria-hidden="true"></span></button>
+          <button onclick="switchTab('tab-catcher')"><span class="edition-destination-icon" aria-hidden="true">✧</span>Ловец звёзд<span class="edition-chevron" aria-hidden="true"></span></button>
+        </nav>
         <div class="home-kicker">Личное пространство Лизы</div>
         <h1 id="greeting-title">Добро пожаловать, Лиза ✨</h1>
         <p class="subtitle home-subtitle">Здесь спокойно, тепло и можно просто побыть собой.</p>
@@ -2881,37 +2923,61 @@
           <div class="constellation-pulse" id="constellation-pulse"></div>
         </div>
 
+        <div class="shelter-first liza-only">
+          <button class="shelter-invite" onclick="switchTab('tab-comfort')">
+            <span class="shelter-star" aria-hidden="true">✦</span>
+            <span><strong>Открыть, когда…</strong><small>Послания от Диаса для разных моментов</small></span>
+            <span class="edition-chevron" aria-hidden="true"></span>
+          </button>
+          <nav class="shelter-shortcuts" aria-label="Быстрые переходы">
+            <button onclick="switchTab('tab-letters')">Письма</button>
+            <button onclick="switchTab('tab-calendar')">До встречи</button>
+            <button onclick="switchTab('tab-catcher')">Ловец звёзд</button>
+      <button onclick="switchTab('tab-share')">Добавить</button>
+          </nav>
+        </div>
+        <div class="home-bottom-card home-activity-card">
+          <div class="activity-heading">
+            <span>✦</span>
+            <div>
+              <strong id="activity-title">Сегодня для тебя</strong>
+              <small id="activity-subtitle">Новое и важное внутри убежища</small>
+            </div>
+          </div>
+          <div class="activity-list" id="home-activity-list"><div class="activity-row"><span>✨</span><span>Загружаю новое...</span></div></div>
+        </div>
+        <button class="edition-recent-memory liza-only" id="home-recent-memory" hidden onclick="openRecentGalleryMemory()">
+          <span class="recent-memory-image" aria-hidden="true"></span>
+          <span><small>Последнее воспоминание</small><strong></strong><time></time></span>
+          <span class="edition-chevron" aria-hidden="true"></span>
+        </button>
         <div class="home-section-title" id="home-section-title">Твоё пространство</div>
         <div class="admin-command-grid admin-dashboard-only">
-          <button class="admin-command-card primary" onclick="openAdminSection('ciphers')"><span class="admin-command-icon">🔑</span><span class="admin-command-copy"><b>Шифры</b><small>создавать, проверять и редактировать</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="openAdminSection('inbox')"><span class="admin-command-icon">💌</span><span class="admin-command-copy"><b>Письма Лизы</b><small>входящие послания</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-songs')"><span class="admin-command-icon">🎵</span><span class="admin-command-copy"><b>Песни</b><small>архив и плеер</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-poems')"><span class="admin-command-icon">📜</span><span class="admin-command-copy"><b>Стихи</b><small>личный сборник</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-coupons')"><span class="admin-command-icon">🎟️</span><span class="admin-command-copy"><b>Купоны</b><small>желания для вас двоих</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-catcher')"><span class="admin-command-icon">⭐</span><span class="admin-command-copy"><b>Ловец звёзд</b><small id="admin-score-meta">рекорд: 0</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-gallery')"><span class="admin-command-icon">🌠</span><span class="admin-command-copy"><b>Галерея звёзд</b><small>альбомы, фото и видео</small></span><span class="admin-command-arrow">→</span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-calendar')"><span class="admin-command-icon">🗓️</span><span class="admin-command-copy"><b>Календарь</b><small>живой отсчёт до встречи</small></span><span class="admin-command-arrow">→</span></button>
+          <button class="admin-command-card primary" onclick="openAdminSection('ciphers')"><span class="admin-command-icon">🔑</span><span class="admin-command-copy"><b>Шифры</b><small>создавать, проверять и редактировать</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="openAdminSection('inbox')"><span class="admin-command-icon">💌</span><span class="admin-command-copy"><b>Письма Лизы</b><small>входящие послания</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-songs')"><span class="admin-command-icon">🎵</span><span class="admin-command-copy"><b>Песни</b><small>архив и плеер</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-poems')"><span class="admin-command-icon">📜</span><span class="admin-command-copy"><b>Стихи</b><small>личный сборник</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-coupons')"><span class="admin-command-icon">🎟️</span><span class="admin-command-copy"><b>Купоны</b><small>желания для вас двоих</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-catcher')"><span class="admin-command-icon">⭐</span><span class="admin-command-copy"><b>Ловец звёзд</b><small id="admin-score-meta">рекорд: 0</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-gallery')"><span class="admin-command-icon">🌠</span><span class="admin-command-copy"><b>Галерея звёзд</b><small>альбомы, фото и видео</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" onclick="switchTab('tab-calendar')"><span class="admin-command-icon">🗓️</span><span class="admin-command-copy"><b>Календарь</b><small>живой отсчёт до встречи</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
         </div>
 
         <div class="hub-grid">
           <div class="hub-item liza-only" onclick="switchTab('tab-cipher')">
-            <div class="gold-badge" id="hub-cipher-new">NEW</div>
+            <div class="gold-badge" id="hub-cipher-new">Новое</div>
             <div class="hub-icon">🔑</div><div class="hub-title">Шифры</div><div class="hub-meta" id="hub-cipher-meta">секреты ждут</div>
           </div>
           <div class="hub-item admin-home-only" onclick="openAdminSection('ciphers')">
             <div class="hub-icon">🔑</div><div class="hub-title">Управление шифрами</div><div class="hub-meta">добавить или удалить</div>
           </div>
           <div class="hub-item liza-only" onclick="switchTab('tab-letters')">
-            <div class="gold-badge" id="hub-unread-badge">NEW</div><div class="hub-icon">✉️</div><div class="hub-title">Письма</div><div class="hub-meta" id="hub-letters-meta">тайный ящик</div>
+            <div class="gold-badge" id="hub-unread-badge">Новое</div><div class="hub-icon">✉️</div><div class="hub-title">Письма</div><div class="hub-meta" id="hub-letters-meta">тайный ящик</div>
           </div>
           <div class="hub-item admin-home-only" onclick="openAdminSection('inbox')">
-            <div class="gold-badge" id="hub-admin-unread-badge">NEW</div><div class="hub-icon">💌</div><div class="hub-title">Письма Лизы</div><div class="hub-meta">входящие послания</div>
+            <div class="gold-badge" id="hub-admin-unread-badge">Новое</div><div class="hub-icon">💌</div><div class="hub-title">Письма Лизы</div><div class="hub-meta">входящие послания</div>
           </div>
-          <div class="hub-item liza-only" onclick="switchTab('tab-crystal')">
-            <div class="hub-icon">🔮</div>
-            <div class="hub-title">Оракул</div>
-            <div class="hub-meta">узнать послание</div>
-          </div>
+
           <div class="hub-item" onclick="switchTab('tab-catcher')">
             <div class="hub-icon">⭐</div>
             <div class="hub-title">Ловец звёзд</div>
@@ -2920,11 +2986,7 @@
         </div>
 
         <div class="home-quick-grid">
-          <div class="hub-item liza-only" onclick="switchTab('tab-support')">
-            <div class="hub-icon">💊</div>
-            <div class="hub-title">Аптечка тепла</div>
-            <div class="hub-meta">если нужен уют</div>
-          </div>
+
           <div class="hub-item" onclick="switchTab('tab-coupons')">
             <div class="hub-icon">🎟️</div>
             <div class="hub-title">Купоны</div>
@@ -2947,23 +3009,15 @@
           </div>
         </div>
 
-        <div class="home-bottom-card home-activity-card">
-          <div class="activity-heading">
-            <span>✦</span>
-            <div>
-              <strong id="activity-title">Сегодня для тебя</strong>
-              <small id="activity-subtitle">Новое и важное внутри убежища</small>
-            </div>
-          </div>
-          <div class="activity-list" id="home-activity-list"><div class="activity-row"><span>✨</span><span>Загружаю новое...</span></div></div>
-        </div>
       </div>
     </div>
 
+    <section class="tab-content liza-only" id="tab-comfort"></section>
     <!-- 2. ВВОД ШИФРА И КНИГА ОТКРЫТЫХ ТАЙН -->
-    <div class="tab-content liza-only" id="tab-cipher">
+    <section class="tab-content" id="tab-share"></section>
+    <div class="tab-content" id="tab-cipher">
       <div class="card" id="cipher-main-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         
         <div class="subtabs-bar">
           <button class="subtab-btn active" id="btn-subtab-input" onclick="switchCipherSubtab('input')">🔑 Ввести шифр</button>
@@ -2974,9 +3028,9 @@
         <div id="cipher-input-section">
           <div class="protocol-tag" id="q-tag">Шифр Созвездия</div>
           <h1 id="q-title">Введи шестизначный код</h1>
-          <p class="subtitle" id="q-desc">Без вопросов и проверок — только сам ключ.</p>
+          <p class="subtitle" id="q-desc">Выбери послание в «Книге тайн» и введи код.</p>
           <div class="input-group cipher-direct-box" id="input-container">
-            <input type="text" inputmode="numeric" pattern="[0-9]*" id="secret-code" maxlength="6" placeholder="______" autocomplete="off">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="secret-code" aria-label="Шестизначный код" maxlength="6" placeholder="______" autocomplete="off">
           </div>
           <button class="submit-btn" id="submit-btn" onclick="checkFinalCode()">Расшифровать</button>
           <div class="error-msg" id="error-msg">Координаты шифра неверны</div>
@@ -2995,7 +3049,7 @@
       <div class="letter-wrapper" id="letter-screen">
         <div class="letter-card" id="main-letter-card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <button class="back-btn" style="margin-bottom:0;" onclick="closeCipherLetterView()">← К разделу шифров</button>
+            <button class="back-btn" style="margin-bottom:0;" onclick="closeCipherLetterView()">К разделу шифров</button>
             <button class="theme-toggle-btn" onclick="toggleGlobalScrollTheme()">🌙 Тёмная</button>
           </div>
           <div class="letter-header" id="letter-header-text">Послание Созвездия</div>
@@ -3016,7 +3070,7 @@
           <div class="letter-signature" style="color: #F59E0B;">
             Навсегда твой ✨
           </div>
-          <button class="back-btn" style="margin-top: 18px; width: 100%; justify-content: center;" onclick="backToMainLetter()">← Вернуться к письму</button>
+          <button class="back-btn" style="margin-top: 18px; width: 100%; justify-content: center;" onclick="backToMainLetter()">Вернуться к письму</button>
         </div>
       </div>
     </div>
@@ -3024,7 +3078,7 @@
     <!-- 3. АПТЕЧКА НАСТРОЕНИЯ -->
     <div class="tab-content liza-only" id="tab-support">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Генератор тепла</div>
         <h1>Аптечка настроения</h1>
         <p class="subtitle">Если на душе тяжело или нужно выдохнуть — нажми на кнопку:</p>
@@ -3042,11 +3096,12 @@
     <!-- 4. КУПОНЫ И ЖЕЛАНИЯ -->
     <div class="tab-content" id="tab-coupons">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">8 личных желаний</div>
         <h1>Купоны желаний</h1>
-        <p class="subtitle" id="coupon-intro">У каждого свой набор из восьми купонов. Использованный купон погашается один раз.</p>
+        <p class="subtitle" id="coupon-intro">У каждого свой набор. После использования купон вернётся в дату, указанную на карточке.</p>
         <div class="coupon-owner-head"><b id="coupon-owner-title">Мои купоны</b><span class="coupon-counter" id="coupon-counter">8 из 8</span></div>
+        <p id="coupon-status" role="status"></p>
         <div id="coupons-container"></div>
       </div>
     </div>
@@ -3054,18 +3109,20 @@
     <!-- 5. ПИСЬМА СОЗВЕЗДИЮ -->
     <div class="tab-content liza-only" id="tab-letters">
       <div class="card" id="letters-main-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Тайный ящик</div>
         <h1>Письма Созвездию</h1>
-        <p class="subtitle">Напиши всё, чем хочешь поделиться, и я обязательно прочитаю:</p>
-
-        <textarea class="letter-input-box" id="liza-letter-text" placeholder="Дорогое Созвездие, хочу рассказать тебе..."></textarea>
-        <button class="submit-btn" onclick="sendLetterToConstellation()">Отправить Созвездию ✨</button>
+        <button class="shelter-action" id="letter-compose-toggle" aria-expanded="false" aria-controls="letter-compose" onclick="toggleLetterCompose()">Написать</button>
+        <form id="letter-compose" hidden onsubmit="event.preventDefault(); sendLetterToConstellation()">
+          <textarea class="letter-input-box" id="liza-letter-text" aria-label="Текст письма" placeholder="Дорогое Созвездие, хочу рассказать тебе..." required></textarea>
+          <button class="submit-btn" type="submit" id="letter-send">Отправить письмо</button>
+          <p id="letter-send-status" role="status"></p>
+        </form>
 
         <div style="margin-top: 20px;">
           <div class="subtabs-bar">
-            <button class="subtab-btn active" id="tab-btn-replies" onclick="switchLettersFeed('replies')">✨ Ответы Созвездия</button>
-            <button class="subtab-btn" id="tab-btn-outbox" onclick="switchLettersFeed('outbox')">💌 Мои письма</button>
+            <button class="subtab-btn active" id="tab-btn-replies" aria-pressed="true" onclick="switchLettersFeed('replies')">Входящие</button>
+            <button class="subtab-btn" id="tab-btn-outbox" aria-pressed="false" onclick="switchLettersFeed('outbox')">Отправленные</button>
           </div>
           <div id="letters-feed-container"></div>
         </div>
@@ -3074,7 +3131,7 @@
       <!-- Свиток просмотра письма -->
       <div class="scroll-view-card" id="letter-scroll-reader">
         <div class="scroll-view-header">
-          <button class="back-btn" style="margin-bottom:0;" onclick="closeLetterReader()">← К списку писем</button>
+          <button class="back-btn" style="margin-bottom:0;" onclick="closeLetterReader()">К списку писем</button>
           <div style="display:flex; align-items:center; gap:8px;">
             <button class="theme-toggle-btn" onclick="toggleGlobalScrollTheme()">🌙 Тёмная</button>
             <span style="font-size:0.8rem; color:#F59E0B;" id="reader-author-tag">Послание</span>
@@ -3089,7 +3146,7 @@
     <!-- 6. ОРАКУЛ ЧУВСТВ -->
     <div class="tab-content liza-only" id="tab-crystal">
       <div class="card" id="crystal-main-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Оракул чувств</div>
         <h1>Оракул Созвездия</h1>
         <p class="subtitle">Нажми на кристалл, чтобы зарядить его и узнать предсказание:</p>
@@ -3103,7 +3160,7 @@
       <!-- Свиток предсказания -->
       <div class="scroll-view-card" id="crystal-scroll-view">
         <div class="scroll-view-header">
-          <button class="back-btn" style="margin-bottom:0;" onclick="closeCrystalScroll()">← К кристаллу</button>
+          <button class="back-btn" style="margin-bottom:0;" onclick="closeCrystalScroll()">К кристаллу</button>
           <button class="theme-toggle-btn" onclick="toggleGlobalScrollTheme()">🌙 Тёмная</button>
         </div>
         <div class="scroll-view-title" style="text-align:center;">Послание Оракула</div>
@@ -3115,7 +3172,7 @@
     <!-- 7. ЛОВЕЦ ЗВЁЗД -->
     <div class="tab-content" id="tab-catcher">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Мини-аркада</div>
         <h1>Ловец звёзд</h1>
         
@@ -3128,15 +3185,15 @@
         <div class="shared-score-line" id="shared-score-line">Общий рекорд загружается…</div>
 
         <div class="star-catcher-box" id="star-catcher-box"></div>
-        <button class="submit-btn" id="game-start-btn" onclick="startGame()">Начать охоту за звёздами ⭐</button>
+        <button class="submit-btn" id="game-start-btn" onclick="startGame(this.dataset.resume==='true')">Начать раунд</button>
       </div>
     </div>
 
     <!-- 8. СТИХИ -->
     <div class="tab-content" id="tab-poems">
       <div class="card" id="poems-list-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
-        
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
+        <h1>Свиток стихов</h1>
         <div class="poem-filter-bar">
           <div class="protocol-tag" style="margin-bottom:0;"><span id="poem-count-label">Сборник стихов</span></div>
           <button class="fav-filter-btn" id="fav-toggle-btn" onclick="toggleFavFilter()">
@@ -3144,12 +3201,14 @@
           </button>
         </div>
 
+        <input id="poem-search" type="search" aria-label="Поиск по названию стихотворения" placeholder="Найти по названию" oninput="renderPoemsList()">
+        <p id="poems-status" role="status"></p>
         <div id="poems-list-container"></div>
       </div>
 
       <div class="scroll-view-card" id="poem-scroll-view">
         <div class="scroll-view-header">
-          <button class="back-btn" style="margin-bottom:0;" onclick="closePoemScroll()">← К списку стихов</button>
+          <button class="back-btn" style="margin-bottom:0;" onclick="closePoemScroll()">К списку стихов</button>
           <div style="display:flex; align-items:center; gap:8px;">
             <button class="theme-toggle-btn" onclick="toggleGlobalScrollTheme()">🌙 Тёмная</button>
             <button class="heart-btn" title="Реакция ✨" onclick="reactCurrentPoem('✨')">✨</button>
@@ -3179,14 +3238,16 @@
     <!-- 9. АРХИВ ПЕСЕН -->
     <div class="tab-content" id="tab-songs">
       <div class="card" id="songs-list-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Музыкальный архив</div>
         <h1>Архив песен</h1>
         <p class="subtitle">Песни Созвездия — с обложками и отдельным плеером.</p>
+        <button class="shelter-action" type="button" id="songs-continue" hidden onclick="resumeSavedSong()">Продолжить слушать</button>
+        <p id="songs-status" role="status"></p>
         <div class="song-grid" id="songs-list-container"></div>
       </div>
       <div class="card player-card" id="song-player-card" style="display:none;">
-        <button class="back-btn" onclick="closeSongPlayer()">← К архиву песен</button>
+        <button class="back-btn" onclick="closeSongPlayer()">К архиву песен</button>
         <div id="player-cover-wrap"></div>
         <div class="player-title" id="player-title">—</div>
         <div class="player-caption" id="player-caption"></div>
@@ -3210,13 +3271,13 @@
     <!-- 10. ГАЛЕРЕЯ ЗВЁЗД -->
     <div class="tab-content" id="tab-gallery">
       <div class="card" id="gallery-albums-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
         <div class="protocol-tag">Архив воспоминаний</div>
         <h1>Галерея звёзд</h1>
         <div class="gallery-album-grid" id="gallery-album-grid"><div class="gallery-empty">Загружаю созвездия…</div></div>
       </div>
       <div class="card" id="gallery-album-card" style="display:none">
-        <button class="back-btn" onclick="closeGalleryAlbum()">← Ко всем созвездиям</button>
+        <button class="back-btn" onclick="closeGalleryAlbum()">Ко всем созвездиям</button>
         <div class="protocol-tag">Созвездие воспоминаний</div>
         <h1 id="gallery-open-title">—</h1>
         <div class="gallery-media-grid" id="gallery-media-grid"></div>
@@ -3226,19 +3287,15 @@
     <!-- 11. КАЛЕНДАРЬ СОЗВЕЗДИЯ -->
     <div class="tab-content" id="tab-calendar">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Назад в Твой уголок</button>
-        <div class="protocol-tag">Точка сближения</div>
-        <h1>Календарь Созвездия</h1>
-
+        <button class="back-btn edition-calendar-back" onclick="switchTab('tab-home')">Твой уголок</button>
         <div class="countdown-shell">
-          <div class="countdown-label" id="countdown-label">До нашей встречи осталось</div>
+          <h1 id="countdown-label">До нашей встречи</h1>
+          <div class="meeting-target-line" id="meeting-target-line"><b>16 апреля 2027</b> · Москва</div>
           <div class="countdown-grid">
             <div class="countdown-unit"><span class="countdown-number" id="countdown-days">000</span><span class="countdown-name">дней</span></div>
             <div class="countdown-unit"><span class="countdown-number" id="countdown-hours">00</span><span class="countdown-name">часов</span></div>
             <div class="countdown-unit"><span class="countdown-number" id="countdown-minutes">00</span><span class="countdown-name">минут</span></div>
-            <div class="countdown-unit"><span class="countdown-number" id="countdown-seconds">00</span><span class="countdown-name">секунд</span></div>
           </div>
-          <div class="meeting-target-line" id="meeting-target-line"><b>16 апреля 2027</b> · Москва</div>
         </div>
 
         <div class="meeting-progress-card" id="meeting-progress-card">
@@ -3250,7 +3307,7 @@
             <div class="meeting-progress-line"></div>
             <div class="meeting-progress-fill-left" id="meeting-progress-fill-left"></div>
             <div class="meeting-progress-fill-right" id="meeting-progress-fill-right"></div>
-            <div class="meeting-progress-center" title="Точка встречи">♥</div>
+            <div class="meeting-progress-center" title="Точка встречи">♡</div>
             <div class="meeting-traveler meeting-traveler-left" id="meeting-progress-dias">
               <div class="meeting-traveler-star">✦</div><span class="meeting-traveler-name">Диас</span>
             </div>
@@ -3263,14 +3320,16 @@
         </div>
 
         <div class="calendar-card">
+          <div class="edition-month">
           <div class="calendar-head">
-            <button onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц">←</button>
+            <button onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц"><span class="edition-chevron is-back" aria-hidden="true"></span></button>
             <div class="calendar-month-title" id="calendar-month-title">—</div>
-            <button onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц">→</button>
+            <button onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц"><span class="edition-chevron" aria-hidden="true"></span></button>
           </div>
           <div class="calendar-weekdays"><div class="calendar-weekday">Пн</div><div class="calendar-weekday">Вт</div><div class="calendar-weekday">Ср</div><div class="calendar-weekday">Чт</div><div class="calendar-weekday">Пт</div><div class="calendar-weekday">Сб</div><div class="calendar-weekday">Вс</div></div>
           <div class="calendar-days" id="constellation-calendar-days"></div>
           <div class="calendar-jump"><button class="mini-action" onclick="jumpCalendarToday()">Сегодня</button><button class="mini-action" onclick="jumpCalendarMeeting()">★ К встрече</button></div>
+          </div>
           <div class="calendar-reminder-panel" id="calendar-reminder-panel">
             <div class="calendar-reminder-head">
               <div>
@@ -3292,11 +3351,12 @@
     <!-- 10. ПАНЕЛЬ СОЗВЕЗДИЯ (АДМИНКА) -->
     <div class="tab-content" id="tab-admin">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">← Выйти из режима Созвездия</button>
+        <button class="back-btn" onclick="switchTab('tab-home')">Выйти из режима Созвездия</button>
         <div class="protocol-tag" style="color:#10B981;">Командный центр</div>
         <h1 style="color:#10B981;">Панель Созвездия</h1>
 
         <div class="admin-tab-bar">
+          <button class="admin-tab-btn" id="atab-btn-comfort" onclick="switchAdminTab('comfort')">✦ Послания</button>
           <button class="admin-tab-btn active" id="atab-btn-dash" onclick="switchAdminTab('dash')">⚡ Дашборд</button>
           <button class="admin-tab-btn" id="atab-btn-inbox" onclick="switchAdminTab('inbox')">💌 Письма Лизы</button>
           <button class="admin-tab-btn" id="atab-btn-reply" onclick="switchAdminTab('reply')">✍️ Ответить</button>
@@ -3307,6 +3367,7 @@
           <button class="admin-tab-btn" id="atab-btn-calendar" onclick="switchAdminTab('calendar')">🗓️ Календарь</button>
         </div>
 
+        <section id="admin-sec-comfort" style="display:none"></section>
         <!-- 1. Дашборд -->
         <div id="admin-sec-dash">
           <div class="admin-grid">
@@ -3371,7 +3432,7 @@
           <input class="admin-form-input" id="admin-cipher-secret-image" type="file" accept="image/*">
           <button class="submit-btn" id="admin-cipher-save-btn" style="background:linear-gradient(135deg,#10B981,#059669);margin-bottom:8px;" onclick="adminPublishCipher()">Добавить шифр 🔑</button>
           <button class="mini-action" id="admin-cipher-cancel-btn" style="display:none;margin-bottom:8px;" onclick="cancelCipherEdit()">Отменить редактирование</button>
-          <div class="role-note">Новый шифр даст Лизе уведомление. Ты можешь открыть предпросмотр, отредактировать или удалить любой шифр.</div>
+          <div class="role-note">Лиза получит уведомление о новом шифре. Здесь можно управлять своими шифрами.</div>
           <div class="cipher-admin-list" id="admin-cipher-list"></div>
         </div>
 
@@ -3409,7 +3470,7 @@
     const SUPABASE_URL = "https://etpgsduknslmocyvdist.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_GDqeQlkJLs5Gv883Fz0fXw_fyIIsEUM";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = shelterDemo ? null : window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUser = null;
     let currentProfile = null;
     let currentRole = 'user';
@@ -3427,7 +3488,7 @@
     function escapeHtml(v='') { return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); }
 
     function authConfigured() {
-      return !SUPABASE_URL.includes('PASTE_YOUR_') && !SUPABASE_ANON_KEY.includes('PASTE_YOUR_');
+      return Boolean(sb) && !SUPABASE_URL.includes('PASTE_YOUR_') && !SUPABASE_ANON_KEY.includes('PASTE_YOUR_');
     }
 
     function setAuthError(message='') {
@@ -3436,34 +3497,69 @@
     }
 
     async function loginToConstellation() {
+      const btn = document.getElementById('auth-login-btn');
+      if (btn.disabled) return;
+      if (shelterDemo) {
+        setAuthError('Это предпросмотр. Рабочие данные здесь не нужны.');
+        return;
+      }
       if (!authConfigured()) {
-        setAuthError('Сначала вставь SUPABASE_URL и SUPABASE_ANON_KEY в код.');
+        setAuthError('Вход пока недоступен.');
         return;
       }
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       if (!email || !password) return setAuthError('Введи почту и пароль.');
-      const btn = document.getElementById('auth-login-btn');
-      btn.disabled = true; btn.textContent = 'Проверяю координаты…';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false; btn.textContent = 'Войти ✨';
-      if (error) setAuthError('Не удалось войти: ' + error.message);
+      setAuthError('');
+      btn.disabled = true;
+      btn.textContent = 'Входим…';
+      try {
+        const {error} = await sb.auth.signInWithPassword({email,password});
+        if (!error) return;
+        setAuthError(error.code==='invalid_credentials' ? 'Проверь почту и пароль.' :
+          'Не удалось войти. Проверь подключение и попробуй снова.');
+      } catch {
+        setAuthError('Не удалось подключиться. Попробуй снова.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+      }
     }
 
     function logoutFromConstellation() {
-      document.getElementById('logout-modal')?.classList.add('show');
+      const dialog=document.getElementById('logout-modal');
+      if(dialog.open)return;
+      document.getElementById('logout-error').textContent='';
+      dialog.showModal();
     }
     function closeLogoutModal() {
-      document.getElementById('logout-modal')?.classList.remove('show');
+      document.getElementById('logout-modal').close();
     }
     async function confirmLogoutFromConstellation() {
-      closeLogoutModal();
-      savePlayerState(true);
-      await markPresence(false);
-      if (realtimeChannel) { await sb.removeChannel(realtimeChannel); realtimeChannel = null; }
-      if (realtimeV3) { await sb.removeChannel(realtimeV3); realtimeV3 = null; }
-      clearInterval(presenceTimer);
-      await sb.auth.signOut();
+      const button=document.getElementById('logout-confirm');
+      const cancel=document.getElementById('logout-cancel');
+      if(button.disabled)return;
+      if(shelterDemo){closeLogoutModal();showAuthScreen();return;}
+      button.disabled=true;
+      cancel.disabled=true;
+      try {
+        savePlayerState(true);
+        pauseStarGame();
+        await markPresence(false);
+        const {error}=await sb.auth.signOut();
+        if(error)throw error;
+        const channels=[realtimeChannel,realtimeV3].filter(Boolean);
+        realtimeChannel=realtimeV3=null;
+        clearInterval(presenceTimer);
+        closeLogoutModal();
+        await Promise.allSettled(channels.map(channel=>sb.removeChannel(channel)));
+      } catch {
+        document.getElementById('logout-error').textContent='Не удалось выйти. Попробуй снова.';
+        markPresence(true).catch(console.warn);
+      } finally {
+        button.disabled=false;
+        cancel.disabled=false;
+      }
     }
 
     async function loadOwnProfile(user) {
@@ -3509,13 +3605,18 @@
       presenceTimer = setInterval(() => markPresence(true), 45000);
       updateGameHighScoreUI(); updateLastVisitText(); updateHomeActivity(); saveLastVisit();
       appBootedUserId = currentUser.id;
+      shelterRefresh();
       restoreSavedPlace();
     }
 
     async function showAuthScreen() {
+      if (currentUser) pauseStarGame();
+      document.getElementById('song-audio').pause();
       currentUser = null; currentProfile = null; currentRole = 'user';
       document.body.classList.remove('role-admin');
       document.body.classList.add('auth-pending');
+      document.getElementById('auth-password').value='';
+      document.getElementById('auth-demo-return').hidden=!shelterDemo;
       document.getElementById('boot-screen')?.classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
     }
@@ -3525,18 +3626,24 @@
       await sb.from('profiles').update({ online, last_seen: new Date().toISOString() }).eq('id', currentUser.id);
     }
 
-    window.addEventListener('pagehide', () => { if (currentUser) markPresence(false); });
-    document.getElementById('auth-password').addEventListener('keyup', e => { if (e.key === 'Enter') loginToConstellation(); });
+    window.addEventListener('pagehide', () => { if (currentUser && !shelterDemo) markPresence(false); });
+    document.getElementById('auth-form').addEventListener('submit',event=>{
+      event.preventDefault();
+      loginToConstellation();
+    });
+    document.getElementById('logout-modal').addEventListener('cancel',event=>{
+      if(document.getElementById('logout-confirm').disabled)event.preventDefault();
+    });
 
-    sb.auth.onAuthStateChange((_event, session) => {
+    if (!shelterDemo && sb) sb.auth.onAuthStateChange((_event, session) => {
       setTimeout(async () => {
         try {
-          if (!authConfigured()) { await showAuthScreen(); setAuthError('Вставь настройки Supabase в две строки в коде.'); return; }
+          if (!authConfigured()) { await showAuthScreen(); setAuthError('Вход пока недоступен.'); return; }
           if (session?.user) await bootAuthenticatedApp(session);
           else await showAuthScreen();
         } catch (e) {
           console.error(e);
-          setAuthError('Ошибка загрузки профиля. Проверь SQL-настройку Supabase.');
+          setAuthError('Не удалось загрузить профиль. Попробуй войти снова.');
           await showAuthScreen();
         }
       }, 0);
@@ -3605,22 +3712,31 @@
       }
     }
 
-    function spawnMeteor() {
-      meteors.push({
-        x: Math.random() * canvas.width * 1.2,
-        y: -50,
-        length: Math.random() * 70 + 40,
-        speed: Math.random() * 6 + 5,
-        angle: Math.PI / 4,
-        alpha: 1
-      });
-      setTimeout(spawnMeteor, Math.random() * 4000 + 3500);
+    const skyReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function spawnMeteor(reschedule = true) {
+      if (!skyReducedMotion.matches && !document.hidden) {
+        const edition = Boolean(document.body.dataset.edition);
+        const fromLeft = Math.random() < .5;
+        meteors.push({
+          x: edition ? canvas.width * (fromLeft ? .08 : .92) : Math.random() * canvas.width * 1.2,
+          y: edition ? Math.random() * canvas.height * .36 - 10 : -50,
+          length: Math.random() * 70 + 40,
+          speed: Math.random() * 6 + 5,
+          angle: edition ? (fromLeft ? Math.PI * .58 : Math.PI * .42) : Math.PI / 4,
+          alpha: 1
+        });
+      }
+      if (reschedule) setTimeout(spawnMeteor, Math.random() * 4000 + 3500);
     }
 
     function renderLoop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      requestAnimationFrame(renderLoop);
+      if (skyReducedMotion.matches) return;
 
-      for (let i = 0; i < stars.length; i++) {
+      const edition = Boolean(document.body.dataset.edition);
+      for (let i = 0; !edition && i < stars.length; i++) {
         for (let j = i + 1; j < stars.length; j++) {
           const dx = stars[i].x - stars[j].x;
           const dy = stars[i].y - stars[j].y;
@@ -3642,7 +3758,7 @@
         const currentAlpha = Math.abs(Math.sin(star.alpha));
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${currentAlpha * 0.85})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${currentAlpha * (edition ? .36 : .85)})`;
         ctx.fill();
       });
 
@@ -3652,7 +3768,7 @@
         m.y += Math.sin(m.angle) * m.speed;
         m.alpha -= 0.01;
 
-        if (m.alpha <= 0 || m.x > canvas.width + 100 || m.y > canvas.height + 100) {
+        if (m.alpha <= 0 || m.x < -100 || m.x > canvas.width + 100 || m.y > canvas.height + 100) {
           meteors.splice(i, 1);
         } else {
           ctx.save();
@@ -3691,7 +3807,6 @@
         }
       }
 
-      requestAnimationFrame(renderLoop);
     }
 
     initCanvasDimensions();
@@ -3704,7 +3819,7 @@
       if (code <= 3) return '⛅';
       if (code <= 48) return '🌫️';
       if (code <= 67) return '🌧️';
-      if (code <= 77) return '❄️';
+      if (code <= 77 || code === 85 || code === 86) return '❄️';
       if (code <= 82) return '🌦️';
       return '⛈️';
     }
@@ -3716,8 +3831,9 @@
       if (code === 3) return 'облачно';
       if (code >= 45 && code <= 48) return 'туман';
       if (code >= 51 && code <= 67) return 'дождь';
-      if (code >= 71 && code <= 77) return 'снег';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'снег';
       if (code >= 80 && code <= 82) return 'ливень';
+      if (code >= 95) return 'гроза';
       return 'неустойчивая погода';
     }
 
@@ -3748,20 +3864,20 @@
       }
     }
 
-    function setWeatherTheme(code) {
-      document.body.classList.remove('weather-clear', 'weather-cloudy', 'weather-fog', 'weather-rain', 'weather-snow');
-      if (code === 0 || code === 1) document.body.classList.add('weather-clear');
-      else if (code >= 2 && code <= 3) document.body.classList.add('weather-cloudy');
-      else if (code >= 45 && code <= 48) document.body.classList.add('weather-fog');
-      else if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) document.body.classList.add('weather-rain');
-      else if (code >= 71 && code <= 77) document.body.classList.add('weather-snow');
-      else document.body.classList.add('weather-cloudy');
+    function weatherTheme(code) {
+      if (code === 0 || code === 1) return 'clear';
+      if (code === 45 || code === 48) return 'fog';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      return 'cloudy';
+    }
 
-      let effect = '';
-      if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) effect = 'rain';
-      else if (code >= 71 && code <= 77) effect = 'snow';
-      else if (code >= 45 && code <= 48) effect = 'fog';
-      renderWeatherEffects(effect);
+    function setWeatherTheme(code) {
+      const theme = weatherTheme(code);
+      if (document.body.classList.contains(`weather-${theme}`)) return;
+      document.body.classList.remove('weather-clear', 'weather-cloudy', 'weather-fog', 'weather-rain', 'weather-snow');
+      document.body.classList.add(`weather-${theme}`);
+      renderWeatherEffects(theme);
     }
 
     function updateDedovskDate() {
@@ -3779,16 +3895,27 @@
       el.innerText = new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Almaty',day:'numeric',month:'long'}).format(new Date());
     }
 
+    function renderCityForecast(city, daily) {
+      const label=document.getElementById(city+'-forecast');
+      const low=daily?.temperature_2m_min?.[1], high=daily?.temperature_2m_max?.[1];
+      const sign=temp=>`${temp>0?'+':''}${Math.round(temp)}°`;
+      label.textContent=Number.isFinite(low)&&Number.isFinite(high)
+        ? `Завтра ${sign(low)}…${sign(high)} · ${weatherText(daily.weather_code?.[1])}` : 'Прогноз недоступен';
+    }
+
     async function fetchAlmatyWeather() {
       try {
-        const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.238949&longitude=76.889709&current_weather=true&timezone=Asia%2FAlmaty');
+        const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.238949&longitude=76.889709&current_weather=true&timezone=Asia%2FAlmaty&daily=weather_code,temperature_2m_min,temperature_2m_max&forecast_days=2');
+        if(!res.ok)throw new Error('Погода Алматы недоступна');
         const data=await res.json(), current=data.current_weather, temp=Math.round(current.temperature), code=current.weathercode;
         const hour=parseInt(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Almaty',hour:'numeric',hour12:false}).format(new Date()),10);
         document.getElementById('almaty-icon').innerText=weatherVisual(code,hour);
         document.getElementById('almaty-temp').innerText=`${temp>0?'+':''}${temp}°C · ${weatherText(code)}`;
+        renderCityForecast('almaty',data.daily);
       } catch(e) {
         document.getElementById('almaty-icon').innerText='✨';
         document.getElementById('almaty-temp').innerText='небо хранит тайны';
+        renderCityForecast('almaty');
       }
       updateAlmatyDate();
     }
@@ -3801,7 +3928,8 @@
 
     async function fetchDedovskWeather() {
       try {
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.8647&longitude=37.1328&current_weather=true&timezone=Europe%2FMoscow');
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.8647&longitude=37.1328&current_weather=true&timezone=Europe%2FMoscow&daily=weather_code,temperature_2m_min,temperature_2m_max&forecast_days=2');
+        if (!res.ok) throw new Error('Погода Дедовска недоступна');
         const data = await res.json();
         const current = data.current_weather;
         const temp = Math.round(current.temperature);
@@ -3810,12 +3938,19 @@
         const condition = weatherText(code);
 
         document.getElementById('dedovsk-icon').innerText = weatherVisual(code, hour);
-        document.getElementById('dedovsk-temp').innerText = `${temp > 0 ? '+' : ''}${temp}°C · ${condition}`;
+        const label = document.getElementById('dedovsk-temp');
+        label.innerText = `${temp > 0 ? '+' : ''}${temp}°C · ${condition}`;
+        label.dataset.loaded = 'true';
+        renderCityForecast('dedovsk',data.daily);
         setWeatherTheme(code);
       } catch (e) {
-        document.getElementById('dedovsk-icon').innerText = '✨';
-        document.getElementById('dedovsk-temp').innerText = 'небо хранит свои тайны';
-        setWeatherTheme(2);
+        renderCityForecast('dedovsk');
+        const label = document.getElementById('dedovsk-temp');
+        if (label.dataset.loaded !== 'true') {
+          document.getElementById('dedovsk-icon').innerText = '✨';
+          label.innerText = 'Погода недоступна';
+          setWeatherTheme(2);
+        }
       }
       updateDedovskDate();
     }
@@ -3831,10 +3966,12 @@
       updateDedovskDate();
     }
 
-    fetchDedovskWeather();
-    fetchAlmatyWeather();
-    setInterval(fetchDedovskWeather,600000);
-    setInterval(fetchAlmatyWeather,600000);
+    if (!shelterDemo) {
+      fetchDedovskWeather();
+      fetchAlmatyWeather();
+      setInterval(fetchDedovskWeather,600000);
+      setInterval(fetchAlmatyWeather,600000);
+    }
     setInterval(()=>{updateDedovskTime();updateAlmatyTime();},1000);
     updateDedovskTime(); updateAlmatyTime();
 
@@ -3914,9 +4051,18 @@
     }
 
     function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('active');
-      document.getElementById('sidebar-overlay').classList.toggle('active');
+      const sidebar=document.getElementById('sidebar');
+      const menu=document.querySelector('.edition-menu');
+      const opened=sidebar.classList.toggle('active');
+      document.getElementById('sidebar-overlay').classList.toggle('active',opened);
+      sidebar.inert=!opened;
+      menu.setAttribute('aria-expanded',String(opened));
+      if(opened) sidebar.querySelector('.sidebar-close').focus();
+      else if(sidebar.contains(document.activeElement)) menu.focus();
     }
+    document.getElementById('sidebar').addEventListener('keydown',event=>{
+      if(event.key==='Escape')toggleSidebar();
+    });
 
     function showLizaToast(message) {
       const toast = document.getElementById('liza-toast');
@@ -3933,19 +4079,27 @@
     let isHistoryNavigation = false;
 
     function setActiveTabUI(tabId, opts={}) {
+      if (tabId !== 'tab-catcher') pauseStarGame();
+      shelterSetLayout(tabId);
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(tabId); if (target) target.classList.add('active');
       const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes(tabId));
       if (matchingNav) matchingNav.classList.add('active');
       const sidebar = document.getElementById('sidebar'); if (sidebar?.classList.contains('active')) toggleSidebar();
-      if (tabId === 'tab-cipher' && !opts.restoreNested) { closeCipherLetterView(); switchCipherSubtab('input'); }
-      if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); markNotificationsRead('poem'); }
-      if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); markNotificationsRead('song'); }
-      if (tabId === 'tab-crystal' && !opts.restoreNested) closeCrystalScroll();
-      if (tabId === 'tab-letters') { if(!opts.restoreNested) closeLetterReader(); markIncomingMessagesRead(); }
-      if (tabId === 'tab-gallery') { loadGallery(); if(!opts.restoreNested) closeGalleryAlbum(false); }
-      if (tabId === 'tab-calendar') { renderConstellationCalendar(); updateMeetingCountdown(); }
+      if (tabId === 'tab-cipher') { selectedCipherId=null; closeCipherLetterView(); switchCipherSubtab('vault'); if(!shelterDemo)loadCiphers(); }
+      if (tabId === 'tab-share') shelterStudio();
+      if (tabId === 'tab-catcher' && !gameActive) restoreStarGame();
+      if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); if (!shelterDemo) markNotificationsRead('poem'); }
+      if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); if (!shelterDemo) markNotificationsRead('song'); }
+      if (tabId === 'tab-comfort') shelterOpen();
+      if (tabId === 'tab-letters' && !opts.restoreNested) { closeLetterReader(); switchLettersFeed('replies'); }
+      if (tabId === 'tab-gallery') { if (shelterDemo) renderGalleryAlbums(); else loadGallery(); if(!opts.restoreNested) closeGalleryAlbum(false); }
+      if (tabId === 'tab-calendar') {
+        if (calendarViewYear === null) jumpCalendarMeeting();
+        else { renderConstellationCalendar(); renderCalendarReminderPanel(); }
+        updateMeetingCountdown();
+      }
     }
 
     function savePlace(tabId, nested=null) {
@@ -3957,6 +4111,7 @@
     function restoreSavedPlace() {
       let state=null; try{state=JSON.parse(uGet('place_state')||'null')}catch(e){}
       let tab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home';
+      if (['tab-support','tab-crystal'].includes(tab)) tab = 'tab-comfort';
       if(tab==='tab-admin' || !document.getElementById(tab) || !roleAllowedTab(tab)) tab='tab-home';
       setActiveTabUI(tab,{restoreNested:true});
       if(state?.nested?.type==='poem' && tab==='tab-poems') setTimeout(()=>openPoemScroll(state.nested.id,false),0);
@@ -3965,7 +4120,7 @@
       history.replaceState({lizaTab:tab},'',window.location.href);
     }
 
-    function roleAllowedTab(tabId){return !(currentRole==='admin' && ['tab-cipher','tab-support','tab-letters','tab-crystal'].includes(tabId));}
+    function roleAllowedTab(tabId){return !(currentRole==='admin' && ['tab-support','tab-letters','tab-crystal','tab-comfort'].includes(tabId));}
     function openAdminSection(tab){ if(currentRole!=='admin')return; switchTab('tab-admin'); switchAdminTab(tab); }
 
     function switchTab(tabId, fromHistory = false) {
@@ -4212,7 +4367,7 @@
     }
 
     async function saveRemoteHighScore(score) {
-      if(!currentUser)return;
+      if(!currentUser || shelterDemo)return;
       const {data}=await sb.from('game_scores').select('high_score').eq('user_id',currentUser.id).maybeSingle();
       if(!data || score>(data.high_score||0)) await sb.from('game_scores').upsert({user_id:currentUser.id,high_score:score,updated_at:new Date().toISOString()});
       await loadSharedHighScores();
@@ -4236,7 +4391,8 @@
     let spawnInterval = null;
     let gameHighScore = 0;
     let gameActive = false;
-    let gameSessionStartedAt = 0;
+    let gameDeadline = 0;
+    const starRoundDuration = 30000;
 
     function updateGameHighScoreUI() {
       const homeScore = document.getElementById('hub-score-meta');
@@ -4246,11 +4402,9 @@
     }
 
     function saveGameState() {
-      if (!gameActive) return;
       uSet('star_game_state', JSON.stringify({
         score: gameScore,
-        startedAt: gameSessionStartedAt,
-        expiresAt: Date.now() + gameTime * 1000
+        remainingMs: Math.max(0, gameDeadline - Date.now())
       }));
     }
 
@@ -4264,18 +4418,13 @@
       clearInterval(gameInterval);
       clearInterval(spawnInterval);
 
-      const saved = resume ? JSON.parse(uGet('star_game_state') || 'null') : null;
-      if (saved && saved.expiresAt > Date.now()) {
-        gameScore = Math.max(0, parseInt(saved.score || 0, 10));
-        gameTime = Math.ceil((saved.expiresAt - Date.now()) / 1000);
-        gameSessionStartedAt = saved.startedAt || Date.now();
-      } else {
-        gameScore = 0;
-        gameTime = 30;
-        gameSessionStartedAt = Date.now();
-      }
-
+      const saved = resume ? readSavedStarGame() : null;
+      const remainingMs = saved?.remainingMs ?? starRoundDuration;
+      gameScore = saved?.score ?? 0;
+      gameTime = Math.ceil(remainingMs / 1000);
+      gameDeadline = Date.now() + remainingMs;
       gameActive = true;
+      saveGameState();
       document.getElementById('game-score').innerText = gameScore;
       document.getElementById('game-timer').innerText = gameTime;
       document.getElementById('game-start-btn').style.display = 'none';
@@ -4283,11 +4432,11 @@
         gameHighScore > 0 ? `✦ Твой рекорд — ${gameHighScore}. Ещё немного — и он падёт.` : '✦ Лови звёзды — и установи свой первый рекорд';
 
       gameInterval = setInterval(() => {
-        gameTime--;
+        gameTime = Math.max(0, Math.ceil((gameDeadline - Date.now()) / 1000));
         document.getElementById('game-timer').innerText = gameTime;
         saveGameState();
         if (gameTime <= 0) endGame();
-      }, 1000);
+      }, 250);
 
       spawnInterval = setInterval(spawnGameStar, 550);
       spawnGameStar();
@@ -4298,13 +4447,15 @@
       const box = document.getElementById('star-catcher-box');
       if (!box) return;
 
-      const star = document.createElement('div');
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.setAttribute('aria-label', 'Поймать звезду');
       const roll = Math.random();
       star.className = 'game-star' + (roll > .94 ? ' mega-star' : roll > .72 ? ' special-star' : '');
       star.innerText = roll > .94 ? '🌟' : (roll > .72 ? '💫' : '⭐');
       star.dataset.value = roll > .94 ? '30' : roll > .72 ? '20' : '10';
 
-      const maxLeft = Math.max(0, box.clientWidth - 45);
+      const maxLeft = Math.max(0, box.clientWidth - 48);
       star.style.left = (Math.random() * maxLeft) + 'px';
       star.style.top = '-45px';
       box.appendChild(star);
@@ -4313,6 +4464,7 @@
       const speed = Math.random() * 3 + 2.5;
 
       const move = setInterval(() => {
+        if (!star.isConnected || !gameActive) { clearInterval(move); return; }
         topPos += speed;
         star.style.top = topPos + 'px';
         if (topPos > box.clientHeight) {
@@ -4322,7 +4474,9 @@
       }, 20);
 
       star.onclick = () => {
-        if (!gameActive) return;
+        if (!gameActive || star.disabled) return;
+        if (Date.now() >= gameDeadline) { endGame(); return; }
+        star.disabled = true;
         const value = parseInt(star.dataset.value || '10', 10);
         gameScore += value;
         document.getElementById('game-score').innerText = gameScore;
@@ -4375,25 +4529,51 @@
       result += `<br><span style="color:#CBD5E1;">Ранг: <b>${gameScore >= 400 ? 'Хранительница созвездий' : gameScore >= 250 ? 'Звёздная охотница' : 'Хранительница сердца'} ❤️</b></span>`;
 
       box.innerHTML = `<div style="padding:40px 10px; font-family:'Playfair Display',serif; font-size:1.1rem; color:#FEF3C7; text-align:center;">${result}</div>`;
-      document.getElementById('game-start-btn').style.display = 'block';
-      document.getElementById('game-start-btn').innerText = 'Сыграть ещё раз 💫';
+      showStarRoundButton('Сыграть ещё', false);
       document.getElementById('game-achievement').innerText =
         gameScore > oldRecord ? '🏆 Рекорд обновлён — Созвездие это запомнило.' : `✦ До нового рекорда: ${Math.max(0, gameHighScore - gameScore)} очков`;
     }
 
-    function restoreStarGame() {
-      updateGameHighScoreUI();
+    function readSavedStarGame() {
       try {
         const saved = JSON.parse(uGet('star_game_state') || 'null');
-        if (saved && saved.expiresAt > Date.now()) {
-          startGame(true);
-        } else {
-          clearGameState();
+        const remaining = saved?.remainingMs ?? (saved?.expiresAt - Date.now());
+        if (Number.isFinite(remaining) && remaining > 0) {
+          return {remainingMs:Math.min(remaining, starRoundDuration),score:Math.max(0, Number(saved.score) || 0)};
         }
-      } catch (e) {
-        clearGameState();
-      }
+      } catch {}
+      return null;
     }
+
+    function showStarRoundButton(label, resume) {
+      const button=document.getElementById('game-start-btn');
+      button.style.display='block';
+      button.textContent=label;
+      button.dataset.resume=String(resume);
+    }
+
+    function restoreStarGame() {
+      updateGameHighScoreUI();
+      const saved=readSavedStarGame();
+      if(!saved) return;
+      document.getElementById('game-score').textContent=saved.score;
+      document.getElementById('game-timer').textContent=Math.ceil(saved.remainingMs/1000);
+      document.getElementById('game-achievement').textContent='Раунд на паузе';
+      showStarRoundButton('Продолжить', true);
+    }
+
+    function pauseStarGame() {
+      if (!gameActive) return;
+      if (Date.now() >= gameDeadline) { endGame(); return; }
+      saveGameState();
+      gameActive=false;
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+      document.getElementById('star-catcher-box').replaceChildren();
+      restoreStarGame();
+    }
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) pauseStarGame(); });
+    window.addEventListener('pagehide',pauseStarGame);
 
     // Игра восстанавливается после входа; локальное состояние теперь раздельное по аккаунтам.
 
@@ -4403,7 +4583,7 @@
     let rawOutboxData = {};
 
     function formatDbDate(iso) {
-      try { return new Date(iso).toLocaleString('ru-RU', { timeZone:'Europe/Moscow' }); }
+      try { return new Date(iso).toLocaleString('ru-RU', { timeZone:'Europe/Moscow', dateStyle:'medium', timeStyle:'short' }); }
       catch { return ''; }
     }
 
@@ -4411,7 +4591,18 @@
       lettersFeedMode = mode;
       document.getElementById('tab-btn-replies').classList.toggle('active', mode === 'replies');
       document.getElementById('tab-btn-outbox').classList.toggle('active', mode === 'outbox');
+      document.getElementById('tab-btn-replies').setAttribute('aria-pressed', String(mode === 'replies'));
+      document.getElementById('tab-btn-outbox').setAttribute('aria-pressed', String(mode === 'outbox'));
       renderLettersList();
+    }
+
+    function toggleLetterCompose() {
+      const form = document.getElementById('letter-compose');
+      form.hidden = !form.hidden;
+      const button = document.getElementById('letter-compose-toggle');
+      button.setAttribute('aria-expanded', String(!form.hidden));
+      button.textContent = form.hidden ? 'Написать' : 'Свернуть письмо';
+      if (!form.hidden) document.getElementById('liza-letter-text').focus();
     }
 
     function renderLettersList() {
@@ -4423,10 +4614,10 @@
         return;
       }
       container.innerHTML = entries.map(([key,item]) => `
-        <div class="letter-list-item" onclick="openLetterReader('${lettersFeedMode}','${key}')">
-          <div class="letter-item-header"><span>${lettersFeedMode === 'replies' ? '✦ Получено' : '💌 Отправлено'}</span><span>${escapeHtml(item.date)}</span></div>
-          <div class="letter-item-preview">${escapeHtml(item.text)}</div>
-        </div>`).join('');
+        <button type="button" class="letter-list-item" data-letter-id="${escapeHtml(key)}" onclick="openLetterReader(lettersFeedMode,this.dataset.letterId)">
+          <span class="letter-item-header"><span>${lettersFeedMode === 'replies' && !item.is_read ? '✦ Новое' : lettersFeedMode === 'replies' ? 'Получено' : 'Отправлено'}</span><span>${escapeHtml(item.date)}</span></span>
+          <span class="letter-item-preview">${escapeHtml(item.text)}</span>
+        </button>`).join('');
     }
 
     function openLetterReader(mode, key) {
@@ -4439,7 +4630,7 @@
       updateAllScrollThemes();
       document.getElementById('letters-main-card').style.display = 'none';
       document.getElementById('letter-scroll-reader').style.display = 'block';
-      if (mode === 'replies') markIncomingMessagesRead();
+      if (mode === 'replies' && !item.is_read) markLetterRead(key);
     }
 
     function closeLetterReader() {
@@ -4448,17 +4639,48 @@
     }
 
     async function sendLetterToConstellation() {
-      if(currentRole==='admin') return;
-      const text = document.getElementById('liza-letter-text').value.trim();
+      const button = document.getElementById('letter-send');
+      const input = document.getElementById('liza-letter-text');
+      const status = document.getElementById('letter-send-status');
+      if(currentRole==='admin' || button.disabled) return;
+      const text = input.value.trim();
       if (!text || !currentUser) return;
-      const recipientRole = currentRole === 'admin' ? 'user' : 'admin';
-      const { error } = await sb.from('messages').insert({
-        sender_id: currentUser.id, sender_role: currentRole, recipient_role: recipientRole, body:text
-      });
-      if (error) return alert('Не удалось отправить письмо: ' + error.message);
-      document.getElementById('liza-letter-text').value = '';
-      showLizaToast('💌 Письмо доставлено в Созвездие ✦');
-      await loadMessages();
+      status.textContent = '';
+      button.disabled = true;
+      input.readOnly = true;
+      try {
+        if (shelterDemo) {
+          const id = crypto.randomUUID();
+          rawOutboxData[id] = {text,date:formatDbDate(new Date()),timestamp:Date.now(),is_read:false};
+        } else {
+          const {error} = await sb.from('messages').insert({
+            sender_id:currentUser.id,sender_role:currentRole,recipient_role:'admin',body:text
+          });
+          if (error) throw error;
+        }
+        input.value = '';
+        toggleLetterCompose();
+        switchLettersFeed('outbox');
+        showLizaToast('Письмо отправлено');
+        if (!shelterDemo) await loadMessages();
+      } catch (error) {
+        status.textContent = 'Не удалось отправить письмо. Текст сохранён в форме.';
+      } finally {
+        button.disabled = false;
+        input.readOnly = false;
+      }
+    }
+
+    async function markLetterRead(id) {
+      if (!currentUser) return;
+      if (!shelterDemo) {
+        const {error} = await sb.from('messages').update({is_read:true}).eq('id',id)
+          .eq('recipient_role',currentRole).neq('sender_id',currentUser.id).eq('is_read',false);
+        if (error) return;
+      }
+      if (rawRepliesData[id]) rawRepliesData[id].is_read = true;
+      renderLettersList();
+      renderHomeActivity();
     }
 
     async function loadMessages() {
@@ -4489,7 +4711,8 @@
     // 10. АДМИНКА — роль проверяется также политиками RLS в Supabase
     function switchAdminTab(tab) {
       if (currentRole !== 'admin') return switchTab('tab-home');
-      for (const name of ['dash','inbox','reply','poems','songs','ciphers','gallery','calendar']) {
+      if (tab === 'comfort') shelterAdminLoad();
+      for (const name of ['dash','inbox','reply','poems','songs','ciphers','gallery','calendar','comfort']) {
         document.getElementById(`atab-btn-${name}`)?.classList.toggle('active', tab === name);
         const sec = document.getElementById(`admin-sec-${name}`); if (sec) sec.style.display = tab === name ? 'block' : 'none';
       }
@@ -4573,26 +4796,22 @@
         .subscribe();
     }
 
-    // 11. КУПОНЫ — по 8 каждому, одноразовое погашение
+    // 11. КУПОНЫ
     let couponCatalog=[]; let couponRedemptions={};
+    const pendingCoupons = new Set();
+    const couponCooldownMs = coupon => (Number(coupon.cooldown_hours) > 0 ? Number(coupon.cooldown_hours) : 72) * 3600000;
     function couponRemainingMs(c,used){
       if(!used)return 0;
-      const hours=Number(c.cooldown_hours||72);
-      return Math.max(0,new Date(used.used_at).getTime()+hours*3600000-Date.now());
-    }
-    function couponCooldownText(ms){
-      if(ms<=0)return 'Доступен';
-      const totalMin=Math.ceil(ms/60000),days=Math.floor(totalMin/1440),hours=Math.floor((totalMin%1440)/60),mins=totalMin%60;
-      if(days>0)return `Доступен через ${days} д. ${hours} ч.`;
-      return `Доступен через ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}`;
+      return Math.max(0,new Date(used.used_at).getTime()+couponCooldownMs(c)-Date.now());
     }
     async function loadCouponsState(){
-      if(!currentUser)return;
+      if(!currentUser||shelterDemo)return;
       const [{data:catalog,error:e1},{data:reds,error:e2}]=await Promise.all([
         sb.from('coupon_catalog').select('*').eq('holder_role',currentRole).order('sort_order'),
         sb.from('coupon_redemptions').select('*')
       ]);
-      if(e1||e2){console.error(e1||e2);return}
+      if(e1||e2){document.getElementById('coupon-status').textContent='Не удалось загрузить купоны.';console.error(e1||e2);return}
+      document.getElementById('coupon-status').textContent='';
       couponCatalog=catalog||[];couponRedemptions={};for(const r of reds||[])couponRedemptions[r.coupon_id]=r;
       renderCoupons();
     }
@@ -4601,28 +4820,46 @@
       const available=couponCatalog.filter(c=>couponRemainingMs(c,couponRedemptions[c.id])<=0).length;
       const owner=document.getElementById('coupon-owner-title');if(owner)owner.textContent=currentRole==='admin'?'8 желаний Диаса':'8 желаний Лизы';
       const counter=document.getElementById('coupon-counter');if(counter)counter.textContent=`Доступно ${available} из ${couponCatalog.length||8}`;
-      box.innerHTML=couponCatalog.map(c=>{
-        const used=couponRedemptions[c.id],remaining=couponRemainingMs(c,used),cooling=remaining>0;
-        const total=(Number(c.cooldown_hours||72)*3600000),elapsed=used?Math.max(0,total-remaining):total,pct=Math.min(100,Math.round(elapsed/total*100));
-        return `<div class="coupon-card ${cooling?'cooling':''}"><div class="coupon-info"><h3>${escapeHtml(c.icon||'🎟️')} ${escapeHtml(c.title)}</h3><p>${escapeHtml(c.description)}</p><div class="coupon-timer">${couponCooldownText(remaining)} · откат ${Number(c.cooldown_hours||72)/24} д.</div>${cooling?`<div class="coupon-cooldown-bar"><div class="coupon-cooldown-fill" style="width:${pct}%"></div></div>`:''}</div><button class="coupon-btn ${cooling?'disabled':''}" ${cooling?'disabled':''} onclick="useCoupon('${c.id}')">${cooling?'Откат':'Использовать'}</button></div>`;
-      }).join('');
+      const sorted = couponCatalog.map(c=>({c,used:couponRedemptions[c.id],remaining:couponRemainingMs(c,couponRedemptions[c.id])}))
+        .sort((a,b)=>a.remaining-b.remaining);
+      const format=new Intl.DateTimeFormat('ru-RU',{timeZone:currentRole==='admin'?'Asia/Almaty':'Europe/Moscow',dateStyle:'medium',timeStyle:'short'});
+      box.innerHTML=sorted.map(({c,used,remaining})=>{
+        const cooling=remaining>0,pending=pendingCoupons.has(c.id),total=couponCooldownMs(c);
+        const pct=Math.min(100,Math.round((total-remaining)/total*100));
+        const returnLabel=cooling?'Вернётся '+format.format(new Date(new Date(used.used_at).getTime()+total)):'Доступен';
+        return `<div class="coupon-card ${cooling?'cooling':''}"><div class="coupon-info"><h3>${escapeHtml(c.icon||'🎟️')} ${escapeHtml(c.title)}</h3><p>${escapeHtml(c.description)}</p><div class="coupon-timer">${returnLabel}</div>${cooling?`<div class="coupon-cooldown-bar"><div class="coupon-cooldown-fill" style="width:${pct}%"></div></div>`:''}</div><button type="button" class="coupon-btn ${cooling?'disabled':''}" data-coupon-id="${escapeHtml(c.id)}" ${cooling||pending?'disabled':''} onclick="useCoupon(this.dataset.couponId)">${pending?'Сохраняю…':cooling?'Использован':'Использовать'}</button></div>`;
+      }).join('') || '<p>Купонов пока нет.</p>';
     }
     async function useCoupon(couponId){
-      if(!currentUser)return;
+      if(!currentUser||pendingCoupons.has(couponId))return;
       const c=couponCatalog.find(x=>x.id===couponId);if(!c)return;
       const old=couponRedemptions[couponId],remaining=couponRemainingMs(c,old);
       if(remaining>0)return;
       if(!confirm(`Использовать купон «${c.title}»?`))return;
-      let error;
-      if(old){
-        ({error}=await sb.from('coupon_redemptions').update({used_by:currentUser.id,used_at:new Date().toISOString()}).eq('coupon_id',couponId));
-      }else{
-        ({error}=await sb.from('coupon_redemptions').insert({coupon_id:couponId,used_by:currentUser.id}));
+      pendingCoupons.add(couponId);
+      renderCoupons();
+      const status=document.getElementById('coupon-status');
+      status.textContent='';
+      try {
+        const usedAt=new Date().toISOString();
+        if (!shelterDemo) {
+          const table=sb.from('coupon_redemptions');
+          const mutation=old
+            ? table.update({used_by:currentUser.id,used_at:usedAt}).eq('coupon_id',couponId).eq('used_at',old.used_at)
+            : table.insert({coupon_id:couponId,used_by:currentUser.id});
+          const {data,error}=await mutation.select('coupon_id,used_at').maybeSingle();
+          if(error && error.code!=='23505')throw error;
+          if(!data){await loadCouponsState();status.textContent='Купон уже обновился. Проверь дату на карточке.';return;}
+          couponRedemptions[couponId]=data;
+          await createNotification(currentRole==='admin'?'user':'admin','coupon',couponId,`${currentProfile?.display_name||'Пользователь'} ${currentRole==='admin'?'использовал':'использовала'} купон «${c.title}»`);
+        } else couponRedemptions[couponId]={used_at:usedAt};
+        status.textContent='Купон использован.';
+      } catch (error) {
+        status.textContent='Не удалось использовать купон. Попробуй ещё раз.';
+      } finally {
+        pendingCoupons.delete(couponId);
+        renderCoupons();
       }
-      if(error)return alert(error.message);
-      await createNotification(currentRole==='admin'?'user':'admin','coupon',couponId,`${currentProfile?.display_name||'Пользователь'} использовал(а) купон «${c.title}»`);
-      showLizaToast('🎟️ Купон использован — начался откат');
-      await loadCouponsState();
     }
     async function adminResetCoupons(){if(currentRole!=='admin'||!confirm('Сбросить откат всех 16 купонов?'))return;const {error}=await sb.from('coupon_redemptions').delete().neq('coupon_id','00000000-0000-0000-0000-000000000000');if(error)return alert(error.message);showLizaToast('🎟️ Все купоны снова доступны');await loadCouponsState();}
     setInterval(()=>{if(couponCatalog.length)renderCoupons()},60000);
@@ -4630,7 +4867,12 @@
     // 12. СТИХИ — все стихи теперь живут в Supabase и редактируются из Свитка
     let poemsDatabase=[]; let remotePoemIds=new Set();
     async function loadRemotePoems(){
-      if(!currentUser)return; const {data,error}=await sb.from('poems').select('*').eq('published',true).order('created_at',{ascending:false}); if(error){console.error(error);return}
+      if(!currentUser)return;
+      const status=document.getElementById('poems-status');
+      if(!poemsDatabase.length)status.textContent='Загружаю стихи…';
+      const {data,error}=await sb.from('poems').select('*').eq('published',true).order('created_at',{ascending:false});
+      status.textContent=error?'Не удалось загрузить стихи.':'';
+      if(error)return;
       poemsDatabase=(data||[]).map(p=>({id:p.id,title:p.title,date:p.subtitle||formatDbDate(p.created_at),text:String(p.body||'').replace(/\\n/g,'\n'),remote:true,created_at:p.created_at})); remotePoemIds=new Set(poemsDatabase.map(p=>p.id));
       document.getElementById('poem-count-label').textContent=`Сборник стихов (${poemsDatabase.length})`; renderPoemsList(); const c=document.getElementById('adm-poems-count');if(c)c.textContent=poemsDatabase.length;
     }
@@ -4730,11 +4972,14 @@
       const container = document.getElementById('poems-list-container');
       const favs = getFavoritePoems();
       let list = poemsDatabase;
+      const searchable = value => value.toLocaleLowerCase('ru-RU').replaceAll('ё','е');
+      const query = searchable(document.getElementById('poem-search').value.trim());
 
       if (showOnlyFavorites) list = list.filter(p => favs.includes(p.id));
+      if (query) list = list.filter(p => searchable(p.title).includes(query));
 
       if (list.length === 0) {
-        container.innerHTML = `<div style="padding: 20px 10px; color: #94A3B8; font-size: 0.85rem;">В избранном пока нет стихов ❤️</div>`;
+        container.textContent = query ? 'Стихи с таким названием не найдены.' : showOnlyFavorites ? 'В избранном пока нет стихов.' : 'Стихов пока нет.';
         return;
       }
 
@@ -4743,8 +4988,8 @@
         return `
           <div class="poem-list-item" onclick="openPoemScroll('${poem.id}')">
             <div>
-              <div class="poem-item-title">${poem.title}</div>
-              <div class="poem-item-date">${poem.date}</div>
+              <div class="poem-item-title">${escapeHtml(poem.title)}</div>
+              <div class="poem-item-date">${escapeHtml(poem.date)}</div>
             </div>
             <button class="heart-btn" onclick="toggleFavoritePoem(event, '${poem.id}')">
               ${isFav ? '❤️' : '🤍'}
@@ -4812,29 +5057,50 @@
       const n=notifications.find(x=>x.id===id); if(!n)return; await markOneNotificationRead(id);
       if(n.type==='poem'){switchTab('tab-poems');setTimeout(()=>openPoemScroll(n.target_id,false),30);return;}
       if(n.type==='song'){switchTab('tab-songs');setTimeout(()=>openSongPlayer(n.target_id,false),30);return;}
-      if(n.type==='cipher'){switchTab('tab-cipher');return;}
+      if(n.type==='cipher'){
+        await loadCiphers();
+        switchTab('tab-cipher');
+        const entry=currentRole==='user' && (cipherBook.find(item=>item.id===n.target_id) || cipherBook.find(item=>!item.mine&&!item.unlocked));
+        if(entry&&!entry.unlocked&&!entry.mine)selectCipher(entry.id);
+        return;
+      }
       if(n.type==='coupon'){switchTab('tab-coupons');return;}
     }
     function activityIcon(type){return type==='song'?'🎵':type==='poem'?'📜':type==='cipher'?'🔑':type==='coupon'?'🎟️':'✨';}
     function renderHomeActivity(){
+      if (shelterDemo) return;
       const box=document.getElementById('home-activity-list');if(!box||!currentUser)return;
-      const rows=[]; const unreadMsgs=Object.values(rawRepliesData||{}).filter(x=>!x.is_read);
+      const rows=shelterActivity(); const unreadMsgs=Object.values(rawRepliesData||{}).filter(x=>!x.is_read);
       if(unreadMsgs.length){
         const txt=currentRole==='admin'?`${unreadMsgs.length} ${unreadMsgs.length===1?'новое письмо':'новых письма'} от Лизы`:`${unreadMsgs.length} ${unreadMsgs.length===1?'новый ответ':'новых ответа'} от Созвездия`;
-        rows.push(`<div class="activity-row actionable" onclick="${currentRole==='admin'?"openAdminSection('inbox');markIncomingMessagesRead()":"switchTab('tab-letters')"}"><span>💌</span><span>${txt}</span><span class="activity-time">NEW</span></div>`);
+        rows.push(`<div class="activity-row actionable" onclick="${currentRole==='admin'?"openAdminSection('inbox');markIncomingMessagesRead()":"switchTab('tab-letters')"}"><span>💌</span><span>${txt}</span><span class="activity-time">Новое</span></div>`);
       }
-      for(const n of notifications.filter(x=>!x.is_read).slice(0,5)) rows.push(`<div class="activity-row actionable" onclick="openActivityNotification('${n.id}')"><span>${activityIcon(n.type)}</span><span>${escapeHtml(n.text)}</span><span class="activity-time">NEW</span></div>`);
+      for(const n of notifications.filter(x=>!x.is_read).sort((a,b)=>Number(a.type==='coupon')-Number(b.type==='coupon')).slice(0,5)) rows.push(`<div class="activity-row actionable" onclick="openActivityNotification('${n.id}')"><span>${activityIcon(n.type)}</span><span>${escapeHtml(String(n.text ?? '').replace('Диас использовал(а)', 'Диас использовал'))}</span><span class="activity-time">Новое</span></div>`);
       if(!rows.length){
         rows.push(`<div class="activity-row"><span>✨</span><span>${currentRole==='admin'?'Сейчас ничего срочного — всё спокойно.':'Пока ничего нового. Всё важное появится здесь ✦'}</span></div>`);
         rows.push(`<div class="activity-row"><span>🌤️</span><span>${currentRole==='admin'?'Сверху всегда видны Алматы и Дедовск.':'Сверху всегда видны Дедовск и Алматы.'}</span></div>`);
       }
-      box.innerHTML=rows.join('');
+      box.innerHTML=(currentRole==='admin'?rows:rows.slice(0,2)).join('');
     }
 
     // ===== ПЕСНИ / ПЛЕЕР =====
     let songsDatabase=[];let currentlyOpenSongId=null;let songSignedCache={};let playerStateSaveTimer=null;
-    async function signedMedia(path){if(!path)return null;if(songSignedCache[path]&&songSignedCache[path].exp>Date.now())return songSignedCache[path].url;const {data,error}=await sb.storage.from('constellation-media').createSignedUrl(path,86400);if(error){console.error(error);return null}songSignedCache[path]={url:data.signedUrl,exp:Date.now()+23*3600000};return data.signedUrl;}
-    async function loadSongs(){if(!currentUser)return;const {data,error}=await sb.from('songs').select('*').eq('published',true).order('created_at',{ascending:false});if(error){console.error(error);return}songsDatabase=data||[];await renderSongsList();await restorePlayerState();}
+    async function signedMedia(path){
+      if(!path)return null;
+      if(shelterDemo) return shelterDemoMedia(path);
+      if(songSignedCache[path]&&songSignedCache[path].exp>Date.now())return songSignedCache[path].url;
+      const {data,error}=await sb.storage.from('constellation-media').createSignedUrl(path,86400);if(error){console.error(error);return null}
+      songSignedCache[path]={url:data.signedUrl,exp:Date.now()+23*3600000};return data.signedUrl;
+    }
+    async function loadSongs(){
+      if(!currentUser)return;
+      const status=document.getElementById('songs-status');
+      if(!songsDatabase.length)status.textContent='Загружаю песни…';
+      const {data,error}=await sb.from('songs').select('*').eq('published',true).order('created_at',{ascending:false});
+      status.textContent=error?'Не удалось загрузить песни.':'';
+      if(error)return;
+      songsDatabase=data||[];await renderSongsList();await restorePlayerState();
+    }
     async function renderSongsList(){const box=document.getElementById('songs-list-container');if(!box)return;if(!songsDatabase.length){box.innerHTML='<div style="color:#94A3B8;font-size:.85rem;padding:14px;">Песен пока нет 🎵</div>';return}const rows=[];for(const x of songsDatabase){const cover=x.cover_path?await signedMedia(x.cover_path):null;rows.push(`<div class="song-card" onclick="openSongPlayer('${x.id}')"><div class="song-cover-thumb">${cover?`<img src="${cover}" alt="">`:'🎵'}</div><div><div class="song-main-title">${escapeHtml(x.title)}</div><div class="song-subtitle">${escapeHtml(x.subtitle||'Песня Созвездия')}</div></div></div>`)}box.innerHTML=rows.join('');}
     async function prepareSong(id,{showFull=false,savePlaceState=false,restoreTime=null,autoplay=false}={}){
       const song=songsDatabase.find(x=>x.id===id);if(!song)return false;
@@ -4858,7 +5124,7 @@
       return true;
     }
     async function openSongPlayer(id,saveState=true){return prepareSong(id,{showFull:true,savePlaceState:saveState});}
-    function closeSongPlayer(saveState=true){document.getElementById('song-player-card').style.display='none';document.getElementById('songs-list-card').style.display='block';if(saveState&&document.getElementById('tab-songs')?.classList.contains('active'))savePlace('tab-songs',null);}
+    function closeSongPlayer(saveState=true){document.getElementById('song-player-card').style.display='none';document.getElementById('songs-list-card').style.display='block';renderSavedSong();if(saveState&&document.getElementById('tab-songs')?.classList.contains('active'))savePlace('tab-songs',null);}
     function openCurrentSongFromMini(){if(!currentlyOpenSongId)return;switchTab('tab-songs');setTimeout(()=>openSongPlayer(currentlyOpenSongId),20);}
     function fmtTime(v){if(!Number.isFinite(v))return'0:00';const m=Math.floor(v/60),ss=Math.floor(v%60);return`${m}:${String(ss).padStart(2,'0')}`}
     function toggleSongPlayback(){const a=document.getElementById('song-audio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();}
@@ -4877,7 +5143,10 @@
     }
     function savePlayerState(force=false){
       if(!currentUser)return;const a=document.getElementById('song-audio');if(!a?.dataset.songId)return;
-      const doSave=()=>uSet('player_state',JSON.stringify({songId:a.dataset.songId,currentTime:a.currentTime||0,volume:a.volume,loop:a.loop,wasPlaying:!a.paused,updatedAt:Date.now()}));
+      const doSave=()=>{
+        uSet('player_state',JSON.stringify({songId:a.dataset.songId,currentTime:a.currentTime||0,volume:a.volume,loop:a.loop,wasPlaying:!a.paused,updatedAt:Date.now()}));
+        renderSavedSong();
+      };
       if(force)return doSave();clearTimeout(playerStateSaveTimer);playerStateSaveTimer=setTimeout(doSave,500);
     }
     async function restorePlayerState(){
@@ -4885,6 +5154,25 @@
       if(!st?.songId||!songsDatabase.some(x=>x.id===st.songId))return;
       const a=document.getElementById('song-audio');a.volume=Number.isFinite(Number(st.volume))?Number(st.volume):1;a.loop=!!st.loop;document.getElementById('player-volume').value=a.volume;
       await prepareSong(st.songId,{restoreTime:st.currentTime,autoplay:!!st.wasPlaying});
+    }
+    function readLastSong() {
+      try {
+        const saved=JSON.parse(uGet('player_state')||'null');
+        return saved?.songId && songsDatabase.some(song=>song.id===saved.songId) ? saved : null;
+      } catch { return null; }
+    }
+    function renderSavedSong() {
+      const button=document.getElementById('songs-continue');
+      const saved=readLastSong();
+      button.hidden=!saved;
+      if(saved)button.textContent=`Продолжить слушать · ${songsDatabase.find(song=>song.id===saved.songId).title}`;
+    }
+    async function resumeSavedSong() {
+      const saved=readLastSong();
+      if(!saved)return;
+      const audio=document.getElementById('song-audio');
+      const restoreTime=audio.dataset.songId===saved.songId ? audio.currentTime : saved.currentTime;
+      await prepareSong(saved.songId,{showFull:true,savePlaceState:true,restoreTime,autoplay:true});
     }
     const playerAudio=document.getElementById('song-audio');
     playerAudio.addEventListener('play',()=>{syncPlayerUi();savePlayerState()});playerAudio.addEventListener('pause',()=>{syncPlayerUi();savePlayerState()});
@@ -4947,34 +5235,77 @@
     async function adminEditCurrentSong(){if(currentRole!=='admin'||!currentlyOpenSongId)return;const song=songsDatabase.find(x=>x.id===currentlyOpenSongId);const title=prompt('Название песни:',song.title);if(title===null||!title.trim())return;const subtitle=prompt('Подпись / повод:',song.subtitle||'');if(subtitle===null)return;const {error}=await sb.from('songs').update({title:title.trim(),subtitle:subtitle.trim()}).eq('id',song.id);if(error)return alert(error.message);await loadSongs();openSongPlayer(song.id,false);showLizaToast('✏️ Песня обновлена');}
     async function adminDeleteCurrentSong(){if(currentRole!=='admin'||!currentlyOpenSongId||!confirm('Удалить песню?'))return;const song=songsDatabase.find(x=>x.id===currentlyOpenSongId);if(song?.audio_path)await sb.storage.from('constellation-media').remove([song.audio_path]);if(song?.cover_path)await sb.storage.from('constellation-media').remove([song.cover_path]);const {error}=await sb.from('songs').delete().eq('id',currentlyOpenSongId);if(error)return alert(error.message);closeSongPlayer();await loadSongs();showLizaToast('🗑️ Песня удалена');}
 
-    // 13. ШИФРЫ ИЗ SUPABASE — без верификации
+    // 13. КНИГА ТАЙН
     let secretCodes = {};
+    let cipherBook = [];
+    let selectedCipherId = null;
     let currentActiveCodeData = null;
 
     async function loadCiphers(){
       if(!currentUser)return;
-      const {data,error}=await sb.from('ciphers').select('*').eq('published',true).order('created_at',{ascending:false});
+      const {data,error}=await sb.rpc('shared_cipher_book');
       if(error){console.error('ciphers',error);return;}
-      secretCodes={}; for(const item of data||[]) secretCodes[item.code]=item;
+      cipherBook = data || [];
+      if (currentRole === 'admin') {
+        const {data:owned,error:ownError}=await sb.from('shared_ciphers').select('*').eq('created_by',currentUser.id);
+        if (ownError) console.error('owned ciphers',ownError);
+        else secretCodes=Object.fromEntries((owned||[]).map(item=>[item.code,item]));
+      }
       renderVaultList(); renderAdminCipherList();
     }
-    function getUnlockedVaultCodes(){try{return JSON.parse(uGet('unlocked_vault_codes'))||[]}catch(e){return[]}}
-    function saveUnlockedVaultCode(code){const list=getUnlockedVaultCodes();if(!list.includes(code)){list.push(code);uSet('unlocked_vault_codes',JSON.stringify(list));}}
     function switchCipherSubtab(subtab){
       document.getElementById('btn-subtab-input').classList.toggle('active',subtab==='input');document.getElementById('btn-subtab-vault').classList.toggle('active',subtab==='vault');
       document.getElementById('cipher-input-section').style.display=subtab==='input'?'block':'none';document.getElementById('cipher-vault-section').style.display=subtab==='vault'?'block':'none';
-      if(subtab==='input'){document.getElementById('secret-code').value='';setTimeout(()=>document.getElementById('secret-code')?.focus(),20)}else renderVaultList();
+      if(subtab==='input'){
+        const input=document.getElementById('secret-code');
+        input.value='';
+        document.getElementById('error-msg').classList.remove('visible');
+        if(selectedCipherId) input.focus();
+      }else renderVaultList();
     }
     function renderVaultList(){
-      const container=document.getElementById('vault-list-container');if(!container)return;const unlocked=getUnlockedVaultCodes();const entries=Object.entries(secretCodes);
-      if(!entries.length){container.innerHTML='<div style="padding:16px;color:#94A3B8">Шифров пока нет.</div>';return;}
-      container.innerHTML=entries.map(([code,item])=>unlocked.includes(code)?`<div class="vault-card" onclick="openCipherLetterByCode('${code}')"><div class="vault-card-header"><span>✦ Открыто</span><span>Код: ${code}</span></div><div class="vault-card-title">${escapeHtml(item.title)}</div><div class="vault-card-hint">Нажмите, чтобы перечитать послание ✨</div></div>`:`<div class="vault-card locked"><div class="vault-card-header"><span>🔒 Заблокировано</span><span>Шифр: ??????</span></div><div class="vault-card-title">${escapeHtml(item.title)}</div><div class="vault-card-hint">${item.hint?`Подсказка: ${escapeHtml(item.hint)}`:'Ключ ещё не найден'}</div></div>`).join('');
+      const container=document.getElementById('vault-list-container');
+      if(!cipherBook.length){container.innerHTML='<p>Шифров пока нет.</p>';return;}
+      container.innerHTML=cipherBook.map(item=>`<button type="button" class="vault-card" data-cipher-id="${escapeHtml(item.id)}" onclick="selectCipher(this.dataset.cipherId)">
+        <span class="vault-card-header">${item.mine?'Твоё послание':item.unlocked?'Открыто':'Закрыто'}</span>
+        <span class="vault-card-title">${escapeHtml(item.title)}</span>
+        <span class="vault-card-hint">${item.unlocked||item.mine?'Читать':escapeHtml(item.hint||'Введи код, чтобы открыть')}</span>
+      </button>`).join('');
     }
-    function initCipherGame(){document.getElementById('q-tag').innerText='Шифр Созвездия';document.getElementById('q-title').innerText='Введи шестизначный код';document.getElementById('q-desc').innerText='Без вопросов и проверок — только сам ключ.';document.getElementById('input-container').style.display='block';document.getElementById('submit-btn').style.display='block';}
-    async function checkFinalCode(){const val=document.getElementById('secret-code').value.trim();if(secretCodes[val]){saveUnlockedVaultCode(val);await openCipherLetterByCode(val)}else showError('Координаты шифра неверны');}
+    function selectCipher(id){
+      const item=cipherBook.find(entry=>entry.id===id);
+      if(!item)return;
+      selectedCipherId=id;
+      if(item.mine||item.unlocked){requestCipher(id);return;}
+      document.getElementById('q-desc').textContent=item.hint ? `${item.title} · Подсказка: ${item.hint}` : item.title;
+      switchCipherSubtab('input');
+    }
+    async function checkFinalCode(){
+      const code=document.getElementById('secret-code').value.trim();
+      if(!selectedCipherId){showError('Сначала выбери послание в «Книге тайн».');return;}
+      if(!/^\d{6}$/.test(code)){showError('Введи все шесть цифр.');return;}
+      await requestCipher(selectedCipherId,code);
+    }
+    async function requestCipher(id,code=null){
+      const button=document.getElementById('submit-btn');
+      if(button.disabled)return;
+      button.disabled=true;
+      try{
+        const {data,error}=shelterDemo ? {data:shelterDemoCipher(id,code)} :
+          await sb.rpc('shared_cipher_open',{entry_id:id,candidate:code});
+        if(error)throw error;
+        if(data?.status==='open'){
+          const item=cipherBook.find(entry=>entry.id===id);
+          if(item)item.unlocked=true;
+          await openCipherLetter(data.letter);
+        }else if(data?.status==='limited')showError('Слишком много попыток. Попробуй через 15 минут.');
+        else showError(data?.status==='missing'?'Послание недоступно.':'Код не подошёл.');
+      }catch(error){showError('Не удалось проверить код. Попробуй ещё раз.');}
+      finally{button.disabled=false;}
+    }
     async function setCipherImage(imgId,path){const img=document.getElementById(imgId);if(!img)return;if(!path){img.removeAttribute('src');img.classList.add('hidden');return;}const url=await signedMedia(path);if(url){img.src=url;img.classList.remove('hidden')}else img.classList.add('hidden');}
-    async function openCipherLetterByCode(code){
-      const data=secretCodes[code];if(!data)return;currentActiveCodeData=data;
+    async function openCipherLetter(data){
+      if(!data)return;currentActiveCodeData=data;
       document.getElementById('letter-header-text').innerText=data.header||data.title;document.getElementById('letter-body-text').innerText=data.body||'';document.getElementById('letter-signature-text').childNodes[0].nodeValue=(data.signature||'Твоё Созвездие')+' ';
       document.getElementById('secret-body-text').innerText=data.secret_body||'';const hasSecret=!!((data.secret_body||'').trim()||data.secret_image_path);document.getElementById('secret-trigger-btn').style.display=hasSecret?'inline-block':'none';
       await Promise.all([setCipherImage('cipher-main-image',data.image_path),setCipherImage('cipher-secret-image',data.secret_image_path)]);
@@ -5027,15 +5358,15 @@
       if(!editingCipherCode&&secretCodes[code])return alert('Такой шифр уже существует.');
       const old=editingCipherCode?secretCodes[editingCipherCode]:null;let image_path=old?.image_path||null,secret_image_path=old?.secret_image_path||null,newPaths=[];
       try{
-        if(image){const np=await uploadMediaFile(image,'ciphers/main');newPaths.push(np);image_path=np}
-        if(secretImage){const np=await uploadMediaFile(secretImage,'ciphers/secret');newPaths.push(np);secret_image_path=np}
+        if(image){const np=await uploadMediaFile(image,`ciphers/${currentUser.id}/main`);newPaths.push(np);image_path=np}
+        if(secretImage){const np=await uploadMediaFile(secretImage,`ciphers/${currentUser.id}/secret`);newPaths.push(np);secret_image_path=np}
         if(editingCipherCode){
-          const {error}=await sb.from('ciphers').update({title,hint,header:header||title,body,signature:signature||'Твоё Созвездие',image_path,secret_body,secret_image_path,published:true}).eq('code',editingCipherCode);if(error)throw error;
+          const {error}=await sb.from('shared_ciphers').update({title,hint,header:header||title,body,signature:signature||'Твоё Созвездие',image_path,secret_body,secret_image_path,published:true}).eq('cipher_id',old.cipher_id);if(error)throw error;
           const remove=[];if(image&&old?.image_path)remove.push(old.image_path);if(secretImage&&old?.secret_image_path)remove.push(old.secret_image_path);if(remove.length)await sb.storage.from('constellation-media').remove(remove);
           showLizaToast('✏️ Шифр обновлён');
         }else{
-          const {error}=await sb.from('ciphers').insert({code,title,hint,header:header||title,body,signature:signature||'Твоё Созвездие',image_path,secret_body,secret_image_path,created_by:currentUser.id,published:true});if(error)throw error;
-          await createNotification('user','cipher',code,`Новый шифр: «${title}»`);showLizaToast('🔑 Шифр добавлен');
+          const {error}=await sb.from('shared_ciphers').insert({code,title,hint,header:header||title,body,signature:signature||'Твоё Созвездие',image_path,secret_body,secret_image_path,created_by:currentUser.id,published:true});if(error)throw error;
+          showLizaToast('🔑 Шифр добавлен');
         }
         cancelCipherEdit();await loadCiphers();
       }catch(e){if(newPaths.length)await sb.storage.from('constellation-media').remove(newPaths);alert('Не удалось сохранить шифр: '+e.message);}
@@ -5043,8 +5374,8 @@
     async function adminDeleteCipher(code){
       if(currentRole!=='admin'||!confirm(`Удалить шифр ${code}?`))return;const c=secretCodes[code];if(!c)return;
       const paths=[c.image_path,c.secret_image_path].filter(Boolean);if(paths.length)await sb.storage.from('constellation-media').remove(paths);
-      const {error}=await sb.from('ciphers').delete().eq('code',code);if(error)return alert(error.message);
-      await sb.from('notifications').delete().eq('type','cipher').eq('target_id',code);if(editingCipherCode===code)cancelCipherEdit();await loadCiphers();showLizaToast('🗑️ Шифр удалён');
+      const {error}=await sb.from('shared_ciphers').delete().eq('cipher_id',c.cipher_id);if(error)return alert(error.message);
+      await sb.from('notifications').delete().eq('type','cipher').eq('target_id',c.cipher_id);if(editingCipherCode===code)cancelCipherEdit();await loadCiphers();showLizaToast('🗑️ Шифр удалён');
     }
 
 
@@ -5063,13 +5394,38 @@
       if(aErr||iErr){
         console.warn('Галерея пока недоступна. Выполни SQL-миграцию.',aErr||iErr);
         const grid=document.getElementById('gallery-album-grid');
-        if(grid)grid.innerHTML='<div class="gallery-empty" style="grid-column:1/-1">Галерея ещё не подключена к базе. Созвездию нужно один раз выполнить SQL-файл обновления.</div>';
+        if(grid)grid.innerHTML='<div class="gallery-empty" style="grid-column:1/-1">Не удалось загрузить галерею. Попробуй открыть её снова.</div>';
         return;
       }
       galleryAlbums=albums||[];galleryItems=items||[];
+      renderRecentGalleryMemory();
       await renderGalleryAlbums();
       renderAdminGallery();
       if(galleryCurrentAlbumId && galleryAlbums.some(a=>String(a.id)===String(galleryCurrentAlbumId))) await renderOpenGalleryAlbum();
+    }
+
+    async function renderRecentGalleryMemory(){
+      const button=document.getElementById('home-recent-memory');
+      const recent=galleryItems[0], album=galleryAlbums.find(a=>a.id===recent?.album_id);
+      button.hidden=!album;
+      if(!album)return;
+      button.querySelector('strong').textContent=album.title;
+      const date=button.querySelector('time');
+      date.dateTime=recent.created_at;
+      date.textContent=formatDbDate(recent.created_at);
+      const cover=button.querySelector('.recent-memory-image');
+      cover.replaceChildren();
+      if(recent.media_type!=='image')return;
+      const url=await signedMedia(recent.file_path);
+      if(!url||galleryItems[0]!==recent)return;
+      const img=document.createElement('img');img.src=url;img.alt='';
+      cover.append(img);
+    }
+    function openRecentGalleryMemory(){
+      const item=galleryItems[0];
+      if(!item)return;
+      switchTab('tab-gallery');
+      openGalleryAlbum(item.album_id);
     }
 
     async function galleryCoverMarkup(album){
@@ -5343,7 +5699,7 @@
       if(caption){
         const totalDays=Math.max(1,Math.ceil(total/86400000));
         const passedDays=Math.min(totalDays,Math.max(0,Math.floor(elapsed/86400000)));
-        const leftDays=Math.max(0,totalDays-passedDays);
+        const leftDays=splitDuration(target.getTime()-now.getTime()).days;
         if(progress>=1){
           caption.innerHTML='<b>Мы дошли друг до друга ♥</b>';
         }else if(progress<=0){
@@ -5357,11 +5713,11 @@
 
     function updateMeetingCountdown(){
       const target=new Date(meetingConfig.target);if(Number.isNaN(target.getTime()))return;
-      const now=new Date(),future=target.getTime()>=now.getTime(),d=splitDuration(Math.abs(target-now));
+      const now=new Date(),future=target.getTime()>now.getTime(),d=splitDuration(target-now);
       const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
-      set('countdown-days',String(d.days).padStart(3,'0'));set('countdown-hours',pad2(d.hours));set('countdown-minutes',pad2(d.minutes));set('countdown-seconds',pad2(d.seconds));
-      const label=document.getElementById('countdown-label');if(label)label.textContent=future?'До нашей встречи осталось':'Мы дождались ✦ Уже вместе';
-      const line=document.getElementById('meeting-target-line');if(line)line.innerHTML=`<b>${escapeHtml(formatMeetingTarget(target))}</b> · Москва · ${escapeHtml(meetingConfig.title||'Наша встреча')}`;
+      set('countdown-days',String(d.days));set('countdown-hours',pad2(d.hours));set('countdown-minutes',pad2(d.minutes));
+      const label=document.getElementById('countdown-label');if(label)label.textContent=future?'До нашей встречи':'Мы дождались ✦ Уже вместе';
+      const line=document.getElementById('meeting-target-line');if(line)line.textContent=formatMeetingTarget(target)+' · Москва';
       const hub=document.getElementById('hub-countdown-meta');if(hub)hub.textContent=future?`${d.days} дн · ${pad2(d.hours)}:${pad2(d.minutes)}:${pad2(d.seconds)}`:`встреча случилась ✦`;
       updateMeetingProgressPath();
     }
@@ -5374,7 +5730,7 @@
       }
     }
     function shiftCalendarMonth(delta){ensureCalendarView();calendarViewMonth+=delta;while(calendarViewMonth<0){calendarViewMonth+=12;calendarViewYear--}while(calendarViewMonth>11){calendarViewMonth-=12;calendarViewYear++}clampCalendarView();renderConstellationCalendar();}
-    function jumpCalendarToday(render=true){const p=moscowParts();calendarViewYear=p.year;calendarViewMonth=p.month-1;clampCalendarView();if(!calendarSelectedDate)calendarSelectedDate=p.iso;if(render){renderConstellationCalendar();renderCalendarReminderPanel();}}
+    function jumpCalendarToday(render=true){const p=moscowParts();calendarViewYear=p.year;calendarViewMonth=p.month-1;clampCalendarView();calendarSelectedDate=p.iso<CONSTELLATION_START_ISO?CONSTELLATION_START_ISO:p.iso;if(render){renderConstellationCalendar();renderCalendarReminderPanel();}}
     function jumpCalendarMeeting(){const p=meetingMoscowParts();calendarViewYear=p.year;calendarViewMonth=p.month-1;calendarSelectedDate=p.iso;renderConstellationCalendar();renderCalendarReminderPanel();}
     function isoYmd(y,m,d){return `${y}-${pad2(m)}-${pad2(d)}`;}
     function ruMonthTitle(y,m){return new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m,1)));}
@@ -5419,9 +5775,12 @@
         if(iso===meet)classes.push('meeting');
         if(remindersForDate(iso).length)classes.push('has-reminder');
         if(iso===calendarSelectedDate)classes.push('selected');
-        const click=outside?'':`onclick="selectCalendarDay('${iso}')"`;
+        const selectable=!outside && iso>=CONSTELLATION_START_ISO;
         const tooltip=[formatCalendarDate(iso),calendarSpecialText(iso),remindersForDate(iso).length?`Напоминаний: ${remindersForDate(iso).length}`:''].filter(Boolean).join(' · ');
-        cells.push(`<div class="${classes.join(' ')}" ${click} title="${escapeHtml(tooltip)}">${cd}</div>`);
+        const className=classes.join(' ');
+        cells.push(selectable
+          ? `<button type="button" class="${className}" data-date="${iso}" onclick="selectCalendarDay('${iso}')" aria-label="${escapeHtml(tooltip)}" aria-pressed="${iso===calendarSelectedDate}" ${iso===today?'aria-current="date"':''}>${cd}</button>`
+          : `<span class="${className}" aria-hidden="true">${cd}</span>`);
       }
       box.innerHTML=cells.join('');
     }
@@ -5430,8 +5789,9 @@
       if(!iso||iso<CONSTELLATION_START_ISO)return;
       calendarSelectedDate=iso;
       const p=parseIsoYmd(iso);calendarViewYear=p.y;calendarViewMonth=p.m-1;
+      const restoreFocus=document.activeElement?.dataset.date===iso;
       renderConstellationCalendar();renderCalendarReminderPanel();
-      document.getElementById('calendar-reminder-panel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if(restoreFocus)document.querySelector('[data-date="'+iso+'"]')?.focus({preventScroll:true});
     }
 
     async function loadCalendarReminders(){
@@ -5471,6 +5831,10 @@
       const titleEl=document.getElementById('calendar-reminder-title-input'),noteEl=document.getElementById('calendar-reminder-note-input');
       const title=titleEl?.value.trim()||'',note=noteEl?.value.trim()||'';
       if(!title)return alert('Напиши напоминание.');
+      if(shelterDemo){
+        calendarReminders.push({id:crypto.randomUUID?.() || String(Date.now()),reminder_date:iso,title,note,created_by:currentUser.id});
+        titleEl.value='';noteEl.value='';renderConstellationCalendar();renderCalendarReminderPanel();return;
+      }
       const {error}=await sb.from('calendar_reminders').insert({reminder_date:iso,title,note,created_by:currentUser.id});
       if(error)return alert('Не удалось добавить напоминание: '+error.message);
       if(titleEl)titleEl.value='';if(noteEl)noteEl.value='';
@@ -5481,6 +5845,7 @@
       const r=calendarReminders.find(x=>String(x.id)===String(id));
       if(!r||r.created_by!==currentUser?.id)return;
       if(!confirm('Удалить это напоминание?'))return;
+      if(shelterDemo){calendarReminders=calendarReminders.filter(item=>item.id!==id);renderConstellationCalendar();renderCalendarReminderPanel();return;}
       const {error}=await sb.from('calendar_reminders').delete().eq('id',id).eq('created_by',currentUser.id);
       if(error)return alert('Не удалось удалить напоминание: '+error.message);
       await loadCalendarReminders();showLizaToast('🗑️ Напоминание удалено');
@@ -5583,7 +5948,12 @@
       updateDedovskDate(); updateAlmatyDate();
     }, 60000);
 
-    if ('serviceWorker' in navigator) {
+    if (shelterDemo) shelterStartDemo();
+    else if (!sb) {
+      showAuthScreen();
+      setAuthError('Не удалось подключить вход. Обнови страницу.');
+    }
+    if (!shelterDemo && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
     }
   </script>

@@ -5697,15 +5697,13 @@
 
       const caption=document.getElementById('meeting-progress-caption');
       if(caption){
-        const totalDays=Math.max(1,Math.ceil(total/86400000));
-        const passedDays=Math.min(totalDays,Math.max(0,Math.floor(elapsed/86400000)));
-        const leftDays=splitDuration(target.getTime()-now.getTime()).days;
+        const passedDays=splitDuration(elapsed).days;
         if(progress>=1){
           caption.innerHTML='<b>Мы дошли друг до друга ♥</b>';
         }else if(progress<=0){
           caption.textContent='Путь только начинается ✦';
         }else{
-          caption.innerHTML=`Пройдено <b>${passedDays}</b> из ${totalDays} дней · впереди <b>${leftDays}</b>`;
+          caption.innerHTML=`Полных дней позади — <b>${passedDays}</b>`;
         }
       }
       card.classList.toggle('arrived',progress>=1);

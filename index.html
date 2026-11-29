@@ -2685,12 +2685,13 @@
     @media(max-width:480px){.meeting-progress-card{padding:15px 10px 13px}.meeting-progress-stage{height:88px;margin:0}.meeting-progress-line,.meeting-progress-fill-left,.meeting-progress-fill-right{top:39px}.meeting-progress-center{top:31px}.meeting-traveler{top:11px;min-width:48px}.meeting-traveler-star{width:38px;height:38px;font-size:1.2rem}.meeting-traveler-name{font-size:.53rem}.meeting-progress-dates{font-size:.56rem}.meeting-progress-caption{font-size:.63rem}}
 
 </style>
-  <link rel='stylesheet' href='./shelter.css?v=20261129-layout'>
-  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-layout'>
-  <script src='./shelter.js?v=20261129-layout'></script>
+  <link rel='stylesheet' href='./shelter.css?v=20261129-messages'>
+  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-messages'>
+  <script src='./shelter.js?v=20261129-messages'></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
+    <symbol id="orbit-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="orbit-icon-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
     <symbol id="orbit-icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="orbit-icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
@@ -3036,10 +3037,6 @@
         <div class="protocol-tag">8 личных желаний</div>
         <h1>Купоны желаний</h1>
         <p class="subtitle" id="coupon-intro">У каждого свой набор. После использования купон вернётся в дату, указанную на карточке.</p>
-        <section id="coupon-activity" aria-labelledby="coupon-activity-title" hidden>
-          <h2 id="coupon-activity-title">Недавние события</h2>
-          <ul id="coupon-activity-list"></ul>
-        </section>
         <div class="coupon-owner-head"><b id="coupon-owner-title">Мои купоны</b><span class="coupon-counter" id="coupon-counter">8 из 8</span></div>
         <p id="coupon-status" role="status"></p>
         <div id="coupons-container"></div>
@@ -3060,7 +3057,7 @@
               <strong id="chat-reply-author"></strong>
               <span id="chat-reply-text"></span>
             </div>
-            <button class="chat-icon-button" type="button" onclick="chooseChatReply(null)" aria-label="Отменить ответ">×</button>
+            <button class="chat-icon-button" type="button" onclick="cancelChatAction()" aria-label="Отменить действие">×</button>
           </div>
           <div class="chat-input-row">
             <textarea id="chat-text" rows="2" maxlength="8000" aria-label="Сообщение" placeholder="Напиши сообщение…" required></textarea>
@@ -3068,6 +3065,19 @@
           </div>
           <p id="chat-send-status" class="chat-status" role="status"></p>
         </form>
+        <dialog id="chat-message-actions" class="chat-actions-dialog" aria-labelledby="chat-actions-title">
+          <div class="chat-actions-heading">
+            <h2 id="chat-actions-title">Сообщение</h2>
+            <button type="button" class="chat-icon-button" onclick="closeChatActions()" aria-label="Закрыть меню сообщения">×</button>
+          </div>
+          <p id="chat-actions-preview"></p>
+          <div class="chat-action-list">
+            <button type="button" data-chat-action="reply">Ответить</button>
+            <button type="button" data-chat-action="copy">Копировать текст</button>
+            <button type="button" data-chat-action="edit" hidden>Редактировать</button>
+            <button type="button" data-chat-action="delete" hidden>Удалить у обоих</button>
+          </div>
+        </dialog>
       </div>
     </section>
 
@@ -3978,9 +3988,9 @@
     // Навигация внутри сайта через историю браузера.
     // Свайп "назад" на телефоне возвращает на предыдущий раздел,
     // а не сразу уводит Лизу со страницы.
-    let isHistoryNavigation = false;
+    let navigationRevision = 0;
 
-    function setActiveTabUI(tabId, opts={}) {
+    function setActiveTabUI(tabId) {
       if (tabId !== 'tab-catcher') pauseStarGame();
       shelterSetLayout(tabId);
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -3990,13 +4000,14 @@
       const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes(navId));
       if (matchingNav) matchingNav.classList.add('active');
       const sidebar = document.getElementById('sidebar'); if (sidebar?.classList.contains('active')) toggleSidebar();
-      if (tabId === 'tab-cipher') { selectedCipherId=null; closeCipherLetterView(); switchCipherSubtab('vault'); if(!shelterDemo)loadCiphers(); }
+      if (tabId === 'tab-cipher') { selectedCipherId=null; closeCipherLetterView(false); switchCipherSubtab('vault',false); if(!shelterDemo)loadCiphers(); }
       if (tabId === 'tab-share') shelterStudio();
       if (tabId === 'tab-catcher' && !gameActive) restoreStarGame();
-      if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); }
-      if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); }
+      if (tabId === 'tab-poems') { renderPoemsList(); closePoemScroll(false); }
+      if (tabId === 'tab-songs') { renderSongsList(); closeSongPlayer(false); }
       if (tabId === 'tab-letters') openChat();
-      if (tabId === 'tab-gallery') { if (shelterDemo) renderGalleryAlbums(); else loadGallery(); if(!opts.restoreNested) closeGalleryAlbum(false); }
+      if (tabId === 'tab-coupons') acknowledgeCouponActivity();
+      if (tabId === 'tab-gallery') { if (shelterDemo) renderGalleryAlbums(); else loadGallery(); closeGalleryAlbum(false); }
       if (tabId === 'tab-calendar') {
         jumpCalendarToday();
         updateMeetingCountdown();
@@ -4004,46 +4015,148 @@
       observeActivityRows();
     }
 
-    function savePlace(tabId, nested=null) {
-      if (!currentUser || tabId === 'tab-admin') return;
-      uSet(LAST_TAB_KEY, tabId);
-      uSet('place_state', JSON.stringify({tab:tabId,nested:nested||null}));
+    function rememberPlace(tab, nested) {
+      if (!currentUser || tab === 'tab-admin') return;
+      uSet(LAST_TAB_KEY,tab);
+      uSet('place_state',JSON.stringify({tab,nested}));
+    }
+
+    function sameNestedPlace(first, second) {
+      return JSON.stringify(first || null) === JSON.stringify(second || null);
+    }
+
+    function currentHistoryPlace() {
+      const state = history.state;
+      return currentUser && state?.owner === currentUser.id ? state : null;
+    }
+
+    function recordPlace(tab, nested = null, replace = false) {
+      if (!currentUser) return;
+      const previous = currentHistoryPlace();
+      if (!replace && previous?.lizaTab === tab && sameNestedPlace(previous.nested,nested)) return;
+      const back = replace ? previous?.back : previous && {tab:previous.lizaTab,nested:previous.nested};
+      const state = {owner:currentUser.id,lizaTab:tab,nested,back};
+      history[replace ? 'replaceState' : 'pushState'](state,'',location.href);
+      navigationRevision++;
+      rememberPlace(tab,nested);
+    }
+
+    function savePlace(tab,nested) {
+      if (document.getElementById(tab)?.classList.contains('active')) recordPlace(tab,nested);
+    }
+
+    function closeNestedPlace(tab, nested = null) {
+      const current = currentHistoryPlace();
+      if (current?.lizaTab !== tab || sameNestedPlace(current.nested,nested)) return;
+      if (current.back?.tab === tab && sameNestedPlace(current.back.nested,nested)) history.back();
+      else recordPlace(tab,nested,true);
+    }
+
+    function restoreNavigation(state) {
+      let tab = state?.lizaTab;
+      if (!document.getElementById(tab) || (tab === 'tab-admin' && currentRole !== 'admin')) tab = 'tab-home';
+      const nested = state?.lizaTab === tab ? state.nested : null;
+      const alreadyHere = document.getElementById(tab).classList.contains('active');
+      navigationRevision++;
+      closeChatActions();
+      if (tab !== 'tab-gallery') closeGalleryViewer(false);
+      if (!alreadyHere || document.body.dataset.tab !== tab) setActiveTabUI(tab);
+
+      if (tab === 'tab-poems') {
+        closePoemScroll(false);
+        if (nested?.type === 'poem') openPoemScroll(nested.id,false);
+      } else if (tab === 'tab-songs') {
+        closeSongPlayer(false);
+        if (nested?.type === 'song') void openSongPlayer(nested.id,false);
+      } else if (tab === 'tab-gallery') {
+        closeGalleryViewer(false);
+        if (nested?.type === 'gallery-album' || nested?.type === 'gallery-item') {
+          const album = nested.type === 'gallery-item' ? nested.album : nested.id;
+          if (String(galleryCurrentAlbumId) !== String(album)) void openGalleryAlbum(album,false);
+          if (nested.type === 'gallery-item') void openGalleryItem(nested.id,false);
+        } else closeGalleryAlbum(false);
+      } else if (tab === 'tab-cipher') {
+        const isOpenLetter = alreadyHere && selectedCipherId === nested?.id &&
+          ['cipher-letter','cipher-secret'].includes(nested?.type) &&
+          ['letter-screen','secret-screen'].some(id => document.getElementById(id).style.display === 'block');
+        if (isOpenLetter) {
+          if (nested.type === 'cipher-secret') openSecretLetter(false);
+          else backToMainLetter(false);
+        } else {
+          closeCipherLetterView(false);
+          selectedCipherId = nested?.id || null;
+          if (nested?.type === 'cipher-input') {
+            const entry = cipherBook.find(item => item.id === selectedCipherId);
+            if (entry) showCipherPrompt(entry);
+            switchCipherSubtab('input',false);
+          } else {
+            switchCipherSubtab('vault',false);
+            if (nested?.type === 'cipher-letter' || nested?.type === 'cipher-secret') {
+              void requestCipher(nested.id,null,false,nested.type === 'cipher-secret');
+            }
+          }
+        }
+      } else if (tab === 'tab-admin' && nested?.type === 'admin-section') {
+        switchAdminTab(nested.id,false);
+      } else if (tab === 'tab-admin') {
+        switchAdminTab('dash',false);
+      }
+      rememberPlace(tab,nested);
+      window.scrollTo(0,0);
     }
 
     function restoreSavedPlace() {
-      let state=null; try{state=JSON.parse(uGet('place_state')||'null')}catch(e){}
-      let tab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home';
-      if(tab==='tab-admin' || !document.getElementById(tab)) tab='tab-home';
-      setActiveTabUI(tab,{restoreNested:true});
-      if(state?.nested?.type==='poem' && tab==='tab-poems') setTimeout(()=>openPoemScroll(state.nested.id,false),0);
-      if(state?.nested?.type==='song' && tab==='tab-songs') setTimeout(()=>openSongPlayer(state.nested.id,false),0);
-      if(state?.nested?.type==='gallery-album' && tab==='tab-gallery') setTimeout(()=>openGalleryAlbum(state.nested.id),0);
-      history.replaceState({lizaTab:tab},'',window.location.href);
+      const current = currentHistoryPlace();
+      if (current) {
+        restoreNavigation(current);
+        return;
+      }
+      let saved;
+      try { saved = JSON.parse(uGet('place_state')); } catch {}
+      let tab = saved?.tab || uGet(LAST_TAB_KEY) || 'tab-home';
+      if (tab === 'tab-admin' || !document.getElementById(tab)) tab = 'tab-home';
+      const nested = saved?.tab === tab ? saved.nested : null;
+      const parent = {'tab-songs':'tab-media','tab-gallery':'tab-media','tab-catcher':'tab-games'}[tab];
+      recordPlace('tab-home',null,true);
+      if (parent) recordPlace(parent);
+      if (tab !== 'tab-home') recordPlace(tab);
+      if (nested?.type === 'gallery-item') recordPlace(tab,{type:'gallery-album',id:nested.album});
+      if (nested?.type === 'cipher-secret') recordPlace(tab,{type:'cipher-letter',id:nested.id});
+      if (nested) recordPlace(tab,nested);
+      restoreNavigation(currentHistoryPlace());
     }
 
-    function openAdminSection(tab){ if(currentRole!=='admin')return; switchTab('tab-admin'); switchAdminTab(tab); }
+    function openAdminSection(tab) {
+      if (currentRole !== 'admin') return;
+      switchTab('tab-admin');
+      switchAdminTab(tab);
+    }
 
-    function switchTab(tabId, fromHistory = false) {
+    function switchTab(tabId) {
       if (!document.getElementById(tabId)) return;
-      if (tabId === 'tab-admin' && currentRole !== 'admin') { showLizaToast('⛔ Этот раздел доступен только Созвездию.'); tabId='tab-home'; }
-      if (!fromHistory && !isHistoryNavigation) {
-        const currentTab=history.state?.lizaTab; if(currentTab!==tabId) history.pushState({lizaTab:tabId},'',window.location.href);
+      if (tabId === 'tab-admin' && currentRole !== 'admin') {
+        showLizaToast('Этот раздел доступен только Созвездию.');
+        tabId = 'tab-home';
       }
-      if(tabId!=='tab-admin') savePlace(tabId,null);
+      const current = currentHistoryPlace();
+      if (current?.lizaTab === tabId && document.getElementById(tabId).classList.contains('active')) return;
+      closeChatActions();
+      closeGalleryViewer(false);
+      recordPlace(tabId);
       setActiveTabUI(tabId);
+      window.scrollTo(0,0);
     }
 
     function initAppHistory() {
-      if (appHistoryInitialized) return; appHistoryInitialized=true;
-      let state=null; try{state=JSON.parse(uGet('place_state')||'null')}catch(e){}
-      let savedTab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home'; if(savedTab==='tab-admin'||!document.getElementById(savedTab))savedTab='tab-home';
-      history.replaceState({lizaTab:savedTab},'',window.location.href);
-      setActiveTabUI(savedTab,{restoreNested:true});
-      if(state?.nested?.type==='gallery-album' && savedTab==='tab-gallery') setTimeout(()=>openGalleryAlbum(state.nested.id),0);
-      window.addEventListener('popstate',(event)=>{const tabId=event.state?.lizaTab;const targetTab=document.getElementById(tabId)?tabId:'tab-home';isHistoryNavigation=true;switchTab(targetTab,true);isHistoryNavigation=false;});
+      if (!appHistoryInitialized) {
+        appHistoryInitialized = true;
+        history.scrollRestoration = 'manual';
+        window.addEventListener('popstate',() => {
+          if (currentUser) restoreNavigation(currentHistoryPlace());
+        });
+      }
+      restoreSavedPlace();
     }
-
-    // initAppHistory() запускается после успешной авторизации.
 
     // 6. ПРИКОСНОВЕНИЕ К СОЗВЕЗДИЮ (30 фраз)
     const touchPhrases = [
@@ -4483,12 +4596,14 @@
     }
 
     // 10. АДМИНКА — роль проверяется также политиками RLS в Supabase
-    function switchAdminTab(tab) {
+    function switchAdminTab(tab, track=true) {
       if (currentRole !== 'admin') return switchTab('tab-home');
       for (const name of ['dash','poems','songs','ciphers','gallery','calendar']) {
         document.getElementById(`atab-btn-${name}`)?.classList.toggle('active', tab === name);
         const sec = document.getElementById(`admin-sec-${name}`); if (sec) sec.style.display = tab === name ? 'block' : 'none';
       }
+      if (track && tab !== 'dash') savePlace('tab-admin',{type:'admin-section',id:tab});
+      if (track && tab === 'dash') closeNestedPlace('tab-admin');
     }
 
     async function adminClearTestData() {
@@ -4776,7 +4891,7 @@
       scrollView.style.display = 'none';
       listCard.style.display = 'block';
       currentlyOpenPoemId = null;
-      if(saveState && document.getElementById('tab-poems')?.classList.contains('active')) savePlace('tab-poems',null);
+      if (saveState) closeNestedPlace('tab-poems');
     }
 
     let realtimeV3=null;
@@ -4805,7 +4920,7 @@
       confirmedActivityReads.clear();
       activityRows.disconnect();
       renderNotificationBadges();
-      renderCouponActivity();
+
       renderHomeActivity();
     }
 
@@ -4844,15 +4959,22 @@
       if (error || request !== notificationsRequest) return;
       notifications = (data || []).map(item => confirmedActivityReads.has(item.id) ? {...item,is_read:true} : item);
       renderNotificationBadges();
-      renderCouponActivity();
+
       renderHomeActivity();
       observeActivityRows();
+      acknowledgeCouponActivity();
     }
 
     function renderNotificationBadges() {
       for (const [type,id] of [['poem','poems-nav-new'],['song','songs-nav-new'],['cipher','ciphers-nav-new']]) {
         document.getElementById(id)?.classList.toggle('show',notifications.some(item => item.type === type && !item.is_read));
       }
+    }
+
+    function acknowledgeCouponActivity() {
+      if (document.hidden || !document.getElementById('tab-coupons').classList.contains('active')) return;
+      const ids = notifications.filter(item => item.type === 'coupon' && !item.is_read).map(item => item.id);
+      if (ids.length) void markActivityNotifications(ids);
     }
 
     async function markActivityNotifications(ids) {
@@ -4921,8 +5043,8 @@
       const epoch = activityAccountEpoch;
       await markActivityNotifications([n.id]);
       if (epoch !== activityAccountEpoch) return;
-      if (n.type === 'poem') { orbitNavigate('tab-poems'); openPoemScroll(n.target_id,false); }
-      if (n.type === 'song') { orbitNavigate('tab-songs'); openSongPlayer(n.target_id,false); }
+      if (n.type === 'poem') { orbitNavigate('tab-poems'); openPoemScroll(n.target_id); }
+      if (n.type === 'song') { orbitNavigate('tab-songs'); openSongPlayer(n.target_id); }
       if (n.type === 'cipher') {
         if (!shelterDemo) await loadCiphers();
         if (epoch !== activityAccountEpoch) return;
@@ -4940,15 +5062,6 @@
 
     function activityText(notification) {
       return escapeHtml(String(notification.text ?? '').replace('Диас использовал(а)', 'Диас использовал'));
-    }
-
-    function renderCouponActivity() {
-      const items = notifications.filter(item => item.type === 'coupon');
-      const recent = items.filter((item,index) => index < 5 || !item.is_read);
-      document.getElementById('coupon-activity').hidden = !recent.length;
-      document.getElementById('coupon-activity-list').innerHTML = recent.map(item =>
-        '<li data-activity-type="coupon" data-activity-id="' + escapeHtml(String(item.id)) + '">' +
-          activityText(item) + '</li>').join('');
     }
 
     function renderHomeActivity() {
@@ -5007,9 +5120,11 @@
       observeActivityRows();
     }
     async function prepareSong(id,{showFull=false,savePlaceState=false,restoreTime=null,autoplay=false}={}){
+      const revision = navigationRevision;
       const song=songsDatabase.find(x=>x.id===id);if(!song)return false;
       const audio=document.getElementById('song-audio'),audioUrl=await signedMedia(song.audio_path);if(!audioUrl)return false;
       const cover=await signedMedia(song.cover_path);
+      if (showFull && revision !== navigationRevision) return false;
       currentlyOpenSongId=id;
       document.getElementById('player-title').textContent=song.title;document.getElementById('player-caption').textContent=song.subtitle||'';
       document.getElementById('player-cover-wrap').innerHTML=cover?`<img class="player-cover" src="${cover}" alt="Обложка">`:'<div class="player-cover placeholder">🎵</div>';
@@ -5036,7 +5151,7 @@
       return true;
     }
     async function openSongPlayer(id,saveState=true){return prepareSong(id,{showFull:true,savePlaceState:saveState});}
-    function closeSongPlayer(saveState=true){document.getElementById('song-player-card').style.display='none';document.getElementById('songs-list-card').style.display='block';renderSavedSong();if(saveState&&document.getElementById('tab-songs')?.classList.contains('active'))savePlace('tab-songs',null);}
+    function closeSongPlayer(saveState=true){document.getElementById('song-player-card').style.display='none';document.getElementById('songs-list-card').style.display='block';renderSavedSong();if (saveState) closeNestedPlace('tab-songs');}
     function openCurrentSongFromMini(){if(!currentlyOpenSongId)return;switchTab('tab-songs');setTimeout(()=>openSongPlayer(currentlyOpenSongId),20);}
     function fmtTime(v){if(!Number.isFinite(v))return'0:00';const m=Math.floor(v/60),ss=Math.floor(v%60);return`${m}:${String(ss).padStart(2,'0')}`}
     function toggleSongPlayback(){const a=document.getElementById('song-audio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();}
@@ -5185,7 +5300,7 @@
       }
       renderVaultList(); renderAdminCipherList();
     }
-    function switchCipherSubtab(subtab){
+    function switchCipherSubtab(subtab,track=true){
       document.getElementById('btn-subtab-input').classList.toggle('active',subtab==='input');document.getElementById('btn-subtab-vault').classList.toggle('active',subtab==='vault');
       document.getElementById('cipher-input-section').style.display=subtab==='input'?'block':'none';document.getElementById('cipher-vault-section').style.display=subtab==='vault'?'block':'none';
       if(subtab==='input'){
@@ -5194,6 +5309,8 @@
         document.getElementById('error-msg').classList.remove('visible');
         if(selectedCipherId) input.focus();
       }else renderVaultList();
+      if (track && subtab === 'input') savePlace('tab-cipher',{type:'cipher-input',id:selectedCipherId});
+      if (track && subtab === 'vault') closeNestedPlace('tab-cipher');
     }
     function renderVaultList(){
       const container=document.getElementById('vault-list-container');
@@ -5211,8 +5328,11 @@
       checkActivityTarget('cipher',id,item.title);
       selectedCipherId=id;
       if(item.mine||item.unlocked){requestCipher(id);return;}
-      document.getElementById('q-desc').textContent=item.hint ? `${item.title} · Подсказка: ${item.hint}` : item.title;
+      showCipherPrompt(item);
       switchCipherSubtab('input');
+    }
+    function showCipherPrompt(item) {
+      document.getElementById('q-desc').textContent=item.hint ? `${item.title} · Подсказка: ${item.hint}` : item.title;
     }
     async function checkFinalCode(){
       const code=document.getElementById('secret-code').value.trim();
@@ -5220,34 +5340,56 @@
       if(!/^\d{6}$/.test(code)){showError('Введи все шесть цифр.');return;}
       await requestCipher(selectedCipherId,code);
     }
-    async function requestCipher(id,code=null){
+    async function requestCipher(id,code=null,track=true,secret=false){
       const button=document.getElementById('submit-btn');
-      if(button.disabled)return;
-      button.disabled=true;
+      if (track && button.disabled) return;
+      const revision = navigationRevision;
+      if (track) button.disabled=true;
       try{
         const {data,error}=shelterDemo ? {data:shelterDemoCipher(id,code)} :
           await sb.rpc('shared_cipher_open',{entry_id:id,candidate:code});
+        if (revision !== navigationRevision) return;
         if(error)throw error;
         if(data?.status==='open'){
           const item=cipherBook.find(entry=>entry.id===id);
           if(item)item.unlocked=true;
-          await openCipherLetter(data.letter);
+          await openCipherLetter(data.letter,track,secret);
         }else if(data?.status==='limited')showError('Слишком много попыток. Попробуй через 15 минут.');
         else showError(data?.status==='missing'?'Послание недоступно.':'Код не подошёл.');
-      }catch(error){showError('Не удалось проверить код. Попробуй ещё раз.');}
-      finally{button.disabled=false;}
+      }catch(error){if (revision === navigationRevision) showError('Не удалось проверить код. Попробуй ещё раз.');}
+      finally{if (track) button.disabled=false;}
     }
     async function setCipherImage(imgId,path){const img=document.getElementById(imgId);if(!img)return;if(!path){img.removeAttribute('src');img.classList.add('hidden');return;}const url=await signedMedia(path);if(url){img.src=url;img.classList.remove('hidden')}else img.classList.add('hidden');}
-    async function openCipherLetter(data){
+    async function openCipherLetter(data,track=true,secret=false){
       if(!data)return;currentActiveCodeData=data;
+      const revision = navigationRevision;
       document.getElementById('letter-header-text').innerText=data.header||data.title;document.getElementById('letter-body-text').innerText=data.body||'';document.getElementById('letter-signature-text').childNodes[0].nodeValue=(data.signature||'Твоё Созвездие')+' ';
       document.getElementById('secret-body-text').innerText=data.secret_body||'';const hasSecret=!!((data.secret_body||'').trim()||data.secret_image_path);document.getElementById('secret-trigger-btn').style.display=hasSecret?'inline-block':'none';
       await Promise.all([setCipherImage('cipher-main-image',data.image_path),setCipherImage('cipher-secret-image',data.secret_image_path)]);
+      if (revision !== navigationRevision) return;
       document.getElementById('cipher-main-card').style.display='none';document.getElementById('secret-screen').style.display='none';document.getElementById('letter-screen').style.display='block';updateAllScrollThemes();
+      if (track && selectedCipherId) savePlace('tab-cipher',{type:'cipher-letter',id:selectedCipherId});
+      if (secret && hasSecret) openSecretLetter(false);
     }
-    function closeCipherLetterView(){document.getElementById('letter-screen').style.display='none';document.getElementById('secret-screen').style.display='none';document.getElementById('cipher-main-card').style.display='block';}
-    function openSecretLetter(){document.getElementById('letter-screen').style.display='none';document.getElementById('secret-screen').style.display='block';}
-    function backToMainLetter(){document.getElementById('secret-screen').style.display='none';document.getElementById('letter-screen').style.display='block';}
+    function closeCipherLetterView(track=true) {
+      document.getElementById('letter-screen').style.display='none';
+      document.getElementById('secret-screen').style.display='none';
+      document.getElementById('cipher-main-card').style.display='block';
+      if (track) {
+        const previous = currentHistoryPlace()?.back;
+        closeNestedPlace('tab-cipher',previous?.tab === 'tab-cipher' && previous.nested?.type === 'cipher-input' ? previous.nested : null);
+      }
+    }
+    function openSecretLetter(track=true) {
+      document.getElementById('letter-screen').style.display='none';
+      document.getElementById('secret-screen').style.display='block';
+      if (track && selectedCipherId) savePlace('tab-cipher',{type:'cipher-secret',id:selectedCipherId});
+    }
+    function backToMainLetter(track=true) {
+      document.getElementById('secret-screen').style.display='none';
+      document.getElementById('letter-screen').style.display='block';
+      if (track) closeNestedPlace('tab-cipher',{type:'cipher-letter',id:selectedCipherId});
+    }
     function showError(msg){const err=document.getElementById('error-msg'),card=document.getElementById('cipher-main-card');err.innerText=msg;err.classList.add('visible');card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),350);setTimeout(()=>err.classList.remove('visible'),2500);}
     document.getElementById('secret-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
     document.getElementById('secret-code').addEventListener('keyup',e=>{if(e.key==='Enter')checkFinalCode()});
@@ -5360,20 +5502,21 @@
 
     function galleryCountWord(n){const m=n%100;if(m>=11&&m<=14)return'воспоминаний';const d=n%10;return d===1?'воспоминание':d>=2&&d<=4?'воспоминания':'воспоминаний';}
 
-    async function openGalleryAlbum(id){
+    async function openGalleryAlbum(id,track=true){
+      if (!galleryAlbums.some(album => String(album.id) === String(id))) return;
       galleryCurrentAlbumId=id;
       document.getElementById('gallery-albums-card').style.display='none';
       document.getElementById('gallery-album-card').style.display='block';
+      if (track) savePlace('tab-gallery',{type:'gallery-album',id:String(id)});
+      window.scrollTo(0,0);
       await renderOpenGalleryAlbum();
-      if(document.getElementById('tab-gallery')?.classList.contains('active'))savePlace('tab-gallery',{type:'gallery-album',id:String(id)});
-      window.scrollTo({top:0,behavior:'smooth'});
     }
 
     function closeGalleryAlbum(saveState=true){
       galleryCurrentAlbumId=null;
       const list=document.getElementById('gallery-albums-card'),detail=document.getElementById('gallery-album-card');
       if(list)list.style.display='block';if(detail)detail.style.display='none';
-      if(saveState&&document.getElementById('tab-gallery')?.classList.contains('active'))savePlace('tab-gallery',null);
+      if (saveState) closeNestedPlace('tab-gallery');
     }
 
     async function renderOpenGalleryAlbum(){
@@ -5388,19 +5531,32 @@
         const media=item.media_type==='video'?`<video src="${url}" muted preload="metadata" playsinline></video><span class="gallery-video-mark">▶</span>`:`<img src="${url}" alt="">`;
         out.push(`<button class="gallery-media-tile" onclick="openGalleryItem('${item.id}')" title="${escapeHtml(item.original_name||'Воспоминание')}">${media}</button>`);
       }
-      box.innerHTML=out.join('')||'<div class="gallery-empty" style="grid-column:1/-1">Не удалось открыть медиа.</div>';
+      if (String(galleryCurrentAlbumId) === String(album.id)) {
+        box.innerHTML=out.join('')||'<div class="gallery-empty" style="grid-column:1/-1">Не удалось открыть медиа.</div>';
+      }
     }
 
-    async function openGalleryItem(id){
+    async function openGalleryItem(id,track=true){
       const item=galleryItems.find(x=>String(x.id)===String(id));if(!item)return;
-      galleryViewerItemId=String(id);
+      const revision = navigationRevision;
       const url=await signedMedia(item.file_path);if(!url)return showLizaToast('Не удалось открыть воспоминание');
+      if (revision !== navigationRevision) return;
+      galleryViewerItemId=String(id);
       document.getElementById('gallery-viewer-title').textContent=item.caption||item.original_name||'Воспоминание';
       const wrap=document.getElementById('gallery-viewer-media-wrap');
       wrap.innerHTML=item.media_type==='video'?`<video class="gallery-viewer-media" src="${url}" controls autoplay playsinline></video>`:`<img class="gallery-viewer-media" src="${url}" alt="">`;
       document.getElementById('gallery-viewer').classList.add('show');
+      if (track) savePlace('tab-gallery',{type:'gallery-item',id:String(id),album:String(item.album_id)});
     }
-    function closeGalleryViewer(){const v=document.getElementById('gallery-viewer');v.classList.remove('show');const video=v.querySelector('video');if(video)video.pause();document.getElementById('gallery-viewer-media-wrap').innerHTML='';galleryViewerItemId=null;}
+    function closeGalleryViewer(track=true) {
+      const viewer = document.getElementById('gallery-viewer');
+      const wasOpen = viewer.classList.contains('show');
+      viewer.classList.remove('show');
+      viewer.querySelector('video')?.pause();
+      document.getElementById('gallery-viewer-media-wrap').replaceChildren();
+      galleryViewerItemId=null;
+      if (track && wasOpen) closeNestedPlace('tab-gallery',{type:'gallery-album',id:String(galleryCurrentAlbumId)});
+    }
     function galleryViewerBackdrop(e){if(e.target?.id==='gallery-viewer')closeGalleryViewer();}
 
     function renderAdminGallery(){

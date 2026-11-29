@@ -221,7 +221,6 @@ function shelterDemoActivity() {
     {id:'demo-activity-coupon', type:'coupon', target_id:'demo-movie', text:'Диас использовал купон «Выбор фильма»'}
   ].map(item => ({...item,is_read:read.includes(item.id)}));
   renderNotificationBadges();
-  renderCouponActivity();
   renderHomeActivity();
   observeActivityRows();
 }
@@ -365,6 +364,9 @@ let chatDraftId = null;
 let chatDraftOwner = null;
 const chatPendingReads = new Set();
 const chatConfirmedReads = new Set();
+let chatActionId = null;
+let chatEditing = null;
+let chatSending = false;
 
 function chatAuthor(message) {
   return message.sender_role === 'admin' ? 'Диас' : 'Лиза';
@@ -387,13 +389,35 @@ function bindChat() {
   const form = document.getElementById('chat-compose');
   const input = document.getElementById('chat-text');
   form.addEventListener('submit', sendChatMessage);
+  document.getElementById('chat-send').addEventListener('pointerdown', event => {
+    if (document.activeElement === input) event.preventDefault();
+  });
   input.addEventListener('input', changeChatDraft);
   input.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
     event.preventDefault();
     form.requestSubmit();
   });
-  document.getElementById('chat-history').addEventListener('scroll', markVisibleChatRead, {passive:true});
+  const history = document.getElementById('chat-history');
+  history.addEventListener('scroll', markVisibleChatRead, {passive:true});
+  history.addEventListener('click', event => {
+    const bubble = event.target.closest('[data-chat-message]');
+    if (!bubble || (event.target.closest('button') && !event.target.closest('.chat-more')) ||
+        !window.getSelection()?.isCollapsed) return;
+    openChatActions(bubble.dataset.chatMessage);
+  });
+  history.addEventListener('contextmenu', event => {
+    const bubble = event.target.closest('[data-chat-message]');
+    if (!bubble || !window.getSelection()?.isCollapsed) return;
+    event.preventDefault();
+    openChatActions(bubble.dataset.chatMessage);
+  });
+  const actions = document.getElementById('chat-message-actions');
+  actions.addEventListener('click', event => {
+    if (event.target === actions) closeChatActions();
+    const action = event.target.closest('[data-chat-action]')?.dataset.chatAction;
+    if (action) void runChatAction(action);
+  });
   window.addEventListener('scroll', markVisibleChatRead, {passive:true});
   window.addEventListener('resize', markVisibleChatRead, {passive:true});
   document.addEventListener('visibilitychange', () => {
@@ -408,13 +432,14 @@ function bindChat() {
 }
 
 function saveChatDraft() {
-  if (!currentUser) return;
+  if (!currentUser || chatEditing) return;
   const text = document.getElementById('chat-text').value;
   if (text || chatReplyId) uSet('chat_draft', JSON.stringify({text, replyTo:chatReplyId, id:chatDraftId}));
   else uRemove('chat_draft');
 }
 
 function changeChatDraft() {
+  if (chatEditing) return;
   chatDraftId = null;
   saveChatDraft();
 }
@@ -424,6 +449,10 @@ function resetChat() {
   chatMessages = [];
   chatLoaded = false;
   chatDraftOwner = chatReplyId = chatDraftId = null;
+  chatEditing = null;
+  chatSending = false;
+  document.getElementById('chat-send').disabled = false;
+  closeChatActions();
   chatPendingReads.clear();
   chatConfirmedReads.clear();
   document.getElementById('chat-text').value = '';
@@ -448,14 +477,21 @@ function openChat() {
 }
 
 function renderChatReply() {
+  const note = document.getElementById('chat-reply');
+  const send = document.getElementById('chat-send');
+  const input = document.getElementById('chat-text');
   const target = chatMessages.find(message => message.id === chatReplyId);
-  document.getElementById('chat-reply').hidden = !chatReplyId;
-  document.getElementById('chat-reply-author').textContent = target ? chatAuthor(target) : 'Ответ';
-  document.getElementById('chat-reply-text').textContent = target ? chatSnippet(target) : 'Сообщение недоступно';
+  note.hidden = !chatReplyId && !chatEditing;
+  document.getElementById('chat-reply-author').textContent = chatEditing ? 'Редактирование сообщения' : target ? chatAuthor(target) : 'Ответ';
+  document.getElementById('chat-reply-text').textContent = chatEditing ? chatSnippet(chatEditing.message) : target ? chatSnippet(target) : 'Сообщение недоступно';
+  send.setAttribute('aria-label',chatEditing ? 'Сохранить правку' : 'Отправить сообщение');
+  send.querySelector('use').setAttribute('href',chatEditing ? '#orbit-icon-check' : '#orbit-icon-send');
+  input.placeholder = chatEditing ? 'Измени сообщение…' : 'Напиши сообщение…';
 }
 
 function chooseChatReply(id) {
-  if (document.getElementById('chat-send').disabled) return;
+  if (chatSending) return;
+  if (chatEditing) cancelChatAction(false);
   chatReplyId = id;
   changeChatDraft();
   renderChatReply();
@@ -485,16 +521,14 @@ function renderChat(toBottom = false) {
     previousDay = day;
     const quoted = byId.get(message.reply_to_id);
     const quote = quoted ? `<button class="chat-quote" type="button" data-quote="${escapeHtml(quoted.id)}" onclick="goToChatQuote(this.dataset.quote)"><strong>${chatAuthor(quoted)}</strong><span>${escapeHtml(chatSnippet(quoted))}</span></button>` : '';
-    const deleteButton = currentRole === 'admin' && !shelterDemo
-      ? `<button type="button" class="chat-icon-button" data-message="${id}" onclick="deleteChatMessage(this.dataset.message)" aria-label="Удалить сообщение">×</button>` : '';
-    return `${separator}<article class="chat-bubble${isMine ? ' chat-bubble-own' : ''}" id="chat-message-${id}" tabindex="-1">
+    return `${separator}<article class="chat-bubble${isMine ? ' chat-bubble-own' : ''}" id="chat-message-${id}" data-chat-message="${id}" tabindex="-1">
       <strong class="chat-author">${chatAuthor(message)}</strong>
       ${quote}
       <p class="chat-text">${escapeHtml(message.body)}</p>
       <div class="chat-bubble-footer">
+        ${message.edited_at ? '<span class="chat-edited">изменено</span>' : ''}
         <time datetime="${escapeHtml(message.created_at)}">${chatTime.format(date)}</time>
-        <button type="button" data-message="${id}" onclick="chooseChatReply(this.dataset.message)">Ответить</button>
-        ${deleteButton}
+        <button type="button" class="chat-more chat-icon-button" aria-label="Действия с сообщением" aria-haspopup="dialog">⋯</button>
       </div>
     </article>`;
   }).join('');
@@ -590,57 +624,190 @@ async function markVisibleChatRead() {
   }
 }
 
+function openChatActions(id) {
+  const message = chatMessages.find(row => row.id === id);
+  const dialog = document.getElementById('chat-message-actions');
+  if (!message || !currentUser || dialog.open) return;
+  chatActionId = id;
+  dialog.querySelector('#chat-actions-preview').textContent = chatSnippet(message);
+  const own = message.sender_id === currentUser.id;
+  dialog.querySelector('[data-chat-action="edit"]').hidden = !own;
+  dialog.querySelector('[data-chat-action="delete"]').hidden = !own && (shelterDemo || currentRole !== 'admin');
+  dialog.showModal();
+}
+
+function closeChatActions() {
+  document.getElementById('chat-message-actions').close();
+  chatActionId = null;
+}
+
+async function runChatAction(action) {
+  const message = chatMessages.find(row => row.id === chatActionId);
+  closeChatActions();
+  if (!message) return;
+  if (action === 'reply') chooseChatReply(message.id);
+  if (action === 'edit') beginChatEdit(message);
+  if (action === 'delete') await deleteChatMessage(message.id);
+  if (action === 'copy') {
+    try {
+      await navigator.clipboard.writeText(message.body);
+      showLizaToast('Текст скопирован.');
+    } catch {
+      showLizaToast('Копирование недоступно. Выдели текст сообщения вручную.');
+    }
+  }
+}
+
+function beginChatEdit(message) {
+  if (chatSending || message.sender_id !== currentUser?.id) return;
+  if (chatEditing) cancelChatAction(false);
+  const input = document.getElementById('chat-text');
+  chatEditing = {message, draft:{text:input.value, replyTo:chatReplyId, id:chatDraftId}};
+  chatReplyId = null;
+  input.value = message.body;
+  document.getElementById('chat-send-status').textContent = '';
+  renderChatReply();
+  input.focus({preventScroll:true});
+  input.setSelectionRange(input.value.length,input.value.length);
+}
+
+function cancelChatAction(focus = true) {
+  if (chatSending) return;
+  const input = document.getElementById('chat-text');
+  if (chatEditing) {
+    const {draft} = chatEditing;
+    chatEditing = null;
+    input.value = draft.text;
+    chatReplyId = draft.replyTo;
+    chatDraftId = draft.id;
+  } else {
+    chatReplyId = chatDraftId = null;
+  }
+  document.getElementById('chat-send-status').textContent = '';
+  saveChatDraft();
+  renderChatReply();
+  if (focus) input.focus({preventScroll:true});
+}
+
+async function saveChatEdit(editing, text) {
+  const original = editing.message;
+  if (shelterDemo) {
+    loadPreviewChat();
+    const current = chatMessages.find(message => message.id === original.id);
+    if (!current || (current.edited_at || null) !== (original.edited_at || null)) return null;
+    current.body = text;
+    current.edited_at = new Date().toISOString();
+    localStorage.setItem(previewChatKey,JSON.stringify(chatMessages));
+    return current.edited_at;
+  }
+
+  const {data,error} = await sb.rpc('shelter_edit_message',{
+    message_id:original.id, new_body:text, previous_edit:original.edited_at || null
+  });
+  if (error) throw error;
+  return data;
+}
+
 async function sendChatMessage(event) {
   event.preventDefault();
   const input = document.getElementById('chat-text');
   const button = document.getElementById('chat-send');
   const status = document.getElementById('chat-send-status');
   const text = input.value.trim();
-  if (!currentUser || !text || button.disabled) return;
-  const draftOwner = currentUser.id;
-  chatDraftId ||= crypto.randomUUID();
-  saveChatDraft();
-  const payload = {id:chatDraftId, sender_id:draftOwner, sender_role:currentRole,
-    recipient_role:currentRole === 'admin' ? 'user' : 'admin', body:text};
-  if (chatReplyId) payload.reply_to_id = chatReplyId;
-  button.disabled = input.readOnly = true;
+  if (!currentUser || !text || chatSending) return;
+  const owner = currentUser.id;
+  const attempt = {};
+  const editing = chatEditing;
+  const reply = chatReplyId;
+  const snapshot = input.value;
+  let payload;
+  if (!editing) {
+    chatDraftId ||= crypto.randomUUID();
+    saveChatDraft();
+    payload = {id:chatDraftId,sender_id:owner,sender_role:currentRole,
+      recipient_role:currentRole === 'admin' ? 'user' : 'admin',body:text};
+    if (reply) payload.reply_to_id = reply;
+  }
+  chatSending = attempt;
+  button.disabled = true;
   status.textContent = '';
   try {
-    if (shelterDemo) {
-      loadPreviewChat();
-      chatMessages.push({...payload, created_at:new Date().toISOString(), is_read:false});
-      localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
+    if (editing) {
+      const editedAt = await saveChatEdit(editing,text);
+      if (chatSending !== attempt || currentUser?.id !== owner) return;
+      if (!editedAt) {
+        status.textContent = 'Сообщение уже изменилось или было удалено. Открой его заново.';
+        return;
+      }
+      if (input.value === snapshot) {
+        const {draft} = editing;
+        chatEditing = null;
+        chatDraftId = draft.id;
+        chatReplyId = draft.replyTo;
+        input.value = draft.text;
+      } else {
+        editing.message = {...editing.message,body:text,edited_at:editedAt};
+      }
     } else {
-      const {error} = await sb.from('messages').insert(payload);
-      if (error?.code === '23505') {
-        const {data, error:readError} = await sb.from('messages').select('id').eq('id',payload.id).eq('sender_id',draftOwner).maybeSingle();
-        if (readError || !data) throw error;
-      } else if (error) throw error;
+      if (shelterDemo) {
+        loadPreviewChat();
+        chatMessages.push({...payload,created_at:new Date().toISOString(),is_read:false});
+        localStorage.setItem(previewChatKey,JSON.stringify(chatMessages));
+      } else {
+        const {error} = await sb.from('messages').insert(payload);
+        if (error?.code === '23505') {
+          const {data,error:readError} = await sb.from('messages').select('id').eq('id',payload.id).eq('sender_id',owner).maybeSingle();
+          if (readError || !data) throw error;
+        } else if (error) throw error;
+      }
+      if (chatSending !== attempt || currentUser?.id !== owner) return;
+      if (chatDraftId === payload.id && input.value === snapshot) {
+        input.value = '';
+        chatReplyId = chatDraftId = null;
+      }
     }
-    if (currentUser?.id !== draftOwner) return;
-    input.value = '';
-    chatReplyId = chatDraftId = null;
     saveChatDraft();
     renderChatReply();
     if (!shelterDemo) await loadMessages();
-    if (currentUser?.id === draftOwner) updateChatViews(true);
+    if (chatSending === attempt && currentUser?.id === owner) updateChatViews(!editing);
   } catch (error) {
-    if (currentUser?.id === draftOwner) {
-      status.textContent = error?.code === '23503' && payload.reply_to_id
-        ? 'Сообщение для ответа недоступно. Можно отменить цитату и отправить текст.'
-        : 'Не удалось отправить. Текст остался в поле ввода.';
+    if (chatSending === attempt && currentUser?.id === owner) {
+      status.textContent = editing ? 'Не удалось сохранить правку. Текст остался в поле ввода.' :
+        error?.code === '23503' && reply ? 'Сообщение для ответа недоступно. Можно отменить цитату и отправить текст.' :
+        'Не удалось отправить. Текст остался в поле ввода.';
     }
   } finally {
-    button.disabled = input.readOnly = false;
-    if (currentUser?.id === draftOwner && chatIsOpen()) input.focus({preventScroll:true});
+    if (chatSending === attempt) {
+      chatSending = false;
+      button.disabled = false;
+    }
   }
 }
 
 async function deleteChatMessage(id) {
-  if (currentRole !== 'admin' || shelterDemo || !confirm('Удалить это сообщение?')) return;
-  const {error} = await sb.from('messages').delete().eq('id',id);
-  if (error) showLizaToast('Не удалось удалить сообщение.');
-  else loadMessages();
+  const message = chatMessages.find(row => row.id === id);
+  const owner = currentUser?.id;
+  const own = message?.sender_id === owner;
+  if (!owner || !message || (!own && (shelterDemo || currentRole !== 'admin')) ||
+      !confirm('Удалить это сообщение у вас обоих?')) return;
+  try {
+    if (shelterDemo) {
+      loadPreviewChat();
+      chatMessages = chatMessages.filter(row => row.id !== id).map(row =>
+        row.reply_to_id === id ? {...row,reply_to_id:null} : row);
+      localStorage.setItem(previewChatKey,JSON.stringify(chatMessages));
+    } else {
+      const {error} = own ? await sb.rpc('shelter_delete_message',{message_id:id}) :
+        await sb.from('messages').delete().eq('id',id);
+      if (error) throw error;
+      await loadMessages();
+    }
+    if (currentUser?.id !== owner) return;
+    if (!chatSending && (chatEditing?.message.id === id || chatReplyId === id)) cancelChatAction(false);
+    updateChatViews();
+  } catch {
+    showLizaToast('Не удалось удалить сообщение.');
+  }
 }
 
 function orbitNavigate(tab) {

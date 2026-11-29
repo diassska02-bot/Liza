@@ -114,10 +114,6 @@ body.orbit-edition[data-edition] #tab-home > .home-card {
 .orbit-edition #home-activity-list .activity-row { width: 100%; min-height: 44px; color: var(--edition-paper); }
 .orbit-edition #tab-home #home-activity-list .activity-row > span:nth-child(2) { color: var(--edition-paper) !important; }
 .orbit-edition #home-activity-list .activity-time { color: #f4c3d2 !important; }
-.orbit-edition #coupon-activity { margin: 12px 0 20px; text-align: left; }
-.orbit-edition #coupon-activity-title { margin: 0 0 7px; font: 600 1.35rem var(--shelter-display); }
-.orbit-edition #coupon-activity-list { padding: 0; display: grid; gap: 4px; list-style: none; }
-.orbit-edition #coupon-activity-list li { padding: 9px 11px; border: 1px solid var(--orbit-line); border-radius: 9px; color: var(--edition-paper); }
 .orbit-edition .chat-bubble { background: #332439; border-color: var(--orbit-line); }
 .orbit-edition .chat-bubble-own { background: #562f4a; }
 .orbit-edition #chat-send { background: #f4c3a7; }
@@ -453,4 +449,31 @@ body.orbit-edition[data-tab="tab-letters"] #tab-letters > .chat-card {
 body.orbit-edition[data-tab="tab-letters"] .chat-compose { padding-block-end: 0; }
 @media (max-height: 560px) {
   body.orbit-edition[data-tab="tab-letters"]:not(.auth-pending) .edition-utility { display: none; }
+}
+
+.orbit-edition .chat-edited { color: var(--edition-muted); font-size: .72rem; }
+.orbit-edition .chat-more { font-size: 1.1rem; line-height: 1; }
+.orbit-edition .chat-actions-dialog {
+  width: min(24rem,calc(100% - 24px)); margin: auto; padding: 12px 14px 15px;
+  max-height: calc(100dvh - 24px); color: var(--edition-paper);
+  background: #302232; border: 1px solid var(--orbit-edge); border-radius: 18px;
+  box-shadow: 0 18px 60px #110b16bd;
+}
+.orbit-edition .chat-actions-dialog::backdrop { background: #140b197a; }
+.orbit-edition .chat-actions-heading { display: flex; justify-content: space-between; align-items: center; }
+.orbit-edition .chat-actions-heading h2 { font: 600 1.6rem var(--shelter-display); margin: 0; }
+.orbit-edition #chat-actions-preview {
+  border-inline-start: 2px solid var(--orbit-rose); padding-inline-start: 9px;
+  margin: 5px 0 12px; color: var(--edition-muted); overflow-wrap: anywhere;
+}
+.orbit-edition .chat-action-list { display: grid; gap: 5px; }
+.orbit-edition .chat-action-list button {
+  min-height: 44px; text-align: start; padding: 8px 12px; border-radius: 10px;
+  background: #3c293c; border: 1px solid var(--orbit-line); color: var(--edition-paper);
+  font: 650 .91rem var(--shelter-ui); cursor: pointer;
+}
+.orbit-edition .chat-action-list button[data-chat-action="delete"] { color: #ffc7cf; }
+.orbit-edition .chat-action-list button[hidden] { display: none; }
+@media (max-width: 650px) {
+  .orbit-edition .chat-actions-dialog { margin: auto auto max(12px,env(safe-area-inset-bottom)); }
 }

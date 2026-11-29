@@ -1,55 +1,5 @@
 const shelterDemo = ['localhost', '127.0.0.1', ''].includes(location.hostname)
   && new URLSearchParams(location.search).has('preview');
-const shelterMoods = { tired:'Устала', miss:'Скучаю', smile:'Хочу улыбнуться', sleep:'Перед сном' };
-const shelterBucket = 'shelter-messages';
-const shelterDate = new Intl.DateTimeFormat('ru-RU', { timeZone:'Europe/Moscow', dateStyle:'medium', timeStyle:'short' });
-let shelterScheduled = [];
-let shelterMood = null;
-let shelterMessage = null;
-let shelterBusy = false;
-let shelterOwner = null;
-let shelterWeatherHome = null;
-let shelterWeatherParent = null;
-const shelterSamples = [
-  ['tired','Можно выдохнуть','Кисонька, на сегодня уже достаточно. Устройся поудобнее, выпей чего-нибудь тёплого и побудь немного в тишине. Я мысленно рядом.'],
-  ['tired','Пять минут для тебя','Отложи всё на пять минут. Представь, что я укрыл тебя пледом и поставил чай рядом. Вот и вся задача на сейчас.'],
-  ['miss','Если бы я был рядом','Мы бы вышли за чем-нибудь вкусным и по дороге придумали бы совершенно бесполезный, но очень смешной план на вечер.'],
-  ['smile','Один важный вопрос','Если звезда упала, потому что устала висеть, ей полагается выходной? Я голосую за два.'],
-  ['sleep','Тихой ночи','Пускай сегодня всё уже будет сделано. Спокойной ночи, моя звёздочка.'],
-  [null,'Маленький сюрприз','Это пример послания, которое появится на главной в назначенное время.']
-].map(([mood,title,body],id)=>({id:String(id),mood,title,body}));
-const shelterDemoSeen = new Set();
-const shelterDemoFavorites = new Set();
-
-async function shelterRequest(action, value = null) {
-  if (shelterDemo) {
-    if (action === 'scheduled') return shelterSamples.filter(m => !m.mood && !shelterDemoSeen.has(m.id));
-    if (action === 'saved') return shelterSamples.filter(m => shelterDemoFavorites.has(m.id));
-    if (action === 'history') return shelterSamples.filter(m => shelterDemoSeen.has(m.id));
-    if (action === 'favorite') {
-      if (shelterDemoFavorites.has(value)) shelterDemoFavorites.delete(value);
-      else shelterDemoFavorites.add(value);
-      return shelterDemoFavorites.has(value);
-    }
-    const pool = shelterSamples.filter(m => m.mood === value);
-    const message = action === 'open' ? shelterSamples.find(m => m.id === value)
-      : pool.find(m => !shelterDemoSeen.has(m.id)) || pool.find(m => shelterDemoFavorites.has(m.id));
-    if (!message) return null;
-    const repeat = shelterDemoSeen.has(message.id);
-    shelterDemoSeen.add(message.id);
-    return {...message, repeat, favorite:shelterDemoFavorites.has(message.id)};
-  }
-  const {data,error} = await sb.rpc('shelter_read', {operation:action, arg:value});
-  if (error) throw error;
-  return data;
-}
-
-function shelterActivity() {
-  shelterUpdateHero();
-  if (shelterOwner !== currentUser?.id || currentRole === 'admin') return [];
-  return shelterScheduled.map(m => `<button class="activity-row actionable" onclick="shelterOpenScheduled('${escapeHtml(m.id)}')"><span aria-hidden="true">✦</span><span>Для тебя открылось послание · ${escapeHtml(m.title)}</span><span class="activity-time">Новое</span></button>`);
-}
-
 const shelterDemoCiphers = new Map([
   ['demo-cipher', {code:'160426',title:'Звезда у окна',hint:'Код для демо: 160426',body:'У каждой звезды здесь есть имя. Эта — твоя.'}]
 ]);
@@ -75,7 +25,7 @@ function shelterStudio() {
     <form class="shelter-admin-form" id="studio-form">
       <label>Что добавить<select name="kind">
         <option value="cipher">Шифр</option><option value="song">Песня</option>
-        <option value="memory">Фото или видео</option><option value="album">Альбом</option>
+        <option value="memory">Фото или видео</option><option value="album">Создать альбом</option>
         <option value="poem">Стихотворение</option>
       </select></label>
       <label data-studio="cipher song album poem">Название<input name="title" maxlength="120"></label>
@@ -85,6 +35,7 @@ function shelterStudio() {
       <label data-studio="song">Аудиофайл<input name="audio" type="file" accept="audio/*"></label>
       <label data-studio="song">Обложка (необязательно)<input name="cover" type="file" accept="image/*"></label>
       <label data-studio="memory">Альбом<select name="album"></select></label>
+      <label id="studio-new-album" hidden>Название нового альбома<input name="albumTitle" maxlength="120" disabled></label>
       <label data-studio="memory">Фото и видео<input name="memory" type="file" accept="image/*,video/*" multiple></label>
       <button class="edition-primary" type="submit">Добавить</button>
       <p role="status" id="studio-status"></p>
@@ -100,16 +51,47 @@ function shelterStudio() {
       field.disabled = !enabled;
       field.required = enabled && !['hint','cover'].includes(field.name);
     });
+    shelterStudioAlbumTitle(form);
   };
   form.elements.kind.addEventListener('change', showFields);
+  form.elements.album.addEventListener('change', () => {
+    shelterStudioAlbumTitle(form);
+    if (form.elements.album.value === 'new') form.elements.albumTitle.focus();
+  });
   form.addEventListener('submit', shelterStudioSave);
   shelterStudioAlbums(form);
   showFields();
 }
 
-function shelterStudioAlbums(form) {
-  form.elements.album.innerHTML = '<option value="">Выбери альбом</option>' + galleryAlbums.map(album =>
-    `<option value="${escapeHtml(String(album.id))}">${escapeHtml(album.title)}</option>`).join('');
+function shelterStudioAlbumTitle(form) {
+  const field = form.elements.albumTitle;
+  const createsAlbum = form.elements.kind.value === 'memory' && form.elements.album.value === 'new';
+  field.closest('label').hidden = !createsAlbum;
+  field.disabled = !createsAlbum;
+  field.required = createsAlbum;
+}
+
+function shelterStudioAlbums(form, selection = form.elements.album.value) {
+  const select = form.elements.album;
+  select.innerHTML = '<option value="">Выбери альбом</option><option value="new">＋ Создать альбом</option>' +
+    galleryAlbums.map(album => `<option value="${escapeHtml(String(album.id))}">${escapeHtml(album.title)}</option>`).join('');
+  select.value = selection === 'new' || galleryAlbums.some(album => String(album.id) === selection)
+    ? selection : galleryAlbums.length ? '' : 'new';
+  shelterStudioAlbumTitle(form);
+}
+
+async function shelterCreateAlbum(title, author) {
+  let album;
+  if (shelterDemo) {
+    album = {id:crypto.randomUUID(),title,description:'',created_by:author};
+  } else {
+    const {data,error} = await sb.from('gallery_albums')
+      .insert({title,description:'',created_by:author}).select('id,title,description,created_by').single();
+    if (error) throw error;
+    album = data;
+  }
+  if (!galleryAlbums.some(current => current.id === album.id)) galleryAlbums.unshift(album);
+  return album;
 }
 
 async function shelterStudioSave(event) {
@@ -120,6 +102,14 @@ async function shelterStudioSave(event) {
   const fields = form.elements, kind = fields.kind.value;
   const title = fields.title.value.trim(), body = fields.body.value.trim(), code = fields.code.value.trim();
   const status = form.querySelector('#studio-status');
+  const newAlbum = kind === 'memory' && fields.album.value === 'new';
+  const albumTitle = fields.albumTitle.value.trim();
+  const files = kind === 'memory' ? Array.from(fields.memory.files) : [];
+  if (kind === 'memory' && (!fields.album.value || !files.length ||
+      files.some(file => !/^(image|video)\//.test(file.type)) || (newAlbum && !albumTitle))) {
+    status.textContent = 'Выбери альбом или введи название нового, затем выбери фото или видео.';
+    return;
+  }
   if ((kind !== 'memory' && !title) || (['cipher','poem'].includes(kind) && !body) ||
       (kind === 'cipher' && !/^\d{6}$/.test(code))) {
     status.textContent = 'Заполни название, текст и код в полях, которые показаны.';
@@ -128,37 +118,55 @@ async function shelterStudioSave(event) {
   button.disabled = true;
   const uploaded = [];
   let saved = 0;
+  let createdAlbum = null;
   try {
+    const author = currentUser.id;
+    if (newAlbum || kind === 'album') {
+      status.textContent = 'Создаю альбом…';
+      createdAlbum = await shelterCreateAlbum(newAlbum ? albumTitle : title, author);
+      shelterStudioAlbums(form, String(createdAlbum.id));
+      fields.albumTitle.value = '';
+      if (kind === 'album') {
+        fields.title.value = '';
+        status.textContent = 'Альбом создан.';
+        if (!shelterDemo) loadGallery().catch(console.warn);
+        return;
+      }
+    }
+    const albumId = createdAlbum?.id || fields.album.value;
     if (shelterDemo) {
       if (kind === 'cipher') {
         if (Array.from(shelterDemoCiphers.values()).some(item => item.mine && item.code === code)) {
-          status.textContent = 'Ты уже использовала этот код для другого послания.';
+          status.textContent = 'Этот код уже есть среди твоих шифров.';
           return;
         }
         const id = crypto.randomUUID();
         cipherBook.unshift({id,title,hint:fields.hint.value.trim(),mine:true});
         shelterDemoCiphers.set(id,{title,body,code,mine:true});
-      } else if (kind === 'album') {
-        galleryAlbums.push({id:crypto.randomUUID(),title});
-        shelterStudioAlbums(form);
+      } else if (kind === 'memory') {
+        for (const file of files) {
+          const path = URL.createObjectURL(file);
+          previewGalleryFiles.add(path);
+          galleryItems.unshift({id:crypto.randomUUID(),album_id:albumId,file_path:path,
+            media_type:file.type.split('/')[0],original_name:file.name,created_at:new Date().toISOString(),created_by:author});
+        }
+        fields.memory.value = '';
       }
-      status.textContent = kind === 'cipher' || kind === 'album' ? 'Добавлено в демоверсию.' : 'Форма проверена. Для загрузки нужна рабочая база.';
+      status.textContent = kind === 'memory' ? `Добавлено в предпросмотр файлов: ${files.length}.` :
+        kind === 'cipher' ? 'Добавлено в демоверсию.' : 'Форма проверена. Для загрузки нужна рабочая база.';
       return;
     }
-    const author = currentUser.id;
     const store = async (file, folder, onProgress) => {
       const path = await uploadMediaFile(file, `${folder}/${author}`, onProgress);
       if (path) uploaded.push(path);
       return path;
     };
     if (kind === 'memory') {
-      const files = Array.from(fields.memory.files);
       for (const file of files) {
         const type = file.type.split('/')[0];
-        if (!['image','video'].includes(type)) throw new Error('Выбери фото или видео.');
         const path = await store(file,'gallery',(percent) => { status.textContent = `Файл ${saved + 1} из ${files.length} · ${Math.round(percent)}%`; });
         const {error} = await sb.from('gallery_items').insert({
-          album_id:fields.album.value, file_path:path, media_type:type, original_name:file.name, created_by:author
+          album_id:albumId, file_path:path, media_type:type, original_name:file.name, created_by:author
         });
         if (error) throw error;
         saved++;
@@ -171,8 +179,6 @@ async function shelterStudioSave(event) {
         data = {title,header:title,body,code,hint:fields.hint.value.trim(),signature:currentProfile?.display_name || '',published:true};
       } else if (kind === 'poem') {
         table = 'poems'; data = {title,subtitle:'',body,published:true};
-      } else if (kind === 'album') {
-        table = 'gallery_albums'; data = {title,description:''};
       } else {
         const file = fields.audio.files[0];
         const cover = fields.cover.files[0];
@@ -184,14 +190,16 @@ async function shelterStudioSave(event) {
       if (error) throw error;
       uploaded.length = 0;
     }
-    const refresh = {cipher:loadCiphers, song:loadSongs, poem:loadRemotePoems, album:loadGallery, memory:loadGallery};
+    const refresh = {cipher:loadCiphers, song:loadSongs, poem:loadRemotePoems, memory:loadGallery};
     fields.title.value = fields.body.value = fields.code.value = fields.hint.value = '';
     fields.audio.value = fields.cover.value = fields.memory.value = '';
     status.textContent = kind === 'memory' ? `Добавлено файлов: ${saved}.` : 'Добавлено.';
-    Promise.resolve(refresh[kind]()).then(() => shelterStudioAlbums(form)).catch(console.warn);
+    refresh[kind]().catch(console.warn);
   } catch (error) {
     if (uploaded.length) await sb.storage.from('constellation-media').remove(uploaded);
-    status.textContent = saved ? `Загружено файлов: ${saved}. Остальные не удалось добавить.` :
+    if (saved) fields.memory.value = '';
+    status.textContent = saved ? `Загружено файлов: ${saved}. Выбери оставшиеся файлы ещё раз.` :
+      createdAlbum ? 'Альбом создан. Загрузить файлы не удалось. Попробуй ещё раз.' :
       error.code === '23505' && kind === 'cipher' ? 'Этот код уже есть среди твоих шифров.' : 'Не удалось добавить. Проверь файл или попробуй позже.';
   } finally {
     button.disabled = false;
@@ -199,294 +207,16 @@ async function shelterStudioSave(event) {
 }
 
 function shelterSetLayout(tabId) {
-  const home = tabId === 'tab-home' && currentRole !== 'admin';
-  document.body.dataset.edition = home ? 'home' : tabId === 'tab-comfort' ? 'comfort'
-    : tabId === 'tab-calendar' ? 'calendar' : 'section';
-  const weather = document.querySelector('.dual-weather-grid');
-  shelterWeatherHome ??= document.querySelector('.edition-weather-summary');
-  shelterWeatherParent ??= document.querySelector('.top-nav');
-  const destination = home ? shelterWeatherHome : shelterWeatherParent;
-  if (weather && destination && weather.parentElement !== destination) destination.append(weather);
-  if (home) shelterUpdateHero();
-}
-
-function shelterUnreadReply() {
-  return Object.values(rawRepliesData || {}).some(reply => !reply.is_read);
-}
-
-function shelterUpdateHero() {
-  const hasLetter = (shelterOwner === currentUser?.id && shelterScheduled.length > 0) || shelterUnreadReply();
-  document.getElementById('edition-hero-caption').hidden = !hasLetter;
-  document.querySelector('#edition-hero-action span').textContent = hasLetter ? 'Открыть послание' : 'Открыть, когда…';
-}
-
-function shelterHeroOpen() {
-  if (shelterOwner === currentUser?.id && shelterScheduled.length) return shelterOpenScheduled(shelterScheduled[0].id);
-  if (shelterUnreadReply()) return switchTab('tab-letters');
-  return switchTab('tab-comfort');
-}
-
-async function shelterRefresh() {
-  if (!currentUser || currentRole === 'admin' || shelterDemo) return;
-  const owner = currentUser.id;
-  try {
-    const messages = await shelterRequest('scheduled');
-    if (currentUser?.id !== owner) return;
-    shelterOwner = owner;
-    shelterScheduled = messages || [];
-    renderHomeActivity();
-    const list = document.getElementById('shelter-scheduled');
-    if (list) shelterRenderScheduled(list);
-  } catch (error) {
-    console.warn('Не удалось обновить послания', error);
-  }
-}
-
-function shelterRenderScheduled(list) {
-  list.innerHTML = shelterScheduled.map(m => `<button class="shelter-action" onclick="shelterChoose('open','${escapeHtml(m.id)}')">✦ ${escapeHtml(m.title)}</button>`).join('');
-}
-
-function shelterOpen() {
-  if (!currentUser || currentRole === 'admin') return;
-  const panel = document.getElementById('tab-comfort');
-  if (panel.dataset.owner !== currentUser.id) {
-    panel.dataset.owner = currentUser.id;
-    shelterMood = null;
-    shelterMessage = null;
-    panel.innerHTML = `<div class="card shelter-panel">
-      <aside class="edition-comfort-aside">
-      <h1>Открыть, когда…</h1>
-      <div class="shelter-moods" aria-label="По настроению">${Object.entries(shelterMoods).map(([key,label]) =>
-        `<button aria-pressed="false" data-mood="${key}" onclick="shelterChoose('next','${key}')">${label}</button>`).join('')}</div>
-      <div class="shelter-actions edition-comfort-links">
-        <button class="shelter-action" onclick="shelterChoose('saved')">Избранное</button>
-        <button class="shelter-action" onclick="shelterChoose('history')">Открытые послания</button>
-      </div>
-      </aside>
-      <div class="edition-comfort-content">
-        <div id="shelter-scheduled" class="shelter-actions"></div>
-        <p id="shelter-status" class="shelter-meta" role="status"></p>
-        <div id="shelter-content"><p class="edition-comfort-empty">Выбери, что тебе сейчас нужно.</p></div>
-      </div>
-    </div>`;
-    const saved = uGet('shelter-current');
-    if (saved) shelterChoose('open', saved);
-  }
-  shelterRenderScheduled(document.getElementById('shelter-scheduled'));
-}
-
-async function shelterOpenScheduled(id) {
-  switchTab('tab-comfort');
-  if (shelterBusy) {
-    // The first visit may be restoring the previously opened card.
-    await shelterPending;
-  }
-  return shelterChoose('open', id);
-}
-
-let shelterPending;
-function shelterChoose(action, value = null) {
-  if (shelterBusy) return shelterPending;
-  shelterPending = shelterShow(action, value);
-  return shelterPending;
-}
-
-async function shelterShow(action, value) {
-  const status = document.getElementById('shelter-status');
-  const content = document.getElementById('shelter-content');
-  if (!status || !currentUser || currentRole === 'admin') return;
-  const owner = currentUser.id;
-  shelterBusy = true;
-  status.textContent = 'Открываю…';
-  try {
-    const result = await shelterRequest(action, value);
-    if (currentUser?.id !== owner) return;
-    status.textContent = '';
-    if (action === 'saved' || action === 'history') {
-      content.innerHTML = result.length ? `<div class="shelter-actions">${result.map(m =>
-        `<button class="shelter-action" onclick="shelterChoose('open','${escapeHtml(m.id)}')">${escapeHtml(m.title)}</button>`).join('')}</div>`
-        : '<p class="shelter-meta">Здесь пока нет посланий.</p>';
-      return;
-    }
-    shelterMessage = result;
-    shelterMood = result?.mood || (action === 'next' ? value : null);
-    document.querySelectorAll('.shelter-moods button').forEach(button =>
-      button.setAttribute('aria-pressed', String(button.dataset.mood === shelterMood)));
-    if (!result) {
-      content.innerHTML = '<p class="shelter-meta">Новых посланий здесь пока нет. Можно вернуться к уже открытым.</p>';
-      return;
-    }
-    uSet('shelter-current', result.id);
-    content.innerHTML = shelterCard(result, true);
-    await shelterAttachMedia(content, result);
-    if (shelterDemo) {
-      shelterScheduled = await shelterRequest('scheduled');
-      shelterRenderScheduled(document.getElementById('shelter-scheduled'));
-      shelterDemoActivity();
-    } else shelterRefresh();
-  } catch (error) {
-    console.warn('Не удалось открыть послание', error);
-    status.textContent = 'Не удалось загрузить послание. Попробуй ещё раз.';
-  } finally {
-    shelterBusy = false;
-  }
-}
-
-function shelterCard(item, interactive = false) {
-  return `<article class="shelter-message">
-    ${item.repeat ? '<small class="shelter-meta">Из любимых</small>' : ''}
-    <span class="shelter-letter-star" aria-hidden="true">✦</span>
-    <h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.body || '')}</p>
-    <div data-shelter-media></div>
-    ${interactive ? `<div class="shelter-actions">
-      <button class="shelter-action" id="shelter-favorite" aria-pressed="${Boolean(item.favorite)}" onclick="shelterFavorite()">${item.favorite ? 'В избранном' : 'Сохранить'}</button>
-      ${item.mood ? `<button class="shelter-action" onclick="shelterChoose('next','${escapeHtml(item.mood)}')">Открыть ещё</button>` : ''}
-    </div>` : ''}
-  </article>`;
-}
-
-async function shelterAttachMedia(container, item, localUrl = null) {
-  if (!item.media_type) return;
-  const holder = container.querySelector('[data-shelter-media]');
-  if (!holder) return;
-  const result = localUrl ? {data:{signedUrl:localUrl}} : await sb.storage.from(shelterBucket).createSignedUrl(item.media_path, 3600);
-  if (result.error || !result.data?.signedUrl) {
-    holder.textContent = 'Не удалось открыть вложение.';
-    return;
-  }
-  const media = document.createElement(item.media_type === 'image' ? 'img' : item.media_type);
-  media.src = result.data.signedUrl;
-  if (media.tagName === 'IMG') media.alt = 'Фото к посланию';
-  else {
-    media.controls = true;
-    media.preload = 'metadata';
-    media.playsInline = true;
-  }
-  holder.replaceChildren(media);
-}
-
-async function shelterFavorite() {
-  const button = document.getElementById('shelter-favorite');
-  const message = shelterMessage;
-  if (!message || !button) return;
-  button.disabled = true;
-  try {
-    message.favorite = await shelterRequest('favorite', message.id);
-    button.setAttribute('aria-pressed', String(message.favorite));
-    button.textContent = message.favorite ? 'В избранном' : 'Сохранить';
-  } catch (error) {
-    document.getElementById('shelter-status').textContent = 'Не удалось обновить избранное.';
-  } finally {
-    button.disabled = false;
-  }
-}
-
-const shelterAdminState = { previewUrl:null };
-async function shelterAdminLoad() {
-  if (currentRole !== 'admin') return;
-  const panel = document.getElementById('admin-sec-comfort');
-  if (!panel.querySelector('form')) {
-    panel.innerHTML = `<h2>Послания для Лизы</h2>
-      <form class="shelter-admin-form" id="shelter-admin-form">
-        <label>Заголовок<input name="title" required maxlength="120"></label>
-        <label>Текст<textarea name="body" rows="4" maxlength="8000"></textarea></label>
-        <label>Фото, голосовое, видео или песня<input name="media" type="file" accept="image/*,audio/*,video/*"></label>
-        <label>Когда открыть<select name="channel"><option value="mood">По настроению</option><option value="scheduled">По расписанию</option></select></label>
-        <label id="shelter-admin-mood">Настроение<select name="mood">${Object.entries(shelterMoods).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
-        <label id="shelter-admin-time" hidden>Дата и время по Дедовску<input name="release" type="datetime-local"></label>
-        <div class="shelter-actions"><button type="button" class="shelter-action" id="shelter-preview-button">Предпросмотр</button>
-          <button type="submit" class="shelter-action" value="draft">Сохранить черновик</button>
-          <button type="submit" class="shelter-action" value="publish">Добавить послание</button></div>
-      </form><p id="shelter-admin-status" role="status"></p><div id="shelter-admin-preview"></div><div id="shelter-admin-list"></div>`;
-    const form = panel.querySelector('form');
-    const update = () => {
-      const scheduled = form.elements.channel.value === 'scheduled';
-      panel.querySelector('#shelter-admin-mood').hidden = scheduled;
-      panel.querySelector('#shelter-admin-time').hidden = !scheduled;
-    };
-    form.elements.channel.addEventListener('change', update);
-    form.addEventListener('submit', shelterAdminSave);
-    panel.querySelector('#shelter-preview-button').addEventListener('click', () => {
-      const file = form.elements.media.files[0];
-      const preview = panel.querySelector('#shelter-admin-preview');
-      if (shelterAdminState.previewUrl) URL.revokeObjectURL(shelterAdminState.previewUrl);
-      shelterAdminState.previewUrl = file ? URL.createObjectURL(file) : null;
-      preview.innerHTML = shelterCard({title:form.elements.title.value,body:form.elements.body.value,media_type:file?.type.split('/')[0]});
-      if (file) shelterAttachMedia(preview, {media_type:file.type.split('/')[0]}, shelterAdminState.previewUrl);
-    });
-  }
-  const {data,error} = await sb.rpc('shelter_admin_list');
-  const list = panel.querySelector('#shelter-admin-list');
-  if (error) {
-    list.textContent = 'Список посланий недоступен.';
-    return;
-  }
-  const queue = data.queue || {};
-  list.innerHTML = `<h3>Непрочитанные по настроению</h3><ul>${Object.entries(shelterMoods).map(([key,label]) =>
-    `<li>${label} · ${queue[key] || 0}${key === 'tired' && (queue[key] || 0) <= 2 ? ' · пора пополнить' : ''}</li>`).join('')}</ul>
-    <h3>Черновики и публикации</h3>${(data.messages || []).map(m => `<article class="shelter-message"><b>${escapeHtml(m.title)}</b>
-      <p>${m.is_draft ? 'Черновик' : m.release_at ? shelterDate.format(new Date(m.release_at)) : shelterMoods[m.mood]}</p>
-      ${m.is_draft ? `<button class="shelter-action" onclick="shelterPublishDraft('${escapeHtml(m.id)}',this)">Добавить послание</button>` : ''}</article>`).join('')}`;
-}
-
-async function shelterPublishDraft(id, button) {
-  const status = document.getElementById('shelter-admin-status');
-  button.disabled = true;
-  const {error} = await sb.from('shelter_messages').update({is_draft:false}).eq('id',id);
-  status.textContent = error ? 'Не удалось добавить черновик. Для расписания нужна будущая дата.' : 'Послание добавлено.';
-  if (!error) shelterAdminLoad();
-  else button.disabled = false;
-}
-
-async function shelterAdminSave(event) {
-  event.preventDefault();
-  if (currentRole !== 'admin') return;
-  const form = event.currentTarget;
-  const fields = form.elements;
-  const status = document.getElementById('shelter-admin-status');
-  const file = fields.media.files[0];
-  const scheduled = fields.channel.value === 'scheduled';
-  const release = scheduled && fields.release.value ? new Date(fields.release.value + ':00+03:00') : null;
-  const draft = event.submitter?.value === 'draft';
-  const title = fields.title.value.trim();
-  const body = fields.body.value.trim();
-  const mediaType = file?.type.split('/')[0];
-  if (!title || (!body && !file) || (scheduled && (!release || !Number.isFinite(+release) || (!draft && +release <= Date.now())))
-    || (file && (!['audio','video','image'].includes(mediaType) || file.size > 25 * 1024 * 1024))) {
-    status.textContent = 'Укажи заголовок, добавь текст или медиа до 25 МБ и проверь дату публикации.';
-    return;
-  }
-  [...form.querySelectorAll('button')].forEach(b => b.disabled = true);
-  status.textContent = 'Сохраняю…';
-  let path = null;
-  let uploaded = false;
-  try {
-    const id = crypto.randomUUID();
-    if (file) {
-      path = id + '/' + (file.name.replace(/[^a-zA-Z0-9._-]/g,'_') || 'media');
-      const {error} = await sb.storage.from(shelterBucket).upload(path,file);
-      if (error) throw error;
-      uploaded = true;
-    }
-    const {error} = await sb.from('shelter_messages').insert({id,title,body,
-      mood:scheduled ? null : fields.mood.value, release_at:release?.toISOString() || null,
-      is_draft:draft, media_path:path, media_type:mediaType || null});
-    if (error) throw error;
-    form.reset();
-    fields.channel.dispatchEvent(new Event('change'));
-    status.textContent = draft ? 'Черновик сохранён.' : 'Послание добавлено.';
-    shelterAdminLoad();
-  } catch (error) {
-    if (uploaded) await sb.storage.from(shelterBucket).remove([path]);
-    status.textContent = 'Не удалось сохранить послание.';
-  } finally {
-    [...form.querySelectorAll('button')].forEach(b => b.disabled = false);
-  }
+  document.body.dataset.edition = tabId === 'tab-calendar' ? 'calendar' : 'section';
+  const destination = document.querySelector('.edition-weather-summary');
+  if (!destination.firstElementChild) destination.append(document.querySelector('.dual-weather-grid'));
 }
 
 function shelterDemoActivity() {
-  document.getElementById('home-activity-list').innerHTML = shelterActivity().join('') +
-    '<button class="activity-row actionable" onclick="switchTab(\'tab-cipher\');selectCipher(\'demo-cipher\')">Новый шифр · Звезда у окна</button>';
+  const empty = currentRole === 'admin';
+  document.getElementById('home-activity-card').hidden = empty;
+  document.getElementById('home-activity-list').innerHTML =
+    empty ? '' : '<button class="activity-row actionable" onclick="switchTab(\'tab-cipher\');selectCipher(\'demo-cipher\')">Новый шифр · Звезда у окна</button>';
 }
 
 function shelterDemoWeather() {
@@ -514,8 +244,16 @@ function shelterDemoWeather() {
   apply();
 }
 
+const previewCalendarKey = 'shelter-preview-calendar';
+
+function savePreviewCalendarReminders() {
+  localStorage.setItem(previewCalendarKey, JSON.stringify(calendarReminders));
+}
+
 let shelterDemoAudio;
+const previewGalleryFiles = new Set();
 function shelterDemoMedia(file) {
+  if (previewGalleryFiles.has(file)) return file;
   if (file === './shelter-window.jpg') {
     return getComputedStyle(document.documentElement).getPropertyValue('--shelter-demo-cover').trim().slice(5,-2);
   }
@@ -540,8 +278,11 @@ function shelterDemoMedia(file) {
 
 function shelterStartDemo() {
   const returning = document.body.dataset.preview === 'true';
-  currentUser = {id:'shelter-preview'};
-  shelterOwner = currentUser.id;
+  currentRole = new URLSearchParams(location.search).get('preview') === 'dias' ? 'admin' : 'user';
+  const isAdmin = currentRole === 'admin';
+  currentUser = {id:isAdmin ? 'preview-dias' : 'preview-liza'};
+  currentProfile = {display_name:isAdmin ? 'Диас' : 'Лиза', role:currentRole};
+  document.body.classList.toggle('role-admin', isAdmin);
   document.body.dataset.preview = 'true';
   document.body.classList.remove('auth-pending');
   document.getElementById('auth-screen').classList.add('hidden');
@@ -552,13 +293,17 @@ function shelterStartDemo() {
     shelterDemoActivity();
     return;
   }
-  document.getElementById('account-name').textContent = 'Лиза';
+  document.getElementById('account-name').textContent = currentProfile.display_name;
   document.getElementById('account-role').textContent = '• Предпросмотр';
+  document.getElementById('admin-nav-btn').style.display = isAdmin ? '' : 'none';
+  const previewSwitch = document.createElement('nav');
+  previewSwitch.className = 'shelter-preview-accounts';
+  previewSwitch.setAttribute('aria-label', 'Аккаунты предпросмотра');
+  previewSwitch.innerHTML = `<a href="?preview=liza" ${!isAdmin?'aria-current="page"':''}>Лиза</a>
+    <a href="?preview=dias" ${isAdmin?'aria-current="page"':''}>Диас</a>`;
+  document.querySelector('.edition-header').after(previewSwitch);
   document.getElementById('shared-score-line').textContent = 'Демо-рекорды · Диас — 810 · Лиза — 730';
-  rawRepliesData = {
-    demo1:{text:'Лиза, оставил тебе маленький сюрприз у окна.',date:formatDbDate(new Date()),timestamp:Date.now(),is_read:false},
-    demo2:{text:'Как прошёл твой день?',date:formatDbDate(new Date(Date.now()-86400000)),timestamp:Date.now()-86400000,is_read:false}
-  };
+  loadPreviewChat();
   couponCatalog = [
     {id:'demo-movie', title:'Выбор фильма', description:'Ты выбираешь фильм для общего вечера.', icon:'🎬',cooldown_hours:24},
     {id:'demo-letter',title:'Письмо на ночь',description:'Один тёплый текст перед сном.',icon:'✦',cooldown_hours:48},
@@ -573,7 +318,19 @@ function shelterStartDemo() {
   songsDatabase=[{id:'demo-audio',title:'Вечерний сигнал',subtitle:'Демонстрационный фрагмент',audio_path:'demo-audio',cover_path:'./shelter-window.jpg'}];
   galleryAlbums=[{id:'demo-window',title:'Вечер у окна'}];
   galleryItems=[{id:'demo-window-image',album_id:'demo-window',media_type:'image',file_path:'./shelter-window.jpg',created_at:new Date().toISOString(),original_name:'Вечер у окна'}];
-  renderRecentGalleryMemory();
+  const today = moscowParts().iso;
+  const sampleReminders = [
+    {id:'preview-reminder-past',reminder_date:moscowParts(new Date(Date.now()-86400000)).iso,title:'Выбрать фильм',created_by:'preview-liza'},
+    {id:'preview-reminder-now',reminder_date:today,title:'Созвон вечером',note:'После ужина',created_by:'preview-dias'},
+    {id:'preview-reminder-next',reminder_date:moscowParts(new Date(Date.now()+86400000)).iso,title:'Послушать новый плейлист',created_by:'preview-liza'}
+  ];
+  try {
+    calendarReminders = JSON.parse(localStorage.getItem(previewCalendarKey)) ?? sampleReminders;
+  } catch {
+    calendarReminders = sampleReminders;
+  }
+  calendarRemindersStatus = 'ready';
+  calendarReminderProfiles = {'preview-dias':{display_name:'Диас'},'preview-liza':{display_name:'Лиза'}};
   renderCityForecast('dedovsk',{temperature_2m_min:[-5,-7],temperature_2m_max:[-3,-3],weather_code:[73,73]});
   renderCityForecast('almaty',{temperature_2m_min:[2,1],temperature_2m_max:[8,9],weather_code:[3,2]});
   cipherBook = [{id:'demo-cipher',title:'Звезда у окна',hint:'Код для демо: 160426',mine:false,unlocked:false}];
@@ -581,13 +338,322 @@ function shelterStartDemo() {
   document.getElementById('last-visit-text').textContent = 'рядом ✦';
   updateDedovskTime();
   updateAlmatyTime();
-  uRemove('shelter-current');
+  applyTimeOfDay();
   uRemove(LAST_TAB_KEY);
   uRemove('place_state');
   initAppHistory();
+  renderCalendarReminderPanel();
   shelterDemoWeather();
   setInterval(updateMeetingCountdown, 1000);
-  shelterRequest('scheduled').then(messages => { shelterScheduled = messages; shelterDemoActivity(); });
+  shelterDemoActivity();
 }
 
-setInterval(() => { if (!document.hidden) shelterRefresh(); }, 30000);
+const chatDay = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', dateStyle:'long'});
+const chatTime = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit'});
+const previewChatKey = 'shelter-preview-chat';
+let chatMessages = [];
+let chatLoaded = false;
+let chatRequest = 0;
+let chatReplyId = null;
+let chatDraftId = null;
+let chatDraftOwner = null;
+const chatPendingReads = new Set();
+
+function chatAuthor(message) {
+  return message.sender_role === 'admin' ? 'Диас' : 'Лиза';
+}
+
+function chatSnippet(message) {
+  const text = message.body.replace(/\s+/g, ' ').trim();
+  return text.length > 105 ? text.slice(0, 104) + '…' : text;
+}
+
+function chatIsOpen() {
+  return document.getElementById('tab-letters').classList.contains('active');
+}
+
+function chatNearBottom(history) {
+  return history.scrollHeight - history.clientHeight - history.scrollTop < 50;
+}
+
+function bindChat() {
+  const form = document.getElementById('chat-compose');
+  const input = document.getElementById('chat-text');
+  form.addEventListener('submit', sendChatMessage);
+  input.addEventListener('input', changeChatDraft);
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  document.getElementById('chat-history').addEventListener('scroll', markVisibleChatRead, {passive:true});
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && chatIsOpen()) loadMessages();
+  });
+  window.addEventListener('storage', event => {
+    if (shelterDemo && event.key === previewChatKey) loadPreviewChat();
+  });
+  setInterval(() => {
+    if (!document.hidden && chatIsOpen() && !shelterDemo) loadMessages();
+  }, 20000);
+}
+
+function saveChatDraft() {
+  if (!currentUser) return;
+  const text = document.getElementById('chat-text').value;
+  if (text || chatReplyId) uSet('chat_draft', JSON.stringify({text, replyTo:chatReplyId, id:chatDraftId}));
+  else uRemove('chat_draft');
+}
+
+function changeChatDraft() {
+  chatDraftId = null;
+  saveChatDraft();
+}
+
+function resetChat() {
+  chatRequest++;
+  chatMessages = [];
+  chatLoaded = false;
+  chatDraftOwner = chatReplyId = chatDraftId = null;
+  chatPendingReads.clear();
+  document.getElementById('chat-text').value = '';
+  document.getElementById('chat-send-status').textContent = '';
+  document.getElementById('chat-load-status').textContent = '';
+  document.getElementById('chat-history').replaceChildren();
+  renderChatReply();
+}
+
+function openChat() {
+  if (!currentUser) return;
+  if (chatDraftOwner !== currentUser.id) {
+    let draft;
+    try { draft = JSON.parse(uGet('chat_draft')); } catch {}
+    document.getElementById('chat-text').value = draft?.text || '';
+    chatReplyId = draft?.replyTo || null;
+    chatDraftId = draft?.id || null;
+    chatDraftOwner = currentUser.id;
+  }
+  renderChat(true);
+  requestAnimationFrame(() => {
+    const card = document.querySelector('#tab-letters .chat-card');
+    if (chatIsOpen() && card.getBoundingClientRect().bottom > innerHeight) card.scrollIntoView({block:'start'});
+    markVisibleChatRead();
+  });
+  loadMessages();
+}
+
+function renderChatReply() {
+  const target = chatMessages.find(message => message.id === chatReplyId);
+  document.getElementById('chat-reply').hidden = !chatReplyId;
+  document.getElementById('chat-reply-author').textContent = target ? chatAuthor(target) : 'Ответ';
+  document.getElementById('chat-reply-text').textContent = target ? chatSnippet(target) : 'Сообщение недоступно';
+}
+
+function chooseChatReply(id) {
+  if (document.getElementById('chat-send').disabled) return;
+  chatReplyId = id;
+  changeChatDraft();
+  renderChatReply();
+  document.getElementById('chat-text').focus();
+}
+
+function goToChatQuote(id) {
+  const row = document.getElementById('chat-message-' + id);
+  if (!row) return;
+  row.scrollIntoView({block:'nearest'});
+  row.focus({preventScroll:true});
+}
+
+function renderChat(toBottom = false) {
+  if (!currentUser || !chatIsOpen()) return;
+  const history = document.getElementById('chat-history');
+  const pinned = toBottom || chatNearBottom(history);
+  const previousScroll = history.scrollTop;
+  const byId = new Map(chatMessages.map(message => [message.id, message]));
+  let previousDay = '';
+  history.innerHTML = chatMessages.map(message => {
+    const isMine = message.sender_id === currentUser.id;
+    const id = escapeHtml(message.id);
+    const date = new Date(message.created_at);
+    const day = chatDay.format(date);
+    const separator = day !== previousDay ? `<div class="chat-day">${escapeHtml(day)}</div>` : '';
+    previousDay = day;
+    const quoted = byId.get(message.reply_to_id);
+    const quote = quoted ? `<button class="chat-quote" type="button" data-quote="${escapeHtml(quoted.id)}" onclick="goToChatQuote(this.dataset.quote)"><strong>${chatAuthor(quoted)}</strong><span>${escapeHtml(chatSnippet(quoted))}</span></button>` : '';
+    const deleteButton = currentRole === 'admin' && !shelterDemo
+      ? `<button type="button" class="chat-icon-button" data-message="${id}" onclick="deleteChatMessage(this.dataset.message)" aria-label="Удалить сообщение">×</button>` : '';
+    return `${separator}<article class="chat-bubble${isMine ? ' chat-bubble-own' : ''}" id="chat-message-${id}" tabindex="-1">
+      <strong class="chat-author">${chatAuthor(message)}</strong>
+      ${quote}
+      <p class="chat-text">${escapeHtml(message.body)}</p>
+      <div class="chat-bubble-footer">
+        <time datetime="${escapeHtml(message.created_at)}">${chatTime.format(date)}</time>
+        <button type="button" data-message="${id}" onclick="chooseChatReply(this.dataset.message)">Ответить</button>
+        ${deleteButton}
+      </div>
+    </article>`;
+  }).join('');
+  if (chatLoaded && !chatMessages.length) history.innerHTML = '<p class="chat-empty">Здесь появится ваша переписка.</p>';
+  history.scrollTop = pinned ? history.scrollHeight : previousScroll;
+  renderChatReply();
+  requestAnimationFrame(markVisibleChatRead);
+}
+
+function updateChatViews(toBottom = false) {
+  if (currentRole === 'admin') {
+    const sent = chatMessages.filter(message => message.sender_id === currentUser.id).length;
+    document.getElementById('adm-count-inbox').textContent = chatMessages.length - sent;
+    document.getElementById('adm-count-replies').textContent = sent;
+  }
+  renderHomeActivity();
+  renderChat(toBottom);
+}
+
+function loadPreviewChat() {
+  try { chatMessages = JSON.parse(localStorage.getItem(previewChatKey)); } catch {}
+  if (!Array.isArray(chatMessages)) {
+    chatMessages = [
+      {id:'preview-letter-1', sender_id:'preview-dias', sender_role:'admin', body:'Как прошёл твой день?', created_at:new Date(Date.now()-600000).toISOString(), is_read:true},
+      {id:'preview-letter-2', sender_id:'preview-liza', sender_role:'user', body:'Хорошо! Вечером можем созвониться.', created_at:new Date(Date.now()-480000).toISOString(), is_read:true, reply_to_id:'preview-letter-1'}
+    ];
+    localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
+  }
+  chatLoaded = true;
+  if (currentUser) updateChatViews();
+}
+
+async function loadMessages() {
+  if (!currentUser) return;
+  if (shelterDemo) return loadPreviewChat();
+  const account = currentUser.id;
+  const request = ++chatRequest;
+  const status = document.getElementById('chat-load-status');
+  if (!chatLoaded) status.textContent = 'Загружаю переписку…';
+  const messages = [];
+  const pageSize = 250;
+  for (let offset = 0; ; offset += pageSize) {
+    const {data,error} = await sb.from('messages').select('*').order('created_at').order('id')
+      .range(offset, offset + pageSize - 1);
+    if (currentUser?.id !== account || request !== chatRequest) return;
+    if (error) {
+      status.textContent = 'Не удалось обновить переписку. Проверю подключение ещё раз.';
+      return;
+    }
+    messages.push(...data);
+    if (data.length < pageSize) break;
+  }
+  status.textContent = '';
+  if (!chatLoaded || JSON.stringify(chatMessages) !== JSON.stringify(messages)) {
+    chatMessages = messages;
+    chatLoaded = true;
+    updateChatViews();
+  } else markVisibleChatRead();
+}
+
+async function markVisibleChatRead() {
+  if (!currentUser || !chatIsOpen() || document.hidden) return;
+  const history = document.getElementById('chat-history');
+  const box = history.getBoundingClientRect();
+  if (!chatNearBottom(history) || box.bottom <= 0 || box.top >= innerHeight) return;
+  const account = currentUser.id;
+  const role = currentRole;
+  const unread = chatMessages.filter(message => message.sender_id !== account && !message.is_read && !chatPendingReads.has(message.id));
+  if (!unread.length) return;
+  const ids = unread.map(message => message.id);
+  ids.forEach(id => chatPendingReads.add(id));
+  try {
+    if (!shelterDemo) {
+      const {error} = await sb.from('messages').update({is_read:true}).eq('recipient_role',role)
+        .neq('sender_id',account).in('id',ids).eq('is_read',false);
+      if (error) return;
+    }
+    if (currentUser?.id !== account) return;
+    chatMessages = chatMessages.map(message => ids.includes(message.id) ? {...message,is_read:true} : message);
+    if (shelterDemo) localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
+    renderHomeActivity();
+  } finally {
+    if (currentUser?.id === account) ids.forEach(id => chatPendingReads.delete(id));
+  }
+}
+
+async function sendChatMessage(event) {
+  event.preventDefault();
+  const input = document.getElementById('chat-text');
+  const button = document.getElementById('chat-send');
+  const status = document.getElementById('chat-send-status');
+  const text = input.value.trim();
+  if (!currentUser || !text || button.disabled) return;
+  const draftOwner = currentUser.id;
+  chatDraftId ||= crypto.randomUUID();
+  saveChatDraft();
+  const payload = {id:chatDraftId, sender_id:draftOwner, sender_role:currentRole,
+    recipient_role:currentRole === 'admin' ? 'user' : 'admin', body:text};
+  if (chatReplyId) payload.reply_to_id = chatReplyId;
+  button.disabled = input.readOnly = true;
+  status.textContent = '';
+  try {
+    if (shelterDemo) {
+      loadPreviewChat();
+      chatMessages.push({...payload, created_at:new Date().toISOString(), is_read:false});
+      localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
+    } else {
+      const {error} = await sb.from('messages').insert(payload);
+      if (error?.code === '23505') {
+        const {data, error:readError} = await sb.from('messages').select('id').eq('id',payload.id).eq('sender_id',draftOwner).maybeSingle();
+        if (readError || !data) throw error;
+      } else if (error) throw error;
+    }
+    if (currentUser?.id !== draftOwner) return;
+    input.value = '';
+    chatReplyId = chatDraftId = null;
+    saveChatDraft();
+    renderChatReply();
+    if (!shelterDemo) await loadMessages();
+    if (currentUser?.id === draftOwner) updateChatViews(true);
+  } catch (error) {
+    if (currentUser?.id === draftOwner) {
+      status.textContent = error?.code === '23503' && payload.reply_to_id
+        ? 'Сообщение для ответа недоступно. Можно отменить цитату и отправить текст.'
+        : 'Не удалось отправить. Текст остался в поле ввода.';
+    }
+  } finally {
+    button.disabled = input.readOnly = false;
+    if (currentUser?.id === draftOwner && chatIsOpen()) input.focus({preventScroll:true});
+  }
+}
+
+async function deleteChatMessage(id) {
+  if (currentRole !== 'admin' || shelterDemo || !confirm('Удалить это сообщение?')) return;
+  const {error} = await sb.from('messages').delete().eq('id',id);
+  if (error) showLizaToast('Не удалось удалить сообщение.');
+  else loadMessages();
+}
+
+
+let orbitTransition;
+
+function orbitNavigate(tab) {
+  if (document.getElementById(tab).classList.contains('active')) return;
+  orbitTransition?.skipTransition();
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    switchTab(tab);
+    window.scrollTo(0,0);
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.orbitTransition = tab === 'tab-letters' ||
+    (tab === 'tab-home' && document.getElementById('tab-letters').classList.contains('active')) ? 'chat' : 'page';
+  const transition = document.startViewTransition(() => {
+    switchTab(tab);
+    document.getElementById(tab).classList.add('orbit-view-transition');
+    window.scrollTo(0,0);
+  });
+  orbitTransition = transition;
+  const settle = () => {
+    if (orbitTransition !== transition) return;
+    delete root.dataset.orbitTransition;
+    orbitTransition = null;
+  };
+  transition.ready.catch(() => {});
+  transition.finished.then(settle, settle);
+}

@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Убежище Созвездия</title>
-  <meta name="theme-color" content="#060810">
-  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#150f1b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -2118,12 +2117,7 @@
     }
 
       /* ===== FIX: Командный центр Диаса v5 ===== */
-    .admin-dashboard-only { display:none; }
-    body.role-admin .admin-dashboard-only { display:grid; }
-    body.role-admin #tab-home .hub-grid,
-    body.role-admin #tab-home .home-quick-grid { display:none !important; }
-
-    body.role-admin #tab-home .home-card {
+    #tab-home .home-card {
       max-width: 1040px;
       margin: 0 auto;
       padding: 42px 42px 34px;
@@ -2138,7 +2132,7 @@
       letter-spacing: .19em;
       font-size: .72rem;
     }
-    body.role-admin #tab-home #greeting-title {
+    #tab-home #greeting-title {
       margin: 0;
       font-size: clamp(2rem, 4vw, 3rem);
       letter-spacing: -.025em;
@@ -2148,27 +2142,27 @@
       margin: 10px auto 24px;
       line-height: 1.55;
     }
-    body.role-admin #tab-home .today-panel {
+    #tab-home .today-panel {
       max-width: none;
       margin: 0 0 26px;
       gap: 12px;
     }
-    body.role-admin #tab-home .today-stat {
+    #tab-home .today-stat {
       border-radius: 16px;
       padding: 14px 16px;
       background: linear-gradient(145deg, rgba(15,23,42,.62), rgba(7,12,24,.78));
       border-color: rgba(148,163,184,.14);
       min-height: 66px;
     }
-    body.role-admin #tab-home .today-stat-label {
+    #tab-home .today-stat-label {
       font-size: .66rem;
       letter-spacing: .08em;
     }
-    body.role-admin #tab-home .today-stat-value {
+    #tab-home .today-stat-value {
       font-size: .88rem;
       margin-top: 5px;
     }
-    body.role-admin #tab-home .home-section-title {
+    #tab-home .home-section-title {
       margin: 2px 0 12px;
       font-size: .69rem;
       letter-spacing: .16em;
@@ -2253,35 +2247,35 @@
       transition: transform .18s ease, color .18s ease;
     }
     .admin-command-card:hover .admin-command-arrow { transform: translateX(2px); color:#f59e0b; }
-    body.role-admin #tab-home .home-activity-card {
+    #tab-home .home-activity-card {
       margin-top: 0;
       border-radius: 18px;
       padding: 18px;
       background: linear-gradient(145deg, rgba(11,17,30,.88), rgba(6,10,19,.94));
       border-color: rgba(148,163,184,.13);
     }
-    body.role-admin #tab-home .activity-heading { margin-bottom: 12px; }
-    body.role-admin #tab-home .activity-heading > span {
+    #tab-home .activity-heading { margin-bottom: 12px; }
+    #tab-home .activity-heading > span {
       width: 34px; height: 34px; display:grid; place-items:center; border-radius:50%;
       background:rgba(245,158,11,.11); color:#f59e0b;
     }
-    body.role-admin #tab-home .activity-row {
+    #tab-home .activity-row {
       border-radius: 12px;
       padding: 10px 11px;
       background: rgba(255,255,255,.018);
       border: 1px solid rgba(255,255,255,.035);
     }
-    body.role-admin #tab-home .activity-row + .activity-row { margin-top: 7px; }
+    #tab-home .activity-row + .activity-row { margin-top: 7px; }
 
     @media (max-width: 820px) {
       .admin-command-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      body.role-admin #tab-home .home-card { padding: 34px 24px 28px; }
+      #tab-home .home-card { padding: 34px 24px 28px; }
     }
     @media (max-width: 520px) {
       .admin-command-grid { grid-template-columns: 1fr; gap: 9px; }
       .admin-command-card { min-height: 82px; padding: 12px 13px; }
-      body.role-admin #tab-home .today-panel { grid-template-columns: 1fr; }
-      body.role-admin #tab-home .home-card { padding: 28px 15px 22px; }
+      #tab-home .today-panel { grid-template-columns: 1fr; }
+      #tab-home .home-card { padding: 28px 15px 22px; }
     }
 
     body.role-admin .admin-only { display:flex !important; }
@@ -2398,7 +2392,7 @@
       }
 
       /* Главная Диаса */
-      body.role-admin #tab-home .home-card {
+      #tab-home .home-card {
         padding: 24px 14px 20px !important;
         border-radius: 24px !important;
       }
@@ -2407,7 +2401,7 @@
         letter-spacing: .15em !important;
         margin-bottom: 7px !important;
       }
-      body.role-admin #tab-home #greeting-title {
+      #tab-home #greeting-title {
         font-size: clamp(1.65rem, 8vw, 2.05rem) !important;
         line-height: 1.08 !important;
       }
@@ -2416,25 +2410,25 @@
         line-height: 1.5 !important;
         margin: 9px auto 18px !important;
       }
-      body.role-admin #tab-home .today-panel {
+      #tab-home .today-panel {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
         margin-bottom: 20px !important;
       }
-      body.role-admin #tab-home .today-stat {
+      #tab-home .today-stat {
         min-width: 0;
         min-height: 72px !important;
         padding: 11px 12px !important;
         border-radius: 15px !important;
       }
-      body.role-admin #tab-home .today-stat-label { font-size: .58rem !important; }
-      body.role-admin #tab-home .today-stat-value {
+      #tab-home .today-stat-label { font-size: .58rem !important; }
+      #tab-home .today-stat-value {
         font-size: .78rem !important;
         line-height: 1.3;
         overflow-wrap: anywhere;
       }
-      body.role-admin #tab-home .home-section-title {
+      #tab-home .home-section-title {
         margin: 0 0 10px !important;
         font-size: .62rem !important;
       }
@@ -2472,15 +2466,15 @@
       }
       .admin-command-arrow { display: none !important; }
 
-      body.role-admin #tab-home .home-activity-card {
+      #tab-home .home-activity-card {
         padding: 13px !important;
         border-radius: 16px !important;
       }
-      body.role-admin #tab-home .activity-heading { margin-bottom: 9px !important; }
-      body.role-admin #tab-home .activity-heading > span { width: 30px !important; height: 30px !important; }
+      #tab-home .activity-heading { margin-bottom: 9px !important; }
+      #tab-home .activity-heading > span { width: 30px !important; height: 30px !important; }
       .activity-heading strong { font-size: .78rem; }
       .activity-heading small { font-size: .61rem; }
-      body.role-admin #tab-home .activity-row {
+      #tab-home .activity-row {
         padding: 9px !important;
         font-size: .67rem !important;
       }
@@ -2695,9 +2689,11 @@
 
 </style>
   <link rel='stylesheet' href='./shelter.css'>
+  <link rel='stylesheet' href='./shelter-orbit.css'>
   <script src='./shelter.js'></script>
 </head>
-<body class="time-night auth-pending">
+<body class="time-night auth-pending orbit-edition">
+  <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol></svg>
   <div class="boot-screen" id="boot-screen">✦ СОЗВЕЗДИЕ ЗАГРУЖАЕТСЯ</div>
 
 
@@ -2722,7 +2718,7 @@
   <div id="weather-effects" aria-hidden="true"></div>
   <div id="liza-toast" class="liza-toast" role="status" aria-live="polite"></div>
 
-  <div id="global-mini-player" class="global-mini-player" aria-label="Мини-плеер">
+  <div id="global-mini-player" class="global-mini-player" aria-label="Мини-плеер" inert>
     <div class="mini-player-row">
       <div class="mini-player-cover" id="mini-player-cover">🎵</div>
       <div class="mini-player-info" onclick="openCurrentSongFromMini()">
@@ -2771,15 +2767,31 @@
 
 
   <header class="edition-header" aria-label="Убежище">
-    <button class="edition-brand" onclick="switchTab('tab-home')"><span aria-hidden="true">✦</span> Убежище</button>
+    <button class="edition-brand" onclick="orbitNavigate('tab-home')"><span aria-hidden="true">✦</span> Убежище</button>
     <nav class="edition-nav" aria-label="Основные разделы">
-      <button onclick="currentRole === 'admin' ? openAdminSection('inbox') : switchTab('tab-letters')">Письма</button>
-      <button onclick="switchTab('tab-calendar')">Календарь</button>
-      <button onclick="switchTab('tab-catcher')">Ловец звёзд</button>
+      <button onclick="orbitNavigate('tab-letters')">Письма</button>
+      <button onclick="orbitNavigate('tab-calendar')">Календарь</button>
+      <button onclick="orbitNavigate('tab-media')">Медиа</button>
+      <button onclick="orbitNavigate('tab-games')">Игры</button>
     </nav>
+    <svg class="edition-constellation" viewBox="0 0 116 48" aria-hidden="true">
+      <path d="M8 38 25 19 58 8 81 29 105 37" />
+      <circle cx="8" cy="38" r="2"/><circle cx="25" cy="19" r="2"/><circle cx="58" cy="8" r="3"/><circle cx="81" cy="29" r="2"/><circle cx="105" cy="37" r="2"/>
+    </svg>
     <button class="edition-menu" onclick="toggleSidebar()" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">☰</button>
     <button class="edition-logout" onclick="logoutFromConstellation()">Выйти</button>
   </header>
+
+  <div class="edition-utility">
+    <details class="edition-weather" aria-label="Погода и время">
+      <summary><span class="edition-weather-summary"></span><span class="edition-weather-label">Прогноз</span></summary>
+      <div class="edition-weather-detail">
+        <p><strong>Дедовск</strong><span id="dedovsk-forecast">Загружаю прогноз…</span></p>
+        <p><strong>Алматы</strong><span id="almaty-forecast">Загружаю прогноз…</span></p>
+      </div>
+    </details>
+    <button class="calendar-due-banner" id="calendar-due-banner" type="button" hidden onclick="openCalendarReminderDate(moscowParts().iso)"></button>
+  </div>
 
   <!-- Верхняя панель -->
   <div class="top-nav">
@@ -2826,25 +2838,21 @@
       <span>🔑</span> Книга тайн <span class="nav-badge" id="ciphers-nav-new">Новое</span>
     </button>
     <button class="nav-btn" onclick="switchTab('tab-share')"><span>＋</span> Добавить</button>
-    <button class="nav-btn liza-only" onclick="switchTab('tab-comfort')"><span aria-hidden="true">✦</span> Открыть, когда…</button>
     <button class="nav-btn" onclick="switchTab('tab-coupons')">
       <span>🎟️</span> Купоны желаний
     </button>
-    <button class="nav-btn liza-only" onclick="switchTab('tab-letters')">
-      <span>✉️</span> Письма Созвездию
+    <button class="nav-btn" onclick="switchTab('tab-letters')">
+      <span>✉️</span> Письма
     </button>
 
-    <button class="nav-btn" onclick="switchTab('tab-catcher')">
-      <span>⭐</span> Ловец звёзд
+    <button class="nav-btn" onclick="switchTab('tab-games')">
+      <span>⭐</span> Игры
     </button>
     <button class="nav-btn" onclick="switchTab('tab-poems')">
       <span>📜</span> Свиток стихов <span class="nav-badge" id="poems-nav-new">Новое</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('tab-songs')">
-      <span>🎵</span> Архив песен <span class="nav-badge" id="songs-nav-new">Новое</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('tab-gallery')">
-      <span>🌠</span> Галерея звёзд
+    <button class="nav-btn" onclick="switchTab('tab-media')">
+      <span>🎵</span> Медиа <span class="nav-badge" id="songs-nav-new">Новое</span>
     </button>
     <button class="nav-btn" onclick="switchTab('tab-calendar')">
       <span>🗓️</span> Календарь Созвездия
@@ -2872,36 +2880,19 @@
     <!-- 1. ТВОЙ УГОЛОК (ГЛАВНАЯ) -->
     <div class="tab-content active" id="tab-home">
       <div class="card home-card">
-        <section class="edition-home liza-only" aria-labelledby="edition-greeting">
-          <div class="edition-hero edition-hero-heart">
-            <div class="edition-hero-photo" aria-hidden="true"></div>
-            <div class="edition-hero-copy">
-              <p id="edition-hero-caption" hidden>Письмо от Диаса</p>
-              <h1 id="edition-greeting">Привет, Лиза.</h1>
-              <button class="edition-primary" id="edition-hero-action" onclick="shelterHeroOpen()"><span>Открыть, когда…</span><span class="edition-chevron" aria-hidden="true"></span></button>
-            </div>
+        <div class="orbit-hero">
+          <div class="orbit-portrait" aria-hidden="true">
+            <div class="orbit-photo"></div>
+            <svg class="orbit-trace" viewBox="0 0 340 112" preserveAspectRatio="none">
+              <path class="orbit-line" pathLength="1" d="M20 88C3 66 77 41 155 23S308 6 326 26 306 59 261 75 49 117 20 88Z"/>
+              <path class="orbit-glint" d="M24 75Q25 86 36 87Q25 88 24 99Q23 88 12 87Q23 86 24 75Z"/>
+              <path class="orbit-glint" d="M323 14Q324 24 334 25Q324 26 323 36Q322 26 312 25Q322 24 323 14Z"/>
+            </svg>
           </div>
-          <div class="edition-home-strip">
-            <details class="edition-weather" aria-label="Погода и время">
-              <summary><span class="edition-weather-summary"></span><span class="edition-weather-label">Прогноз</span></summary>
-              <div class="edition-weather-detail">
-                <p><strong>Дедовск</strong><span id="dedovsk-forecast">Загружаю прогноз…</span></p>
-                <p><strong>Алматы</strong><span id="almaty-forecast">Загружаю прогноз…</span></p>
-              </div>
-            </details>
-            <button class="edition-text-button" onclick="switchTab('tab-comfort')">Открыть, когда… <span class="edition-chevron" aria-hidden="true"></span></button>
-          </div>
-        </section>
-        <nav class="edition-destinations liza-only" aria-label="Быстрые переходы">
-          <button onclick="switchTab('tab-letters')"><span class="edition-destination-icon" aria-hidden="true">✉</span>Письма<span class="edition-chevron" aria-hidden="true"></span></button>
-          <button onclick="switchTab('tab-calendar')"><span class="edition-destination-icon" aria-hidden="true">♡</span>До встречи<span class="edition-chevron" aria-hidden="true"></span></button>
-          <button onclick="switchTab('tab-catcher')"><span class="edition-destination-icon" aria-hidden="true">✧</span>Ловец звёзд<span class="edition-chevron" aria-hidden="true"></span></button>
-        </nav>
-        <div class="home-kicker">Личное пространство Лизы</div>
-        <h1 id="greeting-title">Добро пожаловать, Лиза ✨</h1>
-        <p class="subtitle home-subtitle">Здесь спокойно, тепло и можно просто побыть собой.</p>
+          <h1 id="greeting-title">Привет, Лиза</h1>
+        </div>
 
-        <div class="today-panel">
+        <div class="today-panel" hidden>
           <div class="today-stat">
             <span class="today-stat-label">Сегодня</span>
             <span class="today-stat-value" id="today-date">--</span>
@@ -2912,7 +2903,7 @@
           </div>
         </div>
 
-        <div class="touch-orb-card liza-only" id="constellation-card">
+        <div class="touch-orb-card liza-only" id="constellation-card" hidden>
           <canvas id="constellation-canvas" aria-hidden="true"></canvas>
           <div class="constellation-glow"></div>
           <button class="constellation-core" id="constellation-core" onclick="touchConstellation()" aria-label="Прикоснуться к созвездию">
@@ -2923,20 +2914,22 @@
           <div class="constellation-pulse" id="constellation-pulse"></div>
         </div>
 
-        <div class="shelter-first liza-only">
-          <button class="shelter-invite" onclick="switchTab('tab-comfort')">
-            <span class="shelter-star" aria-hidden="true">✦</span>
-            <span><strong>Открыть, когда…</strong><small>Послания от Диаса для разных моментов</small></span>
-            <span class="edition-chevron" aria-hidden="true"></span>
-          </button>
-          <nav class="shelter-shortcuts" aria-label="Быстрые переходы">
-            <button onclick="switchTab('tab-letters')">Письма</button>
-            <button onclick="switchTab('tab-calendar')">До встречи</button>
-            <button onclick="switchTab('tab-catcher')">Ловец звёзд</button>
-      <button onclick="switchTab('tab-share')">Добавить</button>
-          </nav>
-        </div>
-        <div class="home-bottom-card home-activity-card">
+        <nav aria-label="Разделы Убежища">
+          <div class="orbit-tiles">
+            <button type="button" class="orbit-action orbit-letter-tile" data-orbit-feature onclick="orbitNavigate('tab-letters')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-mail"/></svg><span>Письма</span></button>
+            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-media')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-media"/></svg><span>Медиа</span></button>
+            <button type="button" class="orbit-action " data-orbit-feature onclick="orbitNavigate('tab-calendar')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-cal"/></svg><span>Календарь</span></button>
+            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-games')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-game"/></svg><span>Игры</span></button>
+          </div>
+          <div class="orbit-links">
+            <button type="button" class="orbit-action "  onclick="currentRole === 'admin' ? openAdminSection('ciphers') : orbitNavigate('tab-cipher')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-key"/></svg><span>Шифры</span></button>
+            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-poems')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-book"/></svg><span>Стихи</span></button>
+            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-coupons')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-ticket"/></svg><span>Купоны</span></button>
+          </div>
+          <button type="button" class="orbit-action orbit-add" onclick="orbitNavigate('tab-share')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-plus"/></svg>Добавить</button>
+        </nav>
+
+        <div class="home-bottom-card home-activity-card" id="home-activity-card" hidden>
           <div class="activity-heading">
             <span>✦</span>
             <div>
@@ -2944,75 +2937,31 @@
               <small id="activity-subtitle">Новое и важное внутри убежища</small>
             </div>
           </div>
-          <div class="activity-list" id="home-activity-list"><div class="activity-row"><span>✨</span><span>Загружаю новое...</span></div></div>
+          <div class="activity-list" id="home-activity-list"></div>
         </div>
-        <button class="edition-recent-memory liza-only" id="home-recent-memory" hidden onclick="openRecentGalleryMemory()">
-          <span class="recent-memory-image" aria-hidden="true"></span>
-          <span><small>Последнее воспоминание</small><strong></strong><time></time></span>
-          <span class="edition-chevron" aria-hidden="true"></span>
-        </button>
-        <div class="home-section-title" id="home-section-title">Твоё пространство</div>
-        <div class="admin-command-grid admin-dashboard-only">
-          <button class="admin-command-card primary" onclick="openAdminSection('ciphers')"><span class="admin-command-icon">🔑</span><span class="admin-command-copy"><b>Шифры</b><small>создавать, проверять и редактировать</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="openAdminSection('inbox')"><span class="admin-command-icon">💌</span><span class="admin-command-copy"><b>Письма Лизы</b><small>входящие послания</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-songs')"><span class="admin-command-icon">🎵</span><span class="admin-command-copy"><b>Песни</b><small>архив и плеер</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-poems')"><span class="admin-command-icon">📜</span><span class="admin-command-copy"><b>Стихи</b><small>личный сборник</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-coupons')"><span class="admin-command-icon">🎟️</span><span class="admin-command-copy"><b>Купоны</b><small>желания для вас двоих</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-catcher')"><span class="admin-command-icon">⭐</span><span class="admin-command-copy"><b>Ловец звёзд</b><small id="admin-score-meta">рекорд: 0</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-gallery')"><span class="admin-command-icon">🌠</span><span class="admin-command-copy"><b>Галерея звёзд</b><small>альбомы, фото и видео</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-          <button class="admin-command-card" onclick="switchTab('tab-calendar')"><span class="admin-command-icon">🗓️</span><span class="admin-command-copy"><b>Календарь</b><small>живой отсчёт до встречи</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
-        </div>
-
-        <div class="hub-grid">
-          <div class="hub-item liza-only" onclick="switchTab('tab-cipher')">
-            <div class="gold-badge" id="hub-cipher-new">Новое</div>
-            <div class="hub-icon">🔑</div><div class="hub-title">Шифры</div><div class="hub-meta" id="hub-cipher-meta">секреты ждут</div>
-          </div>
-          <div class="hub-item admin-home-only" onclick="openAdminSection('ciphers')">
-            <div class="hub-icon">🔑</div><div class="hub-title">Управление шифрами</div><div class="hub-meta">добавить или удалить</div>
-          </div>
-          <div class="hub-item liza-only" onclick="switchTab('tab-letters')">
-            <div class="gold-badge" id="hub-unread-badge">Новое</div><div class="hub-icon">✉️</div><div class="hub-title">Письма</div><div class="hub-meta" id="hub-letters-meta">тайный ящик</div>
-          </div>
-          <div class="hub-item admin-home-only" onclick="openAdminSection('inbox')">
-            <div class="gold-badge" id="hub-admin-unread-badge">Новое</div><div class="hub-icon">💌</div><div class="hub-title">Письма Лизы</div><div class="hub-meta">входящие послания</div>
-          </div>
-
-          <div class="hub-item" onclick="switchTab('tab-catcher')">
-            <div class="hub-icon">⭐</div>
-            <div class="hub-title">Ловец звёзд</div>
-            <div class="hub-meta" id="hub-score-meta">рекорд: 0</div>
-          </div>
-        </div>
-
-        <div class="home-quick-grid">
-
-          <div class="hub-item" onclick="switchTab('tab-coupons')">
-            <div class="hub-icon">🎟️</div>
-            <div class="hub-title">Купоны</div>
-            <div class="hub-meta">маленькие желания</div>
-          </div>
-          <div class="hub-item" onclick="switchTab('tab-poems')">
-            <div class="hub-icon">📜</div>
-            <div class="hub-title">Стихи</div>
-            <div class="hub-meta">личный сборник</div>
-          </div>
-          <div class="hub-item" onclick="switchTab('tab-gallery')">
-            <div class="hub-icon">🌠</div>
-            <div class="hub-title">Галерея звёзд</div>
-            <div class="hub-meta">наши воспоминания</div>
-          </div>
-          <div class="hub-item" onclick="switchTab('tab-calendar')">
-            <div class="hub-icon">🗓️</div>
-            <div class="hub-title">Календарь</div>
-            <div class="hub-meta" id="hub-countdown-meta">до встречи</div>
-          </div>
-        </div>
-
       </div>
     </div>
 
-    <section class="tab-content liza-only" id="tab-comfort"></section>
+    <section class="tab-content" id="tab-media">
+      <div class="card">
+        <button class="back-btn" type="button" onclick="switchTab('tab-home')">Твой уголок</button>
+        <h1>Медиа</h1>
+        <div class="admin-command-grid section-card-grid">
+          <button class="admin-command-card" type="button" onclick="switchTab('tab-songs')"><span class="admin-command-icon" aria-hidden="true">🎵</span><span class="admin-command-copy"><b>Песни</b><small>Архив и плеер</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+          <button class="admin-command-card" type="button" onclick="switchTab('tab-gallery')"><span class="admin-command-icon" aria-hidden="true">🌠</span><span class="admin-command-copy"><b>Галерея звёзд</b><small>Альбомы, фото и видео</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-content" id="tab-games">
+      <div class="card">
+        <button class="back-btn" type="button" onclick="switchTab('tab-home')">Твой уголок</button>
+        <h1>Игры</h1>
+        <div class="admin-command-grid section-card-grid">
+          <button class="admin-command-card" type="button" onclick="switchTab('tab-catcher')"><span class="admin-command-icon" aria-hidden="true">⭐</span><span class="admin-command-copy"><b>Ловец звёзд</b><small id="hub-score-meta">Рекорд: 0</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>
     <!-- 2. ВВОД ШИФРА И КНИГА ОТКРЫТЫХ ТАЙН -->
     <section class="tab-content" id="tab-share"></section>
     <div class="tab-content" id="tab-cipher">
@@ -3106,42 +3055,30 @@
       </div>
     </div>
 
-    <!-- 5. ПИСЬМА СОЗВЕЗДИЮ -->
-    <div class="tab-content liza-only" id="tab-letters">
-      <div class="card" id="letters-main-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
-        <div class="protocol-tag">Тайный ящик</div>
-        <h1>Письма Созвездию</h1>
-        <button class="shelter-action" id="letter-compose-toggle" aria-expanded="false" aria-controls="letter-compose" onclick="toggleLetterCompose()">Написать</button>
-        <form id="letter-compose" hidden onsubmit="event.preventDefault(); sendLetterToConstellation()">
-          <textarea class="letter-input-box" id="liza-letter-text" aria-label="Текст письма" placeholder="Дорогое Созвездие, хочу рассказать тебе..." required></textarea>
-          <button class="submit-btn" type="submit" id="letter-send">Отправить письмо</button>
-          <p id="letter-send-status" role="status"></p>
+    <section class="tab-content" id="tab-letters" aria-labelledby="chat-heading">
+      <div class="card chat-card">
+        <header class="chat-header">
+          <button class="back-btn" type="button" onclick="orbitNavigate('tab-home')">Главная</button>
+          <h1 id="chat-heading">Письма</h1>
+        </header>
+        <div id="chat-history" class="chat-history" aria-label="История переписки" tabindex="0"></div>
+        <p id="chat-load-status" class="chat-status" role="status"></p>
+        <form id="chat-compose" class="chat-compose">
+          <div id="chat-reply" class="chat-reply-panel" hidden>
+            <div>
+              <strong id="chat-reply-author"></strong>
+              <span id="chat-reply-text"></span>
+            </div>
+            <button class="chat-icon-button" type="button" onclick="chooseChatReply(null)" aria-label="Отменить ответ">×</button>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="chat-text" rows="2" maxlength="8000" aria-label="Сообщение" placeholder="Напиши сообщение…" required></textarea>
+            <button id="chat-send" type="submit" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-send"/></svg></button>
+          </div>
+          <p id="chat-send-status" class="chat-status" role="status"></p>
         </form>
-
-        <div style="margin-top: 20px;">
-          <div class="subtabs-bar">
-            <button class="subtab-btn active" id="tab-btn-replies" aria-pressed="true" onclick="switchLettersFeed('replies')">Входящие</button>
-            <button class="subtab-btn" id="tab-btn-outbox" aria-pressed="false" onclick="switchLettersFeed('outbox')">Отправленные</button>
-          </div>
-          <div id="letters-feed-container"></div>
-        </div>
       </div>
-
-      <!-- Свиток просмотра письма -->
-      <div class="scroll-view-card" id="letter-scroll-reader">
-        <div class="scroll-view-header">
-          <button class="back-btn" style="margin-bottom:0;" onclick="closeLetterReader()">К списку писем</button>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button class="theme-toggle-btn" onclick="toggleGlobalScrollTheme()">🌙 Тёмная</button>
-            <span style="font-size:0.8rem; color:#F59E0B;" id="reader-author-tag">Послание</span>
-          </div>
-        </div>
-        <div class="scroll-view-title" id="reader-title">Письмо</div>
-        <div class="scroll-view-body" id="reader-body"></div>
-        <div class="scroll-view-footer" id="reader-date"></div>
-      </div>
-    </div>
+    </section>
 
     <!-- 6. ОРАКУЛ ЧУВСТВ -->
     <div class="tab-content liza-only" id="tab-crystal">
@@ -3172,7 +3109,7 @@
     <!-- 7. ЛОВЕЦ ЗВЁЗД -->
     <div class="tab-content" id="tab-catcher">
       <div class="card">
-        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-games')">К играм</button>
         <div class="protocol-tag">Мини-аркада</div>
         <h1>Ловец звёзд</h1>
         
@@ -3238,7 +3175,7 @@
     <!-- 9. АРХИВ ПЕСЕН -->
     <div class="tab-content" id="tab-songs">
       <div class="card" id="songs-list-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-media')">К медиа</button>
         <div class="protocol-tag">Музыкальный архив</div>
         <h1>Архив песен</h1>
         <p class="subtitle">Песни Созвездия — с обложками и отдельным плеером.</p>
@@ -3271,7 +3208,7 @@
     <!-- 10. ГАЛЕРЕЯ ЗВЁЗД -->
     <div class="tab-content" id="tab-gallery">
       <div class="card" id="gallery-albums-card">
-        <button class="back-btn" onclick="switchTab('tab-home')">Назад в Твой уголок</button>
+        <button class="back-btn" onclick="switchTab('tab-media')">К медиа</button>
         <div class="protocol-tag">Архив воспоминаний</div>
         <h1>Галерея звёзд</h1>
         <div class="gallery-album-grid" id="gallery-album-grid"><div class="gallery-empty">Загружаю созвездия…</div></div>
@@ -3287,62 +3224,83 @@
     <!-- 11. КАЛЕНДАРЬ СОЗВЕЗДИЯ -->
     <div class="tab-content" id="tab-calendar">
       <div class="card">
-        <button class="back-btn edition-calendar-back" onclick="switchTab('tab-home')">Твой уголок</button>
-        <div class="countdown-shell">
-          <h1 id="countdown-label">До нашей встречи</h1>
-          <div class="meeting-target-line" id="meeting-target-line"><b>16 апреля 2027</b> · Москва</div>
-          <div class="countdown-grid">
-            <div class="countdown-unit"><span class="countdown-number" id="countdown-days">000</span><span class="countdown-name">дней</span></div>
-            <div class="countdown-unit"><span class="countdown-number" id="countdown-hours">00</span><span class="countdown-name">часов</span></div>
-            <div class="countdown-unit"><span class="countdown-number" id="countdown-minutes">00</span><span class="countdown-name">минут</span></div>
-          </div>
+        <div class="calendar-section-links">
+          <button class="back-btn edition-calendar-back" onclick="orbitNavigate('tab-home')">Главная</button>
+          <a href="#calendar-agenda-title" onclick="event.preventDefault(); document.getElementById('calendar-agenda-title').focus();">К напоминаниям</a>
         </div>
-
-        <div class="meeting-progress-card" id="meeting-progress-card">
-          <div class="meeting-progress-top">
-            <div class="meeting-progress-title">Путь до встречи</div>
-            <div class="meeting-progress-percent" id="meeting-progress-percent">0%</div>
-          </div>
-          <div class="meeting-progress-stage" aria-label="Прогресс пути до встречи">
-            <div class="meeting-progress-line"></div>
-            <div class="meeting-progress-fill-left" id="meeting-progress-fill-left"></div>
-            <div class="meeting-progress-fill-right" id="meeting-progress-fill-right"></div>
-            <div class="meeting-progress-center" title="Точка встречи">♡</div>
-            <div class="meeting-traveler meeting-traveler-left" id="meeting-progress-dias">
-              <div class="meeting-traveler-star">✦</div><span class="meeting-traveler-name">Диас</span>
-            </div>
-            <div class="meeting-traveler meeting-traveler-right" id="meeting-progress-liza">
-              <div class="meeting-traveler-star">✦</div><span class="meeting-traveler-name">Лиза</span>
-            </div>
-          </div>
-          <div class="meeting-progress-dates"><span>26 мая 2026</span><span id="meeting-progress-target-date">16 апреля 2027</span></div>
-          <div class="meeting-progress-caption" id="meeting-progress-caption">Путь только начинается ✦</div>
-        </div>
-
+        <h1 class="orbit-calendar-title">Календарь</h1>
         <div class="calendar-card">
           <div class="edition-month">
-          <div class="calendar-head">
-            <button onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц"><span class="edition-chevron is-back" aria-hidden="true"></span></button>
-            <div class="calendar-month-title" id="calendar-month-title">—</div>
-            <button onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц"><span class="edition-chevron" aria-hidden="true"></span></button>
+            <div class="calendar-head">
+              <button onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц"><span class="edition-chevron is-back" aria-hidden="true"></span></button>
+              <div class="calendar-month-title" id="calendar-month-title">—</div>
+              <button onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц"><span class="edition-chevron" aria-hidden="true"></span></button>
+            </div>
+            <div class="calendar-weekdays"><div class="calendar-weekday">Пн</div><div class="calendar-weekday">Вт</div><div class="calendar-weekday">Ср</div><div class="calendar-weekday">Чт</div><div class="calendar-weekday">Пт</div><div class="calendar-weekday">Сб</div><div class="calendar-weekday">Вс</div></div>
+            <div class="calendar-days" id="constellation-calendar-days"></div>
+            <div class="calendar-jump"><button class="mini-action" onclick="jumpCalendarToday()">Сегодня</button><button class="mini-action" onclick="jumpCalendarMeeting()">★ К встрече</button></div>
           </div>
-          <div class="calendar-weekdays"><div class="calendar-weekday">Пн</div><div class="calendar-weekday">Вт</div><div class="calendar-weekday">Ср</div><div class="calendar-weekday">Чт</div><div class="calendar-weekday">Пт</div><div class="calendar-weekday">Сб</div><div class="calendar-weekday">Вс</div></div>
-          <div class="calendar-days" id="constellation-calendar-days"></div>
-          <div class="calendar-jump"><button class="mini-action" onclick="jumpCalendarToday()">Сегодня</button><button class="mini-action" onclick="jumpCalendarMeeting()">★ К встрече</button></div>
-          </div>
+          <section class="calendar-agenda" aria-labelledby="calendar-agenda-title">
+            <div class="calendar-agenda-head">
+              <h2 id="calendar-agenda-title" tabindex="-1">Общие напоминания</h2>
+              <button class="mini-action" type="button" onclick="showCalendarReminderForm()">Добавить</button>
+            </div>
+            <div class="calendar-agenda-list" id="calendar-upcoming-list"></div>
+            <details class="calendar-past" id="calendar-past" hidden>
+              <summary>Прошедшие</summary>
+              <div class="calendar-agenda-list" id="calendar-past-list"></div>
+            </details>
+          </section>
+          <section class="orbit-meeting" aria-labelledby="countdown-label">
+            <div class="countdown-shell">
+              <h2 id="countdown-label">До нашей встречи</h2>
+              <div class="meeting-target-line" id="meeting-target-line"><b>16 апреля 2027</b> · Москва</div>
+              <div class="countdown-grid">
+                <div class="countdown-unit"><span class="countdown-number" id="countdown-days">000</span><span class="countdown-name">дней</span></div>
+                <div class="countdown-unit"><span class="countdown-number" id="countdown-hours">00</span><span class="countdown-name">часов</span></div>
+                <div class="countdown-unit"><span class="countdown-number" id="countdown-minutes">00</span><span class="countdown-name">минут</span></div>
+              </div>
+            </div>
+
+            <div class="meeting-progress-card" id="meeting-progress-card">
+              <div class="meeting-progress-top">
+                <div class="meeting-progress-title">Путь до встречи</div>
+                <div class="meeting-progress-percent" id="meeting-progress-percent">0%</div>
+              </div>
+              <div class="meeting-progress-stage" aria-label="Прогресс пути до встречи">
+                <svg class="meeting-orbit-trace" viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
+                  <ellipse cx="160" cy="50" rx="138" ry="23" transform="rotate(-7 160 50)"/>
+                  <path d="M22.4 50 Q91.2 102 160 50 Q228.8 -2 297.6 50"/>
+                </svg>
+                <div class="meeting-progress-center" title="Точка встречи">♡</div>
+                <div class="meeting-traveler meeting-traveler-left" id="meeting-progress-dias">
+                  <div class="meeting-traveler-star">✦</div><span class="meeting-traveler-name">Диас</span>
+                </div>
+                <div class="meeting-traveler meeting-traveler-right" id="meeting-progress-liza">
+                  <div class="meeting-traveler-star">✦</div><span class="meeting-traveler-name">Лиза</span>
+                </div>
+              </div>
+              <div class="meeting-progress-dates"><span>26 мая 2026</span><span id="meeting-progress-target-date">16 апреля 2027</span></div>
+              <div class="meeting-progress-caption" id="meeting-progress-caption">Путь только начинается ✦</div>
+            </div>
+          </section>
           <div class="calendar-reminder-panel" id="calendar-reminder-panel">
             <div class="calendar-reminder-head">
               <div>
-                <div class="calendar-reminder-title" id="calendar-reminder-date-title">Напоминания</div>
+                <h3 class="calendar-reminder-title" id="calendar-reminder-date-title" tabindex="-1">Напоминания</h3>
                 <div class="calendar-reminder-special" id="calendar-reminder-special"></div>
               </div>
             </div>
             <div class="calendar-reminder-list" id="calendar-reminder-list"></div>
-            <div class="calendar-reminder-form">
-              <input id="calendar-reminder-title-input" maxlength="120" placeholder="Напоминание на этот день">
-              <textarea id="calendar-reminder-note-input" maxlength="500" placeholder="Заметка — необязательно"></textarea>
-              <button class="calendar-reminder-add" onclick="addCalendarReminder()">Добавить напоминание ✦</button>
-            </div>
+            <form class="calendar-reminder-form" onsubmit="event.preventDefault(); addCalendarReminder()">
+              <label for="calendar-reminder-date-input">Дата по Москве</label>
+              <input id="calendar-reminder-date-input" type="date" min="2026-05-26" required onchange="if (this.value && this.validity.valid) selectCalendarDay(this.value)">
+              <label for="calendar-reminder-title-input">Напоминание</label>
+              <input id="calendar-reminder-title-input" maxlength="120" placeholder="Что запланировали?" required>
+              <label for="calendar-reminder-note-input">Заметка (необязательно)</label>
+              <textarea id="calendar-reminder-note-input" maxlength="500"></textarea>
+              <button class="calendar-reminder-add" id="calendar-reminder-submit" type="submit">Добавить напоминание</button>
+            </form>
           </div>
         </div>
       </div>
@@ -3356,10 +3314,7 @@
         <h1 style="color:#10B981;">Панель Созвездия</h1>
 
         <div class="admin-tab-bar">
-          <button class="admin-tab-btn" id="atab-btn-comfort" onclick="switchAdminTab('comfort')">✦ Послания</button>
           <button class="admin-tab-btn active" id="atab-btn-dash" onclick="switchAdminTab('dash')">⚡ Дашборд</button>
-          <button class="admin-tab-btn" id="atab-btn-inbox" onclick="switchAdminTab('inbox')">💌 Письма Лизы</button>
-          <button class="admin-tab-btn" id="atab-btn-reply" onclick="switchAdminTab('reply')">✍️ Ответить</button>
           <button class="admin-tab-btn" id="atab-btn-poems" onclick="switchAdminTab('poems')">📜 Стихи</button>
           <button class="admin-tab-btn" id="atab-btn-songs" onclick="switchAdminTab('songs')">🎵 Песни</button>
           <button class="admin-tab-btn" id="atab-btn-ciphers" onclick="switchAdminTab('ciphers')">🔑 Шифры</button>
@@ -3367,7 +3322,6 @@
           <button class="admin-tab-btn" id="atab-btn-calendar" onclick="switchAdminTab('calendar')">🗓️ Календарь</button>
         </div>
 
-        <section id="admin-sec-comfort" style="display:none"></section>
         <!-- 1. Дашборд -->
         <div id="admin-sec-dash">
           <div class="admin-grid">
@@ -3381,20 +3335,6 @@
 
           <button class="admin-action-btn" style="border-color:#F59E0B; color:#FDE68A; background:rgba(245,158,11,0.15);" onclick="adminResetCoupons()">🎟️ Восстановить все 16 купонов</button>
           <button class="admin-action-btn" onclick="adminClearTestData()">🧹 Очистить все тестовые письма</button>
-        </div>
-
-        <!-- 2. Входящие от Лизы -->
-        <div id="admin-sec-inbox" style="display:none; text-align:left; max-height:260px; overflow-y:auto;">
-          <div id="admin-liza-inbox-list"></div>
-        </div>
-
-        <!-- 3. Форма ответа -->
-        <div id="admin-sec-reply" style="display:none; text-align:left;">
-          <textarea class="letter-input-box" id="admin-reply-text" placeholder="Текст твоего ответа для Лизы..."></textarea>
-          <button class="submit-btn" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); margin-bottom:16px;" onclick="postAdminReply()">Опубликовать ответ ✨</button>
-          
-          <div class="protocol-tag" style="font-size:0.7rem; color:#10B981;">Твои опубликованные ответы:</div>
-          <div id="admin-my-replies-list" style="max-height:160px; overflow-y:auto;"></div>
         </div>
 
         <!-- 4. Управление стихами -->
@@ -3570,8 +3510,6 @@
       document.body.classList.toggle('role-admin', currentRole === 'admin');
       document.getElementById('account-name').textContent = data.display_name || user.email || 'Пользователь';
       document.getElementById('account-role').textContent = currentRole === 'admin' ? '• Созвездие' : '• Личный профиль';
-      const kicker=document.querySelector('.home-kicker'); if(kicker) kicker.textContent=currentRole==='admin'?'Командный режим Созвездия':'Личное пространство Лизы';
-      const hs=document.querySelector('.home-subtitle'); if(hs) hs.textContent=currentRole==='admin'?'Здесь только управление, входящие события и ваше общее пространство.':'Здесь спокойно, тепло и можно просто побыть собой.';
       const topStatus=document.getElementById('top-status-text'); if(topStatus) topStatus.textContent=currentRole==='admin'?'Режим Созвездия':'Созвездие любит Вас';
       const at=document.getElementById('activity-title'); if(at) at.textContent='Сегодня для тебя';
       const as=document.getElementById('activity-subtitle'); if(as) as.textContent=currentRole==='admin'?'Письма, купоны и события, которые ждут внимания':'Новые песни, стихи, письма и тайны';
@@ -3605,14 +3543,17 @@
       presenceTimer = setInterval(() => markPresence(true), 45000);
       updateGameHighScoreUI(); updateLastVisitText(); updateHomeActivity(); saveLastVisit();
       appBootedUserId = currentUser.id;
-      shelterRefresh();
       restoreSavedPlace();
     }
 
     async function showAuthScreen() {
       if (currentUser) pauseStarGame();
-      document.getElementById('song-audio').pause();
+      if (currentUser) resetSongPlayback();
+      resetChat();
       currentUser = null; currentProfile = null; currentRole = 'user';
+      calendarReminders=[];calendarReminderProfiles={};calendarRemindersStatus='loading';calendarReminderOwner=null;
+      document.getElementById('calendar-due-banner').hidden=true;
+      document.getElementById('home-activity-card').hidden=true;
       document.body.classList.remove('role-admin');
       document.body.classList.add('auth-pending');
       document.getElementById('auth-password').value='';
@@ -3914,7 +3855,7 @@
         renderCityForecast('almaty',data.daily);
       } catch(e) {
         document.getElementById('almaty-icon').innerText='✨';
-        document.getElementById('almaty-temp').innerText='небо хранит тайны';
+        document.getElementById('almaty-temp').innerText='Погода недоступна';
         renderCityForecast('almaty');
       }
       updateAlmatyDate();
@@ -3982,7 +3923,6 @@
       const isDark = globalScrollTheme === 'dark';
       const scrollCards = [
         document.getElementById('main-letter-card'),
-        document.getElementById('letter-scroll-reader'),
         document.getElementById('crystal-scroll-view'),
         document.getElementById('poem-scroll-view'),
         document.getElementById('song-player-card')
@@ -4079,12 +4019,14 @@
     let isHistoryNavigation = false;
 
     function setActiveTabUI(tabId, opts={}) {
+      document.querySelector('.tab-content.active')?.classList.remove('orbit-view-transition');
       if (tabId !== 'tab-catcher') pauseStarGame();
       shelterSetLayout(tabId);
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(tabId); if (target) target.classList.add('active');
-      const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes(tabId));
+      const navId = { 'tab-songs':'tab-media', 'tab-gallery':'tab-media', 'tab-catcher':'tab-games' }[tabId] || tabId;
+      const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes(navId));
       if (matchingNav) matchingNav.classList.add('active');
       const sidebar = document.getElementById('sidebar'); if (sidebar?.classList.contains('active')) toggleSidebar();
       if (tabId === 'tab-cipher') { selectedCipherId=null; closeCipherLetterView(); switchCipherSubtab('vault'); if(!shelterDemo)loadCiphers(); }
@@ -4092,12 +4034,10 @@
       if (tabId === 'tab-catcher' && !gameActive) restoreStarGame();
       if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); if (!shelterDemo) markNotificationsRead('poem'); }
       if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); if (!shelterDemo) markNotificationsRead('song'); }
-      if (tabId === 'tab-comfort') shelterOpen();
-      if (tabId === 'tab-letters' && !opts.restoreNested) { closeLetterReader(); switchLettersFeed('replies'); }
+      if (tabId === 'tab-letters') openChat();
       if (tabId === 'tab-gallery') { if (shelterDemo) renderGalleryAlbums(); else loadGallery(); if(!opts.restoreNested) closeGalleryAlbum(false); }
       if (tabId === 'tab-calendar') {
-        if (calendarViewYear === null) jumpCalendarMeeting();
-        else { renderConstellationCalendar(); renderCalendarReminderPanel(); }
+        jumpCalendarToday();
         updateMeetingCountdown();
       }
     }
@@ -4111,8 +4051,7 @@
     function restoreSavedPlace() {
       let state=null; try{state=JSON.parse(uGet('place_state')||'null')}catch(e){}
       let tab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home';
-      if (['tab-support','tab-crystal'].includes(tab)) tab = 'tab-comfort';
-      if(tab==='tab-admin' || !document.getElementById(tab) || !roleAllowedTab(tab)) tab='tab-home';
+      if(tab==='tab-admin' || !document.getElementById(tab)) tab='tab-home';
       setActiveTabUI(tab,{restoreNested:true});
       if(state?.nested?.type==='poem' && tab==='tab-poems') setTimeout(()=>openPoemScroll(state.nested.id,false),0);
       if(state?.nested?.type==='song' && tab==='tab-songs') setTimeout(()=>openSongPlayer(state.nested.id,false),0);
@@ -4120,12 +4059,10 @@
       history.replaceState({lizaTab:tab},'',window.location.href);
     }
 
-    function roleAllowedTab(tabId){return !(currentRole==='admin' && ['tab-support','tab-letters','tab-crystal','tab-comfort'].includes(tabId));}
     function openAdminSection(tab){ if(currentRole!=='admin')return; switchTab('tab-admin'); switchAdminTab(tab); }
 
     function switchTab(tabId, fromHistory = false) {
       if (!document.getElementById(tabId)) return;
-      if(!roleAllowedTab(tabId)) tabId='tab-home';
       if (tabId === 'tab-admin' && currentRole !== 'admin') { showLizaToast('⛔ Этот раздел доступен только Созвездию.'); tabId='tab-home'; }
       if (!fromHistory && !isHistoryNavigation) {
         const currentTab=history.state?.lizaTab; if(currentTab!==tabId) history.pushState({lizaTab:tabId},'',window.location.href);
@@ -4137,7 +4074,7 @@
     function initAppHistory() {
       if (appHistoryInitialized) return; appHistoryInitialized=true;
       let state=null; try{state=JSON.parse(uGet('place_state')||'null')}catch(e){}
-      let savedTab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home'; if(savedTab==='tab-admin'||!document.getElementById(savedTab)||!roleAllowedTab(savedTab))savedTab='tab-home';
+      let savedTab=state?.tab || uGet(LAST_TAB_KEY) || 'tab-home'; if(savedTab==='tab-admin'||!document.getElementById(savedTab))savedTab='tab-home';
       history.replaceState({lizaTab:savedTab},'',window.location.href);
       setActiveTabUI(savedTab,{restoreNested:true});
       if(state?.nested?.type==='gallery-album' && savedTab==='tab-gallery') setTimeout(()=>openGalleryAlbum(state.nested.id),0);
@@ -4170,6 +4107,7 @@
     let constellationPointer = { x: 0, y: 0, active: false };
 
     function resizeConstellation() {
+      if (constellationCard.hidden) return;
       const rect = constellationCard.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       constellationCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -4190,7 +4128,7 @@
     }
 
     function renderConstellation() {
-      if (!constellationCard || !constellationCanvas) return;
+      if (constellationCard.hidden) return;
       const rect = constellationCard.getBoundingClientRect();
       constellationCtx.clearRect(0, 0, rect.width, rect.height);
 
@@ -4577,185 +4515,19 @@
 
     // Игра восстанавливается после входа; локальное состояние теперь раздельное по аккаунтам.
 
-    // 9. ПИСЬМА В SUPABASE
-    let lettersFeedMode = 'replies';
-    let rawRepliesData = {};
-    let rawOutboxData = {};
-
     function formatDbDate(iso) {
       try { return new Date(iso).toLocaleString('ru-RU', { timeZone:'Europe/Moscow', dateStyle:'medium', timeStyle:'short' }); }
       catch { return ''; }
     }
 
-    function switchLettersFeed(mode) {
-      lettersFeedMode = mode;
-      document.getElementById('tab-btn-replies').classList.toggle('active', mode === 'replies');
-      document.getElementById('tab-btn-outbox').classList.toggle('active', mode === 'outbox');
-      document.getElementById('tab-btn-replies').setAttribute('aria-pressed', String(mode === 'replies'));
-      document.getElementById('tab-btn-outbox').setAttribute('aria-pressed', String(mode === 'outbox'));
-      renderLettersList();
-    }
-
-    function toggleLetterCompose() {
-      const form = document.getElementById('letter-compose');
-      form.hidden = !form.hidden;
-      const button = document.getElementById('letter-compose-toggle');
-      button.setAttribute('aria-expanded', String(!form.hidden));
-      button.textContent = form.hidden ? 'Написать' : 'Свернуть письмо';
-      if (!form.hidden) document.getElementById('liza-letter-text').focus();
-    }
-
-    function renderLettersList() {
-      const container = document.getElementById('letters-feed-container');
-      const data = lettersFeedMode === 'replies' ? rawRepliesData : rawOutboxData;
-      const entries = Object.entries(data || {}).sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
-      if (!entries.length) {
-        container.innerHTML = `<div style="padding:16px;color:#94A3B8;font-size:.85rem;">Здесь пока нет писем.</div>`;
-        return;
-      }
-      container.innerHTML = entries.map(([key,item]) => `
-        <button type="button" class="letter-list-item" data-letter-id="${escapeHtml(key)}" onclick="openLetterReader(lettersFeedMode,this.dataset.letterId)">
-          <span class="letter-item-header"><span>${lettersFeedMode === 'replies' && !item.is_read ? '✦ Новое' : lettersFeedMode === 'replies' ? 'Получено' : 'Отправлено'}</span><span>${escapeHtml(item.date)}</span></span>
-          <span class="letter-item-preview">${escapeHtml(item.text)}</span>
-        </button>`).join('');
-    }
-
-    function openLetterReader(mode, key) {
-      const data = mode === 'replies' ? rawRepliesData : rawOutboxData;
-      const item = data[key]; if (!item) return;
-      document.getElementById('reader-author-tag').innerText = mode === 'replies' ? 'Входящее послание' : 'Ваше письмо';
-      document.getElementById('reader-title').innerText = mode === 'replies' ? 'Послание из Созвездия' : 'Письмо в Созвездие';
-      document.getElementById('reader-body').innerText = item.text;
-      document.getElementById('reader-date').innerText = item.date;
-      updateAllScrollThemes();
-      document.getElementById('letters-main-card').style.display = 'none';
-      document.getElementById('letter-scroll-reader').style.display = 'block';
-      if (mode === 'replies' && !item.is_read) markLetterRead(key);
-    }
-
-    function closeLetterReader() {
-      document.getElementById('letter-scroll-reader').style.display = 'none';
-      document.getElementById('letters-main-card').style.display = 'block';
-    }
-
-    async function sendLetterToConstellation() {
-      const button = document.getElementById('letter-send');
-      const input = document.getElementById('liza-letter-text');
-      const status = document.getElementById('letter-send-status');
-      if(currentRole==='admin' || button.disabled) return;
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-      status.textContent = '';
-      button.disabled = true;
-      input.readOnly = true;
-      try {
-        if (shelterDemo) {
-          const id = crypto.randomUUID();
-          rawOutboxData[id] = {text,date:formatDbDate(new Date()),timestamp:Date.now(),is_read:false};
-        } else {
-          const {error} = await sb.from('messages').insert({
-            sender_id:currentUser.id,sender_role:currentRole,recipient_role:'admin',body:text
-          });
-          if (error) throw error;
-        }
-        input.value = '';
-        toggleLetterCompose();
-        switchLettersFeed('outbox');
-        showLizaToast('Письмо отправлено');
-        if (!shelterDemo) await loadMessages();
-      } catch (error) {
-        status.textContent = 'Не удалось отправить письмо. Текст сохранён в форме.';
-      } finally {
-        button.disabled = false;
-        input.readOnly = false;
-      }
-    }
-
-    async function markLetterRead(id) {
-      if (!currentUser) return;
-      if (!shelterDemo) {
-        const {error} = await sb.from('messages').update({is_read:true}).eq('id',id)
-          .eq('recipient_role',currentRole).neq('sender_id',currentUser.id).eq('is_read',false);
-        if (error) return;
-      }
-      if (rawRepliesData[id]) rawRepliesData[id].is_read = true;
-      renderLettersList();
-      renderHomeActivity();
-    }
-
-    async function loadMessages() {
-      if (!currentUser) return;
-      const { data, error } = await sb.from('messages').select('*').order('created_at', { ascending:true });
-      if (error) { console.error(error); return; }
-      rawRepliesData = {}; rawOutboxData = {};
-      for (const m of data || []) {
-        const item = { id:m.id, text:m.body, date:formatDbDate(m.created_at), timestamp:new Date(m.created_at).getTime(), is_read:m.is_read };
-        if (m.sender_id === currentUser.id) rawOutboxData[m.id] = item;
-        else if (m.recipient_role === currentRole) rawRepliesData[m.id] = item;
-      }
-      renderLettersList();
-      updateAdminUI();
-      const unread = Object.values(rawRepliesData).filter(x => !x.is_read).length;
-      const badge=document.getElementById('hub-unread-badge'); if(badge)badge.style.display=(unread&&currentRole!=='admin')?'block':'none';
-      const ab=document.getElementById('hub-admin-unread-badge'); if(ab)ab.style.display=(unread&&currentRole==='admin')?'block':'none';
-      renderHomeActivity();
-    }
-
-    async function markIncomingMessagesRead() {
-      if (!currentUser) return;
-      await sb.from('messages').update({is_read:true}).eq('recipient_role', currentRole).neq('sender_id', currentUser.id).eq('is_read',false);
-      Object.values(rawRepliesData).forEach(x => x.is_read = true);
-      const badge=document.getElementById('hub-unread-badge'); if(badge)badge.style.display='none'; const ab=document.getElementById('hub-admin-unread-badge');if(ab)ab.style.display='none'; renderHomeActivity();
-    }
-
     // 10. АДМИНКА — роль проверяется также политиками RLS в Supabase
     function switchAdminTab(tab) {
       if (currentRole !== 'admin') return switchTab('tab-home');
-      if (tab === 'comfort') shelterAdminLoad();
-      for (const name of ['dash','inbox','reply','poems','songs','ciphers','gallery','calendar','comfort']) {
+      for (const name of ['dash','poems','songs','ciphers','gallery','calendar']) {
         document.getElementById(`atab-btn-${name}`)?.classList.toggle('active', tab === name);
         const sec = document.getElementById(`admin-sec-${name}`); if (sec) sec.style.display = tab === name ? 'block' : 'none';
       }
     }
-
-    function updateAdminUI() {
-      if (currentRole !== 'admin') return;
-      const inboxEntries = Object.entries(rawRepliesData || {});
-      const replyEntries = Object.entries(rawOutboxData || {});
-      document.getElementById('adm-count-inbox').innerText = inboxEntries.length;
-      document.getElementById('adm-count-replies').innerText = replyEntries.length;
-      const inboxList = document.getElementById('admin-liza-inbox-list');
-      inboxList.innerHTML = inboxEntries.length ? inboxEntries.sort((a,b)=>b[1].timestamp-a[1].timestamp).map(([key,m]) => `
-        <div style="background:#060810;border:1px solid #10B981;border-radius:12px;padding:12px;margin-bottom:8px;position:relative;">
-          <button onclick="adminDeleteMessage('${key}')" style="position:absolute;top:8px;right:8px;background:none;border:none;color:#EF4444;font-size:1.1rem;cursor:pointer;">🗑️</button>
-          <div style="font-size:.74rem;color:#10B981;margin-bottom:4px;">${escapeHtml(m.date)}</div>
-          <div style="font-size:.86rem;color:#F8FAFC;white-space:pre-line;padding-right:24px;">${escapeHtml(m.text)}</div>
-        </div>`).join('') : '<p style="color:#94A3B8;font-size:.85rem;">Писем от Лизы пока нет.</p>';
-
-      const mine = document.getElementById('admin-my-replies-list');
-      mine.innerHTML = replyEntries.length ? replyEntries.sort((a,b)=>b[1].timestamp-a[1].timestamp).map(([key,r]) => `
-        <div style="background:#060810;border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:10px;margin-bottom:8px;position:relative;">
-          <button onclick="adminDeleteMessage('${key}')" style="position:absolute;top:6px;right:6px;background:none;border:none;color:#EF4444;cursor:pointer;">🗑️</button>
-          <div style="font-size:.72rem;color:#F59E0B;">${escapeHtml(r.date)}</div>
-          <div style="font-size:.84rem;color:#E2E8F0;white-space:pre-line;padding-right:20px;">${escapeHtml(r.text)}</div>
-        </div>`).join('') : '<p style="color:#94A3B8;font-size:.82rem;">Ответов пока нет.</p>';
-    }
-
-    async function postAdminReply() {
-      if (currentRole !== 'admin') return;
-      const text = document.getElementById('admin-reply-text').value.trim(); if (!text) return;
-      const { error } = await sb.from('messages').insert({ sender_id:currentUser.id, sender_role:'admin', recipient_role:'user', body:text });
-      if (error) return alert(error.message);
-      document.getElementById('admin-reply-text').value='';
-      showLizaToast('✨ Послание опубликовано');
-      await loadMessages();
-    }
-
-    async function adminDeleteMessage(id) {
-      if (currentRole !== 'admin' || !confirm('Удалить это письмо?')) return;
-      await sb.from('messages').delete().eq('id',id); await loadMessages();
-    }
-
 
     async function adminClearTestData() {
       if (currentRole !== 'admin' || !confirm('Удалить ВСЕ письма?')) return;
@@ -4795,6 +4567,8 @@
 .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{loadAdminDashboardExtras();loadCounterpartPresence();})
         .subscribe();
     }
+
+    bindChat();
 
     // 11. КУПОНЫ
     let couponCatalog=[]; let couponRedemptions={};
@@ -5070,17 +4844,15 @@
     function renderHomeActivity(){
       if (shelterDemo) return;
       const box=document.getElementById('home-activity-list');if(!box||!currentUser)return;
-      const rows=shelterActivity(); const unreadMsgs=Object.values(rawRepliesData||{}).filter(x=>!x.is_read);
+      const rows=[]; const unreadMsgs=chatMessages.filter(message=>message.sender_id!==currentUser.id&&!message.is_read);
       if(unreadMsgs.length){
-        const txt=currentRole==='admin'?`${unreadMsgs.length} ${unreadMsgs.length===1?'новое письмо':'новых письма'} от Лизы`:`${unreadMsgs.length} ${unreadMsgs.length===1?'новый ответ':'новых ответа'} от Созвездия`;
-        rows.push(`<div class="activity-row actionable" onclick="${currentRole==='admin'?"openAdminSection('inbox');markIncomingMessagesRead()":"switchTab('tab-letters')"}"><span>💌</span><span>${txt}</span><span class="activity-time">Новое</span></div>`);
+        const sender=currentRole==='admin'?'Лизы':'Диаса';
+        const text=unreadMsgs.length===1?'Новое сообщение от '+sender:'Новые сообщения от '+sender+' · '+unreadMsgs.length;
+        rows.push(`<button type="button" class="activity-row actionable" onclick="switchTab('tab-letters')"><span>💌</span><span>${text}</span><span class="activity-time">Новое</span></button>`);
       }
       for(const n of notifications.filter(x=>!x.is_read).sort((a,b)=>Number(a.type==='coupon')-Number(b.type==='coupon')).slice(0,5)) rows.push(`<div class="activity-row actionable" onclick="openActivityNotification('${n.id}')"><span>${activityIcon(n.type)}</span><span>${escapeHtml(String(n.text ?? '').replace('Диас использовал(а)', 'Диас использовал'))}</span><span class="activity-time">Новое</span></div>`);
-      if(!rows.length){
-        rows.push(`<div class="activity-row"><span>✨</span><span>${currentRole==='admin'?'Сейчас ничего срочного — всё спокойно.':'Пока ничего нового. Всё важное появится здесь ✦'}</span></div>`);
-        rows.push(`<div class="activity-row"><span>🌤️</span><span>${currentRole==='admin'?'Сверху всегда видны Алматы и Дедовск.':'Сверху всегда видны Дедовск и Алматы.'}</span></div>`);
-      }
       box.innerHTML=(currentRole==='admin'?rows:rows.slice(0,2)).join('');
+      document.getElementById('home-activity-card').hidden=!rows.length;
     }
 
     // ===== ПЕСНИ / ПЛЕЕР =====
@@ -5099,7 +4871,7 @@
       const {data,error}=await sb.from('songs').select('*').eq('published',true).order('created_at',{ascending:false});
       status.textContent=error?'Не удалось загрузить песни.':'';
       if(error)return;
-      songsDatabase=data||[];await renderSongsList();await restorePlayerState();
+      songsDatabase=data||[];await renderSongsList();restorePlayerPreferences();
     }
     async function renderSongsList(){const box=document.getElementById('songs-list-container');if(!box)return;if(!songsDatabase.length){box.innerHTML='<div style="color:#94A3B8;font-size:.85rem;padding:14px;">Песен пока нет 🎵</div>';return}const rows=[];for(const x of songsDatabase){const cover=x.cover_path?await signedMedia(x.cover_path):null;rows.push(`<div class="song-card" onclick="openSongPlayer('${x.id}')"><div class="song-cover-thumb">${cover?`<img src="${cover}" alt="">`:'🎵'}</div><div><div class="song-main-title">${escapeHtml(x.title)}</div><div class="song-subtitle">${escapeHtml(x.subtitle||'Песня Созвездия')}</div></div></div>`)}box.innerHTML=rows.join('');}
     async function prepareSong(id,{showFull=false,savePlaceState=false,restoreTime=null,autoplay=false}={}){
@@ -5111,11 +4883,14 @@
       document.getElementById('player-cover-wrap').innerHTML=cover?`<img class="player-cover" src="${cover}" alt="Обложка">`:'<div class="player-cover placeholder">🎵</div>';
       document.getElementById('mini-player-cover').innerHTML=cover?`<img src="${cover}" alt="">`:'🎵';
       document.getElementById('mini-player-title').textContent=song.title;
-      document.getElementById('global-mini-player').classList.add('show');document.body.classList.add('player-docked');
-      if(audio.dataset.songId!==id){audio.pause();audio.src=audioUrl;audio.dataset.songId=id;audio.load();}
+      if(audio.dataset.songId!==id){
+        const saved=readLastSong();
+        if(restoreTime==null&&saved?.songId===id)restoreTime=saved.currentTime;
+        audio.pause();audio.src=audioUrl;audio.dataset.songId=id;audio.load();
+      }
       setupMediaSession(song,cover);
       if(restoreTime!=null){
-        const apply=()=>{try{audio.currentTime=Math.max(0,Math.min(Number(restoreTime)||0,audio.duration||Number(restoreTime)||0))}catch(e){}};
+        const apply=()=>{if(audio.dataset.songId!==id)return;try{audio.currentTime=Math.max(0,Math.min(Number(restoreTime)||0,audio.duration||Number(restoreTime)||0))}catch(e){}};
         if(audio.readyState>=1)apply();else audio.addEventListener('loadedmetadata',apply,{once:true});
       }
       if(showFull){document.getElementById('songs-list-card').style.display='none';document.getElementById('song-player-card').style.display='block';if(savePlaceState)savePlace('tab-songs',{type:'song',id});}
@@ -5133,7 +4908,12 @@
     async function playAdjacentSong(dir){if(!songsDatabase.length)return;let i=songsDatabase.findIndex(x=>x.id===currentlyOpenSongId);if(i<0)i=0;else i=(i+dir+songsDatabase.length)%songsDatabase.length;await prepareSong(songsDatabase[i].id,{autoplay:true});}
     function setupMediaSession(song,cover){if(!('mediaSession'in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:song.title,artist:'Созвездие',album:song.subtitle||'Архив песен',artwork:cover?[{src:cover}]:[]});try{navigator.mediaSession.setActionHandler('play',()=>document.getElementById('song-audio').play());navigator.mediaSession.setActionHandler('pause',()=>document.getElementById('song-audio').pause());navigator.mediaSession.setActionHandler('previoustrack',()=>playAdjacentSong(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>playAdjacentSong(1));navigator.mediaSession.setActionHandler('seekbackward',()=>seekSong(-10));navigator.mediaSession.setActionHandler('seekforward',()=>seekSong(10));}catch(e){}}
     function syncPlayerUi(){
-      const a=document.getElementById('song-audio'),playing=!a.paused;
+      const a=document.getElementById('song-audio');
+      const playing=!!currentUser && !!a.dataset.songId && !a.paused && !a.ended && !a.error;
+      const mini=document.getElementById('global-mini-player');
+      mini.classList.toggle('show',playing);
+      mini.inert=!playing;
+      document.body.classList.toggle('player-docked',playing);
       for(const id of ['player-play','mini-player-play']){const b=document.getElementById(id);if(b)b.textContent=playing?'⏸':'▶'}
       for(const id of ['player-loop','mini-player-loop'])document.getElementById(id)?.classList.toggle('active',a.loop);
       const ratio=a.duration?a.currentTime/a.duration:0;
@@ -5147,13 +4927,28 @@
         uSet('player_state',JSON.stringify({songId:a.dataset.songId,currentTime:a.currentTime||0,volume:a.volume,loop:a.loop,wasPlaying:!a.paused,updatedAt:Date.now()}));
         renderSavedSong();
       };
-      if(force)return doSave();clearTimeout(playerStateSaveTimer);playerStateSaveTimer=setTimeout(doSave,500);
+      clearTimeout(playerStateSaveTimer);
+      if(force)return doSave();playerStateSaveTimer=setTimeout(doSave,500);
     }
-    async function restorePlayerState(){
-      if(!currentUser||!songsDatabase.length)return;let st=null;try{st=JSON.parse(uGet('player_state')||'null')}catch(e){}
-      if(!st?.songId||!songsDatabase.some(x=>x.id===st.songId))return;
-      const a=document.getElementById('song-audio');a.volume=Number.isFinite(Number(st.volume))?Number(st.volume):1;a.loop=!!st.loop;document.getElementById('player-volume').value=a.volume;
-      await prepareSong(st.songId,{restoreTime:st.currentTime,autoplay:!!st.wasPlaying});
+    function restorePlayerPreferences(){
+      const audio=document.getElementById('song-audio'),saved=readLastSong();
+      if(!audio.dataset.songId){
+        const volume=Number(saved?.volume);
+        audio.volume=Number.isFinite(volume)?Math.max(0,Math.min(1,volume)):1;
+        audio.loop=!!saved?.loop;
+        document.getElementById('player-volume').value=audio.volume;
+      }
+      renderSavedSong();
+    }
+    function resetSongPlayback(){
+      const audio=document.getElementById('song-audio');
+      audio.pause();
+      savePlayerState(true);
+      delete audio.dataset.songId;
+      audio.removeAttribute('src');
+      audio.load();
+      currentlyOpenSongId=null;
+      syncPlayerUi();
     }
     function readLastSong() {
       try {
@@ -5175,7 +4970,7 @@
       await prepareSong(saved.songId,{showFull:true,savePlaceState:true,restoreTime,autoplay:true});
     }
     const playerAudio=document.getElementById('song-audio');
-    playerAudio.addEventListener('play',()=>{syncPlayerUi();savePlayerState()});playerAudio.addEventListener('pause',()=>{syncPlayerUi();savePlayerState()});
+    for(const event of ['play','pause','ended','error','emptied'])playerAudio.addEventListener(event,()=>{syncPlayerUi();savePlayerState()});
     playerAudio.addEventListener('timeupdate',()=>{syncPlayerUi();savePlayerState()});playerAudio.addEventListener('loadedmetadata',syncPlayerUi);
     for(const id of ['player-progress','mini-player-progress'])document.getElementById(id).addEventListener('input',e=>{if(playerAudio.duration)playerAudio.currentTime=playerAudio.duration*(+e.target.value/1000);syncPlayerUi();savePlayerState()});
     document.getElementById('player-volume').addEventListener('input',e=>{playerAudio.volume=+e.target.value;savePlayerState()});
@@ -5398,34 +5193,11 @@
         return;
       }
       galleryAlbums=albums||[];galleryItems=items||[];
-      renderRecentGalleryMemory();
+      const studioForm=document.getElementById('studio-form');
+      if(studioForm)shelterStudioAlbums(studioForm);
       await renderGalleryAlbums();
       renderAdminGallery();
       if(galleryCurrentAlbumId && galleryAlbums.some(a=>String(a.id)===String(galleryCurrentAlbumId))) await renderOpenGalleryAlbum();
-    }
-
-    async function renderRecentGalleryMemory(){
-      const button=document.getElementById('home-recent-memory');
-      const recent=galleryItems[0], album=galleryAlbums.find(a=>a.id===recent?.album_id);
-      button.hidden=!album;
-      if(!album)return;
-      button.querySelector('strong').textContent=album.title;
-      const date=button.querySelector('time');
-      date.dateTime=recent.created_at;
-      date.textContent=formatDbDate(recent.created_at);
-      const cover=button.querySelector('.recent-memory-image');
-      cover.replaceChildren();
-      if(recent.media_type!=='image')return;
-      const url=await signedMedia(recent.file_path);
-      if(!url||galleryItems[0]!==recent)return;
-      const img=document.createElement('img');img.src=url;img.alt='';
-      cover.append(img);
-    }
-    function openRecentGalleryMemory(){
-      const item=galleryItems[0];
-      if(!item)return;
-      switchTab('tab-gallery');
-      openGalleryAlbum(item.album_id);
     }
 
     async function galleryCoverMarkup(album){
@@ -5618,6 +5390,10 @@
     let calendarViewYear=null,calendarViewMonth=null;
     let calendarReminders=[];
     let calendarReminderProfiles={};
+    let calendarRemindersStatus='loading';
+    let calendarReminderOwner=null;
+    let calendarReminderRequest=0;
+    let calendarAgendaDate=null;
     let calendarSelectedDate=null;
 
     function moscowParts(date=new Date()){
@@ -5633,7 +5409,6 @@
       if(!error&&data?.value){const v=data.value;meetingConfig={target:v.target||meetingConfig.target,title:v.title||meetingConfig.title};}
       else if(error)console.warn('Настройки календаря пока используют значение по умолчанию.',error);
       fillMeetingAdminForm();
-      jumpCalendarToday(false);
       updateMeetingCountdown();
       clearInterval(meetingCountdownTimer);meetingCountdownTimer=setInterval(updateMeetingCountdown,1000);
       renderConstellationCalendar();
@@ -5675,19 +5450,15 @@
       const progress=Math.min(1,Math.max(0,elapsed/total));
       const pct=progress*100;
 
-      // В начале звёзды на 7% и 93%, в день встречи обе сходятся к 50%.
-      const leftPos=7+(43*progress);
-      const rightPos=93-(43*progress);
       const left=document.getElementById('meeting-progress-dias');
       const right=document.getElementById('meeting-progress-liza');
-      if(left)left.style.left=`${leftPos}%`;
-      if(right)right.style.left=`${rightPos}%`;
-
-      const fillLeft=document.getElementById('meeting-progress-fill-left');
-      const fillRight=document.getElementById('meeting-progress-fill-right');
-      const halfFill=43*progress;
-      if(fillLeft)fillLeft.style.width=`${halfFill}%`;
-      if(fillRight)fillRight.style.width=`${halfFill}%`;
+      const distance=43*(1-progress);
+      // Та же квадратичная кривая, что и в SVG над шкалой.
+      const arc=104*progress*(1-progress);
+      left.style.left=`${50-distance}%`;
+      left.style.setProperty('--meeting-orbit-y',`${50+arc}%`);
+      right.style.left=`${50+distance}%`;
+      right.style.setProperty('--meeting-orbit-y',`${50-arc}%`);
 
       const percent=document.getElementById('meeting-progress-percent');
       if(percent)percent.textContent=`${pct.toFixed(pct<10?1:0)}%`;
@@ -5789,22 +5560,88 @@
       const p=parseIsoYmd(iso);calendarViewYear=p.y;calendarViewMonth=p.m-1;
       const restoreFocus=document.activeElement?.dataset.date===iso;
       renderConstellationCalendar();renderCalendarReminderPanel();
-      if(restoreFocus)document.querySelector('[data-date="'+iso+'"]')?.focus({preventScroll:true});
+      if(restoreFocus)document.querySelector('#constellation-calendar-days [data-date="'+iso+'"]')?.focus({preventScroll:true});
     }
 
     async function loadCalendarReminders(){
-      if(!currentUser)return;
+      if(!currentUser || shelterDemo)return;
+      const owner=currentUser.id;
+      const request=++calendarReminderRequest;
       const [{data,error},{data:profiles}]=await Promise.all([
         sb.from('calendar_reminders').select('*').order('reminder_date',{ascending:true}).order('created_at',{ascending:true}),
         sb.from('profiles').select('id,display_name,role')
       ]);
+      if(currentUser?.id!==owner || request!==calendarReminderRequest)return;
       if(error){
-        console.warn('Напоминания календаря ещё не подключены. Выполни SQL-обновление.',error);
-        calendarReminders=[];
-      }else calendarReminders=data||[];
-      calendarReminderProfiles=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
-      if(!calendarSelectedDate)calendarSelectedDate=moscowParts().iso<CONSTELLATION_START_ISO?CONSTELLATION_START_ISO:moscowParts().iso;
+        console.warn('Не удалось загрузить напоминания.',error);
+        if(calendarReminderOwner===owner)return;
+        calendarRemindersStatus='error';
+      }else{
+        if(calendarReminderOwner===owner && calendarAgendaDate===moscowParts().iso
+            && JSON.stringify(calendarReminders)===JSON.stringify(data||[])
+            && (!profiles || profiles.every(p=>JSON.stringify(p)===JSON.stringify(calendarReminderProfiles[p.id]))))return;
+        calendarRemindersStatus='ready';
+        calendarReminderOwner=owner;
+        calendarReminders=data||[];
+        if(profiles)calendarReminderProfiles=Object.fromEntries(profiles.map(p=>[p.id,p]));
+      }
       renderConstellationCalendar();renderCalendarReminderPanel();
+    }
+
+    function calendarReminderAuthor(reminder){
+      const profile=calendarReminderProfiles[reminder.created_by];
+      return profile?.display_name || (reminder.created_by===currentUser?.id
+        ? currentProfile?.display_name || 'Ты' : currentRole==='admin' ? 'Лиза' : 'Диас');
+    }
+
+    function renderCalendarAgenda(){
+      const today=moscowParts().iso;
+      calendarAgendaDate=today;
+      const upcoming=calendarReminders.filter(reminder=>reminder.reminder_date>=today);
+      const past=calendarReminders.filter(reminder=>reminder.reminder_date<today).reverse();
+      const listRows=rows=>rows.map(reminder=>{
+        const iso=reminder.reminder_date;
+        const date=iso===today?'Сегодня':formatCalendarDate(iso);
+        return `<button type="button" class="calendar-agenda-row" data-date="${escapeHtml(iso)}" onclick="openCalendarReminderDate(this.dataset.date)"><span class="calendar-agenda-date">${escapeHtml(date)}</span><span><strong>${escapeHtml(reminder.title)}</strong><small>${escapeHtml(calendarReminderAuthor(reminder))}</small></span><span class="edition-chevron" aria-hidden="true"></span></button>`;
+      }).join('');
+      const empty={loading:'Загружаю напоминания…',error:'Не удалось загрузить напоминания. Обнови страницу.',ready:'Ближайших напоминаний пока нет.'};
+      document.getElementById('calendar-upcoming-list').innerHTML=listRows(upcoming) || `<p class="calendar-reminder-empty">${empty[calendarRemindersStatus]}</p>`;
+      document.getElementById('calendar-past').hidden=!past.length;
+      document.getElementById('calendar-past-list').innerHTML=listRows(past);
+      renderCalendarDue();
+    }
+
+    function renderCalendarDue(){
+      if(!currentUser || document.hidden)return;
+      const today=moscowParts().iso;
+      const due=remindersForDate(today);
+      const banner=document.getElementById('calendar-due-banner');
+      banner.hidden=!due.length;
+      if(!due.length)return;
+      const label=due.length===1?`Сегодня · ${due[0].title}`:`Сегодня · напоминаний: ${due.length}`;
+      banner.textContent=label;
+      const key=`calendar-due:${today}`;
+      const previous=uGet('calendar-due-date');
+      if(previous && previous!==today)uRemove(`calendar-due:${previous}`);
+      uSet('calendar-due-date',today);
+      const seen=(uGet(key)||'').split(',');
+      if(due.some(reminder=>!seen.includes(String(reminder.id)))){
+        uSet(key,[...new Set([...seen.filter(Boolean),...due.map(reminder=>String(reminder.id))])].join(','));
+        showLizaToast(`◷ ${escapeHtml(label)}`);
+      }
+    }
+
+    function openCalendarReminderDate(iso){
+      if(!iso)return;
+      if(!document.getElementById('tab-calendar').classList.contains('active'))switchTab('tab-calendar');
+      selectCalendarDay(iso);
+      document.getElementById('calendar-reminder-panel').scrollIntoView({block:'start'});
+      document.getElementById('calendar-reminder-date-title').focus({preventScroll:true});
+    }
+
+    function showCalendarReminderForm(){
+      openCalendarReminderDate(moscowParts().iso);
+      document.getElementById('calendar-reminder-date-input').focus({preventScroll:true});
     }
 
     function renderCalendarReminderPanel(){
@@ -5812,38 +5649,64 @@
       if(!dateTitle||!special||!list)return;
       const iso=calendarSelectedDate||moscowParts().iso;
       dateTitle.textContent=formatCalendarDate(iso);
+      document.getElementById('calendar-reminder-date-input').value=iso;
       special.textContent=calendarSpecialText(iso);
       const rows=remindersForDate(iso);
       list.innerHTML=rows.length?rows.map(r=>{
-        const profile=calendarReminderProfiles[r.created_by];
-        const author=profile?.display_name||(r.created_by===currentUser?.id?(currentProfile?.display_name||'Ты'):'Созвездие');
+        const author=calendarReminderAuthor(r);
         const canDelete=r.created_by===currentUser?.id;
         return `<div class="calendar-reminder-item"><div class="calendar-reminder-item-top"><div><b>${escapeHtml(r.title)}</b>${r.note?`<small>${escapeHtml(r.note)}</small>`:''}<small class="calendar-reminder-author">Добавил(а): ${escapeHtml(author)}</small></div>${canDelete?`<button class="calendar-reminder-delete" onclick="deleteCalendarReminder('${r.id}')">Удалить</button>`:''}</div></div>`;
       }).join(''):'<div class="calendar-reminder-empty">На этот день напоминаний пока нет.</div>';
+      renderCalendarAgenda();
     }
 
     async function addCalendarReminder(){
       if(!currentUser)return;
-      const iso=calendarSelectedDate||moscowParts().iso;
-      if(iso<CONSTELLATION_START_ISO)return showLizaToast('Календарь Созвездия начинается 26 мая 2026');
+      const iso=document.getElementById('calendar-reminder-date-input').value;
+      if(!iso || iso<CONSTELLATION_START_ISO)return showLizaToast('Календарь Созвездия начинается 26 мая 2026');
       const titleEl=document.getElementById('calendar-reminder-title-input'),noteEl=document.getElementById('calendar-reminder-note-input');
       const title=titleEl?.value.trim()||'',note=noteEl?.value.trim()||'';
       if(!title)return alert('Напиши напоминание.');
-      if(shelterDemo){
-        calendarReminders.push({id:crypto.randomUUID?.() || String(Date.now()),reminder_date:iso,title,note,created_by:currentUser.id});
-        titleEl.value='';noteEl.value='';renderConstellationCalendar();renderCalendarReminderPanel();return;
-      }
-      const {error}=await sb.from('calendar_reminders').insert({reminder_date:iso,title,note,created_by:currentUser.id});
-      if(error)return alert('Не удалось добавить напоминание: '+error.message);
-      if(titleEl)titleEl.value='';if(noteEl)noteEl.value='';
-      await loadCalendarReminders();showLizaToast('🗓️ Напоминание добавлено');
+      const submit=document.getElementById('calendar-reminder-submit');
+      if(submit.disabled)return;
+      submit.disabled=true;
+      try{
+        const reminder={reminder_date:iso,title,note,created_by:currentUser.id};
+        if(shelterDemo){
+          calendarReminders.push({id:crypto.randomUUID?.() || String(Date.now()),...reminder});
+          calendarReminders.sort((a,b)=>a.reminder_date.localeCompare(b.reminder_date));
+          savePreviewCalendarReminders();
+          renderConstellationCalendar();renderCalendarReminderPanel();
+        }else{
+          const {error}=await sb.from('calendar_reminders').insert(reminder);
+          if(error)return alert('Не удалось добавить напоминание: '+error.message);
+          await loadCalendarReminders();
+        }
+        titleEl.value='';noteEl.value='';
+        if(iso!==moscowParts().iso)showLizaToast('🗓️ Напоминание добавлено');
+      }finally{submit.disabled=false;}
     }
+
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden || !currentUser)return;
+      renderCalendarDue();
+      loadCalendarReminders();
+    });
+    setInterval(()=>{
+      if(document.hidden || !currentUser)return;
+      renderCalendarDue();
+      loadCalendarReminders();
+    },60000);
 
     async function deleteCalendarReminder(id){
       const r=calendarReminders.find(x=>String(x.id)===String(id));
       if(!r||r.created_by!==currentUser?.id)return;
       if(!confirm('Удалить это напоминание?'))return;
-      if(shelterDemo){calendarReminders=calendarReminders.filter(item=>item.id!==id);renderConstellationCalendar();renderCalendarReminderPanel();return;}
+      if(shelterDemo){
+        calendarReminders=calendarReminders.filter(item=>item.id!==id);
+        savePreviewCalendarReminders();
+        renderConstellationCalendar();renderCalendarReminderPanel();return;
+      }
       const {error}=await sb.from('calendar_reminders').delete().eq('id',id).eq('created_by',currentUser.id);
       if(error)return alert('Не удалось удалить напоминание: '+error.message);
       await loadCalendarReminders();showLizaToast('🗑️ Напоминание удалено');
@@ -5898,37 +5761,16 @@
     }
 
     // 15. ВРЕМЯ СУТОК
-    function updateHomeSectionTitle(){
-      const hst=document.getElementById('home-section-title');
-      if(hst) hst.textContent=currentRole==='admin'?'Управление':'Твоё пространство';
-    }
-
     function applyTimeOfDay() {
-      updateHomeSectionTitle();
-      const title = document.getElementById('greeting-title');
-      const now = new Date();
-      const mskHourStr = new Intl.DateTimeFormat('en-US', {
-        timeZone: currentRole==='admin' ? 'Asia/Almaty' : 'Europe/Moscow',
+      const hour = Number(new Intl.DateTimeFormat('en-GB', {
+        timeZone: currentRole === 'admin' ? 'Asia/Almaty' : 'Europe/Moscow',
         hour: 'numeric',
-        hour12: false
-      }).format(now);
-      
-      const hour = parseInt(mskHourStr, 10);
+        hourCycle: 'h23'
+      }).format(new Date()));
+      const time = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'day' : hour < 23 ? 'evening' : 'night';
       document.body.classList.remove('time-morning', 'time-day', 'time-evening', 'time-night');
-
-      if (hour >= 5 && hour < 12) {
-        document.body.classList.add('time-morning');
-        title.innerText = currentRole === 'admin' ? 'Доброе утро, Диас ✦' : 'Доброе утро, Лиза ✨';
-      } else if (hour >= 12 && hour < 18) {
-        document.body.classList.add('time-day');
-        title.innerText = currentRole === 'admin' ? 'Хорошего дня, Диас ✦' : 'Прекрасного дня, Лиза 🌟';
-      } else if (hour >= 18 && hour < 23) {
-        document.body.classList.add('time-evening');
-        title.innerText = currentRole === 'admin' ? 'Добрый вечер, Диас ✦' : 'Уютного вечера, Лиза 🌙';
-      } else {
-        document.body.classList.add('time-night');
-        title.innerText = currentRole === 'admin' ? 'Доброй ночи, Диас ✦' : 'Доброй и спокойной ночи ✨';
-      }
+      document.body.classList.add('time-' + time);
+      document.getElementById('greeting-title').textContent = currentRole === 'admin' ? 'Привет, Диас' : 'Привет, Лиза';
     }
 
     applyTimeOfDay();
@@ -5950,9 +5792,6 @@
     else if (!sb) {
       showAuthScreen();
       setAuthError('Не удалось подключить вход. Обнови страницу.');
-    }
-    if (!shelterDemo && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
     }
   </script>
 </body>

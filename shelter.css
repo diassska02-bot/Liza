@@ -500,27 +500,6 @@ body[data-edition="section"] .tab-content h1, .auth-card h1 {
   font-family: var(--shelter-display);
 }
 #tab-calendar .countdown-number { font-weight: 620; }
-.shelter-atmosphere {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-.shelter-atmosphere::before, .shelter-atmosphere::after {
-  content: '';
-  position: absolute;
-  inset: -23%;
-}
-.shelter-atmosphere::before {
-  background: radial-gradient(ellipse at 23% 30%, #73265075, transparent 43%),
-    radial-gradient(ellipse at 74% 70%, #492f7066, transparent 47%);
-}
-.shelter-atmosphere::after {
-  background: radial-gradient(ellipse at 70% 21%, #9d52433d, transparent 39%),
-    radial-gradient(ellipse at 31% 88%, #3e587a42, transparent 43%);
-}
-body[data-edition="calendar"] .shelter-atmosphere { opacity: .75; }
 body[data-edition] .edition-header { position: relative; z-index: 4; }
 .edition-chevron, .back-btn::before {
   --chevron-turn: 45deg;
@@ -540,8 +519,6 @@ body[data-edition] :is(.subtab-btn,.shelter-action) {
   -webkit-tap-highlight-color: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .shelter-atmosphere::before { animation: shelter-nebula 22s ease-in-out infinite alternate; }
-  .shelter-atmosphere::after { animation: shelter-nebula-reverse 31s ease-in-out infinite alternate; }
   body[data-edition] .tab-content.active { animation: shelter-page-in .48s var(--shelter-ease) both; }
   .edition-chevron, .edition-primary, .shelter-action {
     transition: transform .32s var(--shelter-ease), background-color .32s var(--shelter-ease), border-color .32s var(--shelter-ease);
@@ -555,8 +532,6 @@ body[data-edition] :is(.subtab-btn,.shelter-action) {
     from { opacity: .58; transform: translateY(9px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  @keyframes shelter-nebula { from { transform: translate3d(-5%,-3%,0) scale(1); } to { transform: translate3d(7%,6%,0) scale(1.14); } }
-  @keyframes shelter-nebula-reverse { from { transform: translate3d(8%,-5%,0) scale(1.12); } to { transform: translate3d(-6%,6%,0) scale(1); } }
 }
 
 @media (max-width: 520px) {

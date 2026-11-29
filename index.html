@@ -2,16 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Убежище Созвездия</title>
   <meta name="theme-color" content="#150f1b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
   
-  <!-- Supabase SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     * {
       box-sizing: border-box;
@@ -2004,7 +2001,7 @@
 
   
     /* ===== v3: песни, уведомления, купоны, редактор ===== */
-    .boot-screen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#060810;color:#F59E0B;font-family:'Cinzel',serif;letter-spacing:.08em;transition:opacity .2s ease}
+    .boot-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#382237,#150f1b 68%);color:#f7e9db;text-align:center}
     .boot-screen.hidden{display:none}
     .nav-badge{display:none;margin-left:auto;background:#F59E0B;color:#060810;border-radius:999px;padding:2px 7px;font-size:.62rem;font-weight:800}
     .nav-badge.show{display:inline-block}
@@ -2688,9 +2685,9 @@
     @media(max-width:480px){.meeting-progress-card{padding:15px 10px 13px}.meeting-progress-stage{height:88px;margin:0}.meeting-progress-line,.meeting-progress-fill-left,.meeting-progress-fill-right{top:39px}.meeting-progress-center{top:31px}.meeting-traveler{top:11px;min-width:48px}.meeting-traveler-star{width:38px;height:38px;font-size:1.2rem}.meeting-traveler-name{font-size:.53rem}.meeting-progress-dates{font-size:.56rem}.meeting-progress-caption{font-size:.63rem}}
 
 </style>
-  <link rel='stylesheet' href='./shelter.css?v=20261129-mist'>
-  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-mist'>
-  <script src='./shelter.js?v=20261129-mist'></script>
+  <link rel='stylesheet' href='./shelter.css?v=20261129-layout'>
+  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-layout'>
+  <script src='./shelter.js?v=20261129-layout'></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
@@ -2703,7 +2700,16 @@
     <symbol id="orbit-icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></symbol>
     <symbol id="orbit-icon-exit" viewBox="0 0 24 24"><path d="M11 5H5v14h6m-1-7h11m-4-4 4 4-4 4"/></symbol>
   </svg>
-  <div class="boot-screen" id="boot-screen">✦ СОЗВЕЗДИЕ ЗАГРУЖАЕТСЯ</div>
+  <div class="boot-screen" id="boot-screen" role="status">
+    <div class="boot-content">
+      <svg class="edition-constellation" viewBox="0 0 116 48" aria-hidden="true">
+        <path d="M8 38 25 19 58 8 81 29 105 37"/>
+        <circle cx="8" cy="38" r="2"/><circle cx="25" cy="19" r="2"/><circle cx="58" cy="8" r="3"/><circle cx="81" cy="29" r="2"/><circle cx="105" cy="37" r="2"/>
+      </svg>
+      <strong>Убежище</strong>
+      <p>Загрузка…</p>
+    </div>
+  </div>
 
 
   <div class="auth-screen hidden" id="auth-screen">
@@ -2722,7 +2728,6 @@
     </div>
   </div>
 
-  <div class="shelter-atmosphere" aria-hidden="true"></div>
   <canvas id="stars-canvas" aria-hidden="true"></canvas>
   <div id="weather-effects" aria-hidden="true"></div>
   <div id="liza-toast" class="liza-toast" role="status" aria-live="polite"></div>
@@ -2797,16 +2802,18 @@
         <div class="dedovsk-bar" id="dedovsk-weather-bar">
           <div class="weather-place">
             <span class="weather-pin">📍</span>
-            <div><span class="weather-place-name">Дедовск</span><span class="weather-date-mini" id="dedovsk-date">Сегодня</span></div>
+            <span class="weather-place-name">Дедовск</span><time id="dedovsk-time">—</time>
+            <span class="weather-date-mini" id="dedovsk-date" hidden></span>
           </div>
-          <div class="weather-live"><span class="weather-icon" id="dedovsk-icon">🌤️</span><div class="weather-live-text"><b id="dedovsk-time">--:--</b><span id="dedovsk-temp">Загрузка...</span></div></div>
+          <div class="weather-live"><span class="weather-icon" id="dedovsk-icon" aria-hidden="true"></span><div class="weather-live-text"><b id="dedovsk-temp">—</b><span id="dedovsk-condition">Загрузка…</span></div></div>
         </div>
         <div class="dedovsk-bar" id="almaty-weather-bar">
           <div class="weather-place">
             <span class="weather-pin">📍</span>
-            <div><span class="weather-place-name">Алматы</span><span class="weather-date-mini" id="almaty-date">Сегодня</span></div>
+            <span class="weather-place-name">Алматы</span><time id="almaty-time">—</time>
+            <span class="weather-date-mini" id="almaty-date" hidden></span>
           </div>
-          <div class="weather-live"><span class="weather-icon" id="almaty-icon">🌤️</span><div class="weather-live-text"><b id="almaty-time">--:--</b><span id="almaty-temp">Загрузка...</span></div></div>
+          <div class="weather-live"><span class="weather-icon" id="almaty-icon" aria-hidden="true"></span><div class="weather-live-text"><b id="almaty-temp">—</b><span id="almaty-condition">Загрузка…</span></div></div>
         </div>
       </div>
     </div>
@@ -2869,9 +2876,6 @@
         <div class="orbit-hero">
           <div class="orbit-portrait" role="img" aria-label="Диас и Лиза вместе">
             <div class="orbit-photo"></div>
-            <svg class="orbit-trace" viewBox="0 0 340 112" preserveAspectRatio="none" aria-hidden="true">
-              <path class="orbit-line" pathLength="1" d="M20 88C3 66 77 41 155 23S308 6 326 26 306 59 261 75 49 117 20 88Z"/>
-            </svg>
           </div>
           <h1 id="greeting-title">Привет, Лиза</h1>
         </div>
@@ -2898,7 +2902,8 @@
           <div class="constellation-pulse" id="constellation-pulse"></div>
         </div>
 
-        <nav aria-label="Разделы Убежища">
+        <nav class="orbit-home-nav" aria-label="Разделы Убежища">
+          <div class="home-mist" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="orbit-tiles">
             <button type="button" class="orbit-action" data-orbit-feature onclick="orbitNavigate('tab-letters')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-mail"/></svg><span>Письма</span></button>
             <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-media')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-media"/></svg><span>Медиа</span></button>
@@ -3391,6 +3396,7 @@
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // ===== ВСТАВЬ ДВЕ СТРОКИ ИЗ SUPABASE → Project Settings → API =====
     const SUPABASE_URL = "https://etpgsduknslmocyvdist.supabase.co";
@@ -3727,8 +3733,8 @@
 
     function weatherText(code) {
       if (code === 0) return 'ясно';
-      if (code === 1) return 'преимущественно ясно';
-      if (code === 2) return 'переменная облачность';
+      if (code === 1) return 'малооблачно';
+      if (code === 2) return 'облака с просветами';
       if (code === 3) return 'облачно';
       if (code >= 45 && code <= 48) return 'туман';
       if (code >= 51 && code <= 67) return 'дождь';
@@ -3736,6 +3742,19 @@
       if (code >= 80 && code <= 82) return 'ливень';
       if (code >= 95) return 'гроза';
       return 'неустойчивая погода';
+    }
+
+    function renderCityWeather(city, temperature, code, hour) {
+      const temp = document.getElementById(city + '-temp');
+      const condition = document.getElementById(city + '-condition');
+      const available = Number.isFinite(temperature);
+      temp.textContent = available ? (temperature > 0 ? '+' : '') + temperature + '°C' : '—';
+      condition.textContent = available ? weatherText(code) : 'Нет данных';
+      condition.title = condition.textContent;
+      if (available) {
+        temp.dataset.loaded = 'true';
+        document.getElementById(city + '-icon').textContent = weatherVisual(code,hour);
+      }
     }
 
     function renderWeatherEffects(kind) {
@@ -3802,13 +3821,9 @@
         if(!res.ok)throw new Error('Погода Алматы недоступна');
         const data=await res.json(), current=data.current_weather, temp=Math.round(current.temperature), code=current.weathercode;
         const hour=parseInt(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Almaty',hour:'numeric',hour12:false}).format(new Date()),10);
-        document.getElementById('almaty-icon').innerText=weatherVisual(code,hour);
-        document.getElementById('almaty-temp').innerText=`${temp>0?'+':''}${temp}°C · ${weatherText(code)}`;
-
+        renderCityWeather('almaty',temp,code,hour);
       } catch(e) {
-        document.getElementById('almaty-icon').innerText='✨';
-        document.getElementById('almaty-temp').innerText='Погода недоступна';
-
+        if (document.getElementById('almaty-temp').dataset.loaded !== 'true') renderCityWeather('almaty');
       }
       updateAlmatyDate();
     }
@@ -3828,20 +3843,13 @@
         const temp = Math.round(current.temperature);
         const code = current.weathercode;
         const hour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Moscow', hour: 'numeric', hour12: false }).format(new Date()), 10);
-        const condition = weatherText(code);
-
-        document.getElementById('dedovsk-icon').innerText = weatherVisual(code, hour);
-        const label = document.getElementById('dedovsk-temp');
-        label.innerText = `${temp > 0 ? '+' : ''}${temp}°C · ${condition}`;
-        label.dataset.loaded = 'true';
-
+        renderCityWeather('dedovsk',temp,code,hour);
         setWeatherTheme(code);
       } catch (e) {
 
         const label = document.getElementById('dedovsk-temp');
         if (label.dataset.loaded !== 'true') {
-          document.getElementById('dedovsk-icon').innerText = '✨';
-          label.innerText = 'Погода недоступна';
+          renderCityWeather('dedovsk');
           setWeatherTheme(2);
         }
       }

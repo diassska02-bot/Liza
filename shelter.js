@@ -208,6 +208,7 @@ async function shelterStudioSave(event) {
 
 function shelterSetLayout(tabId) {
   document.body.dataset.edition = tabId === 'tab-calendar' ? 'calendar' : 'section';
+  document.body.dataset.tab = tabId;
 }
 
 function shelterDemoActivity() {
@@ -238,11 +239,10 @@ function shelterDemoWeather() {
     </select>`;
   document.querySelector('.edition-header').after(control);
   const select = control.querySelector('select');
-  const temperatures = {0:'−4', 73:'−5', 63:'+4', 45:'+1', 95:'+9'};
+  const temperatures = {0:-4, 73:-5, 63:4, 45:1, 95:9};
   const apply = () => {
     const code = Number(select.value);
-    document.getElementById('dedovsk-icon').textContent = weatherVisual(code, 22);
-    document.getElementById('dedovsk-temp').textContent = `${temperatures[code]} °C · ${weatherText(code)}`;
+    renderCityWeather('dedovsk',temperatures[code],code,22);
     setWeatherTheme(code);
     spawnMeteor(false);
   };
@@ -340,7 +340,7 @@ function shelterStartDemo() {
 
 
   cipherBook = [{id:'demo-cipher',title:'Звезда у окна',hint:'Код для демо: 160426',mine:false,unlocked:false}];
-  document.getElementById('almaty-temp').textContent = '+8 °C · облачно';
+  renderCityWeather('almaty',8,3,22);
   document.getElementById('last-visit-text').textContent = 'рядом ✦';
   updateDedovskTime();
   updateAlmatyTime();
@@ -444,11 +444,6 @@ function openChat() {
     chatDraftOwner = currentUser.id;
   }
   renderChat(true);
-  requestAnimationFrame(() => {
-    const card = document.querySelector('#tab-letters .chat-card');
-    if (chatIsOpen() && card.getBoundingClientRect().bottom > innerHeight) card.scrollIntoView({block:'start'});
-    markVisibleChatRead();
-  });
   loadMessages();
 }
 

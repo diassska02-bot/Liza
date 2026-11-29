@@ -114,8 +114,6 @@ body[data-edition]:not([data-edition=""]):not(.auth-pending) .edition-utility {
 }
 .edition-weather { border-bottom: 1px solid #f7e9d33d; }
 .edition-weather .dual-weather-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; }
-.edition-weather summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; min-height: 44px; cursor: pointer; list-style: none; }
-.edition-weather summary::-webkit-details-marker { display: none; }
 .edition-weather-label { color: var(--edition-paper); text-decoration: underline; text-underline-offset: 4px; font-size: .79rem; }
 .edition-weather-detail { color: var(--edition-muted); padding: 8px 0; }
 .edition-weather-detail p { margin: 4px 0; font-size: .82rem; line-height: 1.55; }
@@ -128,7 +126,6 @@ body[data-edition]:not([data-edition=""]):not(.auth-pending) .edition-utility {
 .edition-weather .weather-live-text { display: flex; gap: 6px; align-items: baseline; }
 .edition-weather .weather-live-text b { color: #f7e9d3 !important; font-size: .83rem; }
 .edition-weather :is(#almaty-temp,#dedovsk-temp) { color: #e4d3db !important; font-size: .82rem !important; }
-.edition-weather summary:focus-visible { outline: 2px solid #ffdaab; outline-offset: 2px; }
 .edition-welcome {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 32%);
   overflow: hidden; text-align: left; align-items: center; margin-bottom: 16px;

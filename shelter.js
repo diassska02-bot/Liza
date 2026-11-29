@@ -208,8 +208,6 @@ async function shelterStudioSave(event) {
 
 function shelterSetLayout(tabId) {
   document.body.dataset.edition = tabId === 'tab-calendar' ? 'calendar' : 'section';
-  const destination = document.querySelector('.edition-weather-summary');
-  if (!destination.firstElementChild) destination.append(document.querySelector('.dual-weather-grid'));
 }
 
 function shelterDemoActivity() {
@@ -331,8 +329,8 @@ function shelterStartDemo() {
   }
   calendarRemindersStatus = 'ready';
   calendarReminderProfiles = {'preview-dias':{display_name:'Диас'},'preview-liza':{display_name:'Лиза'}};
-  renderCityForecast('dedovsk',{temperature_2m_min:[-5,-7],temperature_2m_max:[-3,-3],weather_code:[73,73]});
-  renderCityForecast('almaty',{temperature_2m_min:[2,1],temperature_2m_max:[8,9],weather_code:[3,2]});
+
+
   cipherBook = [{id:'demo-cipher',title:'Звезда у окна',hint:'Код для демо: 160426',mine:false,unlocked:false}];
   document.getElementById('almaty-temp').textContent = '+8 °C · облачно';
   document.getElementById('last-visit-text').textContent = 'рядом ✦';
@@ -629,31 +627,13 @@ async function deleteChatMessage(id) {
   else loadMessages();
 }
 
-
-let orbitTransition;
-
 function orbitNavigate(tab) {
-  if (document.getElementById(tab).classList.contains('active')) return;
-  orbitTransition?.skipTransition();
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    switchTab(tab);
-    window.scrollTo(0,0);
+  const current = document.getElementById(tab);
+  if (!current) return;
+  if (current.classList.contains('active')) {
+    if (document.getElementById('sidebar').classList.contains('active')) toggleSidebar();
     return;
   }
-  const root = document.documentElement;
-  root.dataset.orbitTransition = tab === 'tab-letters' ||
-    (tab === 'tab-home' && document.getElementById('tab-letters').classList.contains('active')) ? 'chat' : 'page';
-  const transition = document.startViewTransition(() => {
-    switchTab(tab);
-    document.getElementById(tab).classList.add('orbit-view-transition');
-    window.scrollTo(0,0);
-  });
-  orbitTransition = transition;
-  const settle = () => {
-    if (orbitTransition !== transition) return;
-    delete root.dataset.orbitTransition;
-    orbitTransition = null;
-  };
-  transition.ready.catch(() => {});
-  transition.finished.then(settle, settle);
+  switchTab(tab);
+  window.scrollTo(0, 0);
 }

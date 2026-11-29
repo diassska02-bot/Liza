@@ -211,10 +211,18 @@ function shelterSetLayout(tabId) {
 }
 
 function shelterDemoActivity() {
-  const empty = currentRole === 'admin';
-  document.getElementById('home-activity-card').hidden = empty;
-  document.getElementById('home-activity-list').innerHTML =
-    empty ? '' : '<button class="activity-row actionable" onclick="switchTab(\'tab-cipher\');selectCipher(\'demo-cipher\')">Новый шифр · Звезда у окна</button>';
+  resetActivityNotifications();
+  const read = readActivityIds('demo_activity_read');
+  notifications = currentRole === 'admin' ? [] : [
+    {id:'demo-activity-cipher', type:'cipher', target_id:'demo-cipher', text:'Новый шифр: «Звезда у окна»'},
+    {id:'demo-activity-poem', type:'poem', target_id:'demo-stars', text:'Новый стих: «Две звезды»'},
+    {id:'demo-activity-song', type:'song', target_id:'demo-audio', text:'Новая песня: «Вечерний сигнал»'},
+    {id:'demo-activity-coupon', type:'coupon', target_id:'demo-movie', text:'Диас использовал купон «Выбор фильма»'}
+  ].map(item => ({...item,is_read:read.includes(item.id)}));
+  renderNotificationBadges();
+  renderCouponActivity();
+  renderHomeActivity();
+  observeActivityRows();
 }
 
 function shelterDemoWeather() {
@@ -356,6 +364,7 @@ let chatReplyId = null;
 let chatDraftId = null;
 let chatDraftOwner = null;
 const chatPendingReads = new Set();
+const chatConfirmedReads = new Set();
 
 function chatAuthor(message) {
   return message.sender_role === 'admin' ? 'Диас' : 'Лиза';
@@ -385,6 +394,8 @@ function bindChat() {
     form.requestSubmit();
   });
   document.getElementById('chat-history').addEventListener('scroll', markVisibleChatRead, {passive:true});
+  window.addEventListener('scroll', markVisibleChatRead, {passive:true});
+  window.addEventListener('resize', markVisibleChatRead, {passive:true});
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && chatIsOpen()) loadMessages();
   });
@@ -414,6 +425,7 @@ function resetChat() {
   chatLoaded = false;
   chatDraftOwner = chatReplyId = chatDraftId = null;
   chatPendingReads.clear();
+  chatConfirmedReads.clear();
   document.getElementById('chat-text').value = '';
   document.getElementById('chat-send-status').textContent = '';
   document.getElementById('chat-load-status').textContent = '';
@@ -511,7 +523,7 @@ function loadPreviewChat() {
   try { chatMessages = JSON.parse(localStorage.getItem(previewChatKey)); } catch {}
   if (!Array.isArray(chatMessages)) {
     chatMessages = [
-      {id:'preview-letter-1', sender_id:'preview-dias', sender_role:'admin', body:'Как прошёл твой день?', created_at:new Date(Date.now()-600000).toISOString(), is_read:true},
+      {id:'preview-letter-1', sender_id:'preview-dias', sender_role:'admin', body:'Как прошёл твой день?', created_at:new Date(Date.now()-600000).toISOString(), is_read:false},
       {id:'preview-letter-2', sender_id:'preview-liza', sender_role:'user', body:'Хорошо! Вечером можем созвониться.', created_at:new Date(Date.now()-480000).toISOString(), is_read:true, reply_to_id:'preview-letter-1'}
     ];
     localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
@@ -541,8 +553,9 @@ async function loadMessages() {
     if (data.length < pageSize) break;
   }
   status.textContent = '';
-  if (!chatLoaded || JSON.stringify(chatMessages) !== JSON.stringify(messages)) {
-    chatMessages = messages;
+  const updatedMessages = messages.map(message => chatConfirmedReads.has(message.id) ? {...message,is_read:true} : message);
+  if (!chatLoaded || JSON.stringify(chatMessages) !== JSON.stringify(updatedMessages)) {
+    chatMessages = updatedMessages;
     chatLoaded = true;
     updateChatViews();
   } else markVisibleChatRead();
@@ -552,10 +565,17 @@ async function markVisibleChatRead() {
   if (!currentUser || !chatIsOpen() || document.hidden) return;
   const history = document.getElementById('chat-history');
   const box = history.getBoundingClientRect();
-  if (!chatNearBottom(history) || box.bottom <= 0 || box.top >= innerHeight) return;
+  const top = Math.max(0, box.top);
+  const bottom = Math.min(innerHeight, box.bottom);
+  if (top >= bottom) return;
   const account = currentUser.id;
   const role = currentRole;
-  const unread = chatMessages.filter(message => message.sender_id !== account && !message.is_read && !chatPendingReads.has(message.id));
+  const unread = chatMessages.filter(message => {
+    if (message.sender_id === account || message.is_read || chatPendingReads.has(message.id)) return false;
+    const row = document.getElementById('chat-message-' + message.id)?.getBoundingClientRect();
+    const visible = row ? Math.min(row.bottom, bottom) - Math.max(row.top, top) : 0;
+    return row?.height > 0 && visible >= Math.min(40, row.height / 2);
+  });
   if (!unread.length) return;
   const ids = unread.map(message => message.id);
   ids.forEach(id => chatPendingReads.add(id));
@@ -566,7 +586,8 @@ async function markVisibleChatRead() {
       if (error) return;
     }
     if (currentUser?.id !== account) return;
-    chatMessages = chatMessages.map(message => ids.includes(message.id) ? {...message,is_read:true} : message);
+    ids.forEach(id => chatConfirmedReads.add(id));
+    chatMessages = chatMessages.map(message => chatConfirmedReads.has(message.id) ? {...message,is_read:true} : message);
     if (shelterDemo) localStorage.setItem(previewChatKey, JSON.stringify(chatMessages));
     renderHomeActivity();
   } finally {

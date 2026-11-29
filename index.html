@@ -2688,9 +2688,9 @@
     @media(max-width:480px){.meeting-progress-card{padding:15px 10px 13px}.meeting-progress-stage{height:88px;margin:0}.meeting-progress-line,.meeting-progress-fill-left,.meeting-progress-fill-right{top:39px}.meeting-progress-center{top:31px}.meeting-traveler{top:11px;min-width:48px}.meeting-traveler-star{width:38px;height:38px;font-size:1.2rem}.meeting-traveler-name{font-size:.53rem}.meeting-progress-dates{font-size:.56rem}.meeting-progress-caption{font-size:.63rem}}
 
 </style>
-  <link rel='stylesheet' href='./shelter.css?v=20261129-mobile'>
-  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-mobile'>
-  <script src='./shelter.js?v=20261129-mobile'></script>
+  <link rel='stylesheet' href='./shelter.css?v=20261129-mist'>
+  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-mist'>
+  <script src='./shelter.js?v=20261129-mist'></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
@@ -2871,8 +2871,6 @@
             <div class="orbit-photo"></div>
             <svg class="orbit-trace" viewBox="0 0 340 112" preserveAspectRatio="none" aria-hidden="true">
               <path class="orbit-line" pathLength="1" d="M20 88C3 66 77 41 155 23S308 6 326 26 306 59 261 75 49 117 20 88Z"/>
-              <path class="orbit-glint" d="M24 75Q25 86 36 87Q25 88 24 99Q23 88 12 87Q23 86 24 75Z"/>
-              <path class="orbit-glint" d="M323 14Q324 24 334 25Q324 26 323 36Q322 26 312 25Q322 24 323 14Z"/>
             </svg>
           </div>
           <h1 id="greeting-title">Привет, Лиза</h1>
@@ -2915,16 +2913,14 @@
           <button type="button" class="orbit-action orbit-add" onclick="orbitNavigate('tab-share')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-plus"/></svg>Добавить</button>
         </nav>
 
-        <div class="home-bottom-card home-activity-card" id="home-activity-card" hidden>
+        <section class="home-bottom-card home-activity-card" id="home-activity-card" aria-labelledby="activity-title">
           <div class="activity-heading">
-            <span>✦</span>
-            <div>
-              <strong id="activity-title">Сегодня для тебя</strong>
-              <small id="activity-subtitle">Новое и важное внутри убежища</small>
-            </div>
+            <span aria-hidden="true">✦</span>
+            <strong id="activity-title">Сегодня для тебя</strong>
+            <button type="button" id="activity-clear" onclick="clearHomeActivity()" disabled>Очистить</button>
           </div>
           <div class="activity-list" id="home-activity-list"></div>
-        </div>
+        </section>
       </div>
     </div>
 
@@ -3035,6 +3031,10 @@
         <div class="protocol-tag">8 личных желаний</div>
         <h1>Купоны желаний</h1>
         <p class="subtitle" id="coupon-intro">У каждого свой набор. После использования купон вернётся в дату, указанную на карточке.</p>
+        <section id="coupon-activity" aria-labelledby="coupon-activity-title" hidden>
+          <h2 id="coupon-activity-title">Недавние события</h2>
+          <ul id="coupon-activity-list"></ul>
+        </section>
         <div class="coupon-owner-head"><b id="coupon-owner-title">Мои купоны</b><span class="coupon-counter" id="coupon-counter">8 из 8</span></div>
         <p id="coupon-status" role="status"></p>
         <div id="coupons-container"></div>
@@ -3497,8 +3497,6 @@
       document.getElementById('account-name').textContent = data.display_name || user.email || 'Пользователь';
       document.getElementById('account-role').textContent = currentRole === 'admin' ? '• Созвездие' : '• Личный профиль';
       const topStatus=document.getElementById('top-status-text'); if(topStatus) topStatus.textContent=currentRole==='admin'?'Режим Созвездия':'Созвездие любит Вас';
-      const at=document.getElementById('activity-title'); if(at) at.textContent='Сегодня для тебя';
-      const as=document.getElementById('activity-subtitle'); if(as) as.textContent=currentRole==='admin'?'Письма, купоны и события, которые ждут внимания':'Новые песни, стихи, письма и тайны';
       applyTimeOfDay(); updateTodayDate();
     }
 
@@ -3539,7 +3537,7 @@
       currentUser = null; currentProfile = null; currentRole = 'user';
       calendarReminders=[];calendarReminderProfiles={};calendarRemindersStatus='loading';calendarReminderOwner=null;
       document.getElementById('calendar-due-banner').hidden=true;
-      document.getElementById('home-activity-card').hidden=true;
+      resetActivityNotifications();
       document.body.classList.remove('role-admin');
       document.body.classList.add('auth-pending');
       document.getElementById('auth-password').value='';
@@ -3987,14 +3985,15 @@
       if (tabId === 'tab-cipher') { selectedCipherId=null; closeCipherLetterView(); switchCipherSubtab('vault'); if(!shelterDemo)loadCiphers(); }
       if (tabId === 'tab-share') shelterStudio();
       if (tabId === 'tab-catcher' && !gameActive) restoreStarGame();
-      if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); if (!shelterDemo) markNotificationsRead('poem'); }
-      if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); if (!shelterDemo) markNotificationsRead('song'); }
+      if (tabId === 'tab-poems') { renderPoemsList(); if(!opts.restoreNested) closePoemScroll(false); }
+      if (tabId === 'tab-songs') { renderSongsList(); if(!opts.restoreNested) closeSongPlayer(false); }
       if (tabId === 'tab-letters') openChat();
       if (tabId === 'tab-gallery') { if (shelterDemo) renderGalleryAlbums(); else loadGallery(); if(!opts.restoreNested) closeGalleryAlbum(false); }
       if (tabId === 'tab-calendar') {
         jumpCalendarToday();
         updateMeetingCountdown();
       }
+      observeActivityRows();
     }
 
     function savePlace(tabId, nested=null) {
@@ -4715,7 +4714,7 @@
       container.innerHTML = list.map(poem => {
         const isFav = favs.includes(poem.id);
         return `
-          <div class="poem-list-item" onclick="openPoemScroll('${poem.id}')">
+          <div class="poem-list-item" data-activity-type="poem" data-activity-target="${escapeHtml(String(poem.id))}" onclick="openPoemScroll('${poem.id}')">
             <div>
               <div class="poem-item-title">${escapeHtml(poem.title)}</div>
               <div class="poem-item-date">${escapeHtml(poem.date)}</div>
@@ -4726,11 +4725,15 @@
           </div>
         `;
       }).join('');
+      observeActivityRows();
     }
 
     function openPoemScroll(id, saveState=true) {
       const poem = poemsDatabase.find(p => p.id === id);
       if (!poem) return;
+      if (document.getElementById('tab-poems').classList.contains('active')) {
+        checkActivityTarget('poem',id);
+      }
       currentlyOpenPoemId = id;
       adminCancelPoemEdit();
 
@@ -4772,42 +4775,191 @@
     function subscribeRealtimeV3(){if(!currentUser)return;if(realtimeV3)sb.removeChannel(realtimeV3);realtimeV3=sb.channel('constellation-v3').on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>loadNotifications()).on('postgres_changes',{event:'*',schema:'public',table:'songs'},()=>loadSongs()).on('postgres_changes',{event:'*',schema:'public',table:'coupon_redemptions'},()=>loadCouponsState()).on('postgres_changes',{event:'*',schema:'public',table:'ciphers'},()=>loadCiphers()).on('postgres_changes',{event:'*',schema:'public',table:'gallery_albums'},()=>loadGallery()).on('postgres_changes',{event:'*',schema:'public',table:'gallery_items'},()=>loadGallery()).on('postgres_changes',{event:'*',schema:'public',table:'constellation_settings'},()=>loadConstellationSettings()).subscribe();}
 
     // ===== УВЕДОМЛЕНИЯ =====
-    let notifications=[];
-    async function createNotification(recipientRole,type,targetId,text){if(!currentUser)return;await sb.from('notifications').insert({recipient_role:recipientRole,type,target_id:String(targetId),text,created_by:currentUser.id});}
-    async function loadNotifications(){if(!currentUser)return;const {data}=await sb.from('notifications').select('*').eq('recipient_role',currentRole).order('created_at',{ascending:false});notifications=data||[];renderNotificationBadges();renderHomeActivity();}
-    function renderNotificationBadges(){
-      const unread=notifications.filter(n=>!n.is_read),p=unread.some(n=>n.type==='poem'),m=unread.some(n=>n.type==='song'),c=unread.some(n=>n.type==='cipher');
-      document.getElementById('poems-nav-new')?.classList.toggle('show',p);document.getElementById('songs-nav-new')?.classList.toggle('show',m);document.getElementById('ciphers-nav-new')?.classList.toggle('show',c);
-      const hc=document.getElementById('hub-cipher-new');if(hc)hc.style.display=c?'block':'none';
+    let notifications = [];
+    let notificationsRequest = 0;
+    let activityAccountEpoch = 0;
+    const pendingActivityReads = new Set();
+    const confirmedActivityReads = new Set();
+    const activityRows = new IntersectionObserver(entries => {
+      if (document.hidden || !currentUser) return;
+      const visible = entries.filter(entry => entry.intersectionRatio >= .5 &&
+        entry.target.closest('.tab-content.active'));
+      if (!visible.length) return;
+      const ids = visible.flatMap(({target}) => activityNotificationIds(target.dataset));
+      if (ids.length) void markActivityNotifications(ids);
+    }, {threshold:.5});
+
+    function resetActivityNotifications() {
+      activityAccountEpoch++;
+      notificationsRequest++;
+      notifications = [];
+      pendingActivityReads.clear();
+      confirmedActivityReads.clear();
+      activityRows.disconnect();
+      renderNotificationBadges();
+      renderCouponActivity();
+      renderHomeActivity();
     }
-    async function markNotificationsRead(type){if(!currentUser)return;const ids=notifications.filter(n=>!n.is_read&&n.type===type).map(n=>n.id);if(!ids.length)return;await sb.from('notifications').update({is_read:true}).in('id',ids);notifications.forEach(n=>{if(ids.includes(n.id))n.is_read=true});renderNotificationBadges();renderHomeActivity();}
-    async function markOneNotificationRead(id){const n=notifications.find(x=>x.id===id);if(!n||n.is_read)return;await sb.from('notifications').update({is_read:true}).eq('id',id);n.is_read=true;renderNotificationBadges();renderHomeActivity();}
-    async function openActivityNotification(id){
-      const n=notifications.find(x=>x.id===id); if(!n)return; await markOneNotificationRead(id);
-      if(n.type==='poem'){switchTab('tab-poems');setTimeout(()=>openPoemScroll(n.target_id,false),30);return;}
-      if(n.type==='song'){switchTab('tab-songs');setTimeout(()=>openSongPlayer(n.target_id,false),30);return;}
-      if(n.type==='cipher'){
-        await loadCiphers();
-        switchTab('tab-cipher');
-        const entry=currentRole==='user' && (cipherBook.find(item=>item.id===n.target_id) || cipherBook.find(item=>!item.mine&&!item.unlocked));
-        if(entry&&!entry.unlocked&&!entry.mine)selectCipher(entry.id);
-        return;
-      }
-      if(n.type==='coupon'){switchTab('tab-coupons');return;}
+
+    function observeActivityRows() {
+      activityRows.disconnect();
+      if (!currentUser || document.hidden || !notifications.some(item => !item.is_read)) return;
+      document.querySelectorAll('.tab-content.active [data-activity-type]').forEach(row => {
+        if (activityNotificationIds(row.dataset).length) activityRows.observe(row);
+      });
     }
-    function activityIcon(type){return type==='song'?'🎵':type==='poem'?'📜':type==='cipher'?'🔑':type==='coupon'?'🎟️':'✨';}
-    function renderHomeActivity(){
-      if (shelterDemo) return;
-      const box=document.getElementById('home-activity-list');if(!box||!currentUser)return;
-      const rows=[]; const unreadMsgs=chatMessages.filter(message=>message.sender_id!==currentUser.id&&!message.is_read);
-      if(unreadMsgs.length){
-        const sender=currentRole==='admin'?'Лизы':'Диаса';
-        const text=unreadMsgs.length===1?'Новое сообщение от '+sender:'Новые сообщения от '+sender+' · '+unreadMsgs.length;
-        rows.push(`<button type="button" class="activity-row actionable" onclick="switchTab('tab-letters')"><span>💌</span><span>${text}</span><span class="activity-time">Новое</span></button>`);
+    document.addEventListener('visibilitychange', observeActivityRows);
+
+    function activityNotificationIds({activityType,activityTarget,activityTitle,activityId}) {
+      return notifications.filter(item => !item.is_read && item.type === activityType &&
+        (activityId ? String(item.id) === activityId : String(item.target_id) === String(activityTarget) ||
+          (activityType === 'cipher' && item.target_id === 'cipher' &&
+            item.text === 'Новый шифр: «' + activityTitle + '»')))
+        .map(item => item.id);
+    }
+
+    function checkActivityTarget(activityType, activityTarget, activityTitle) {
+      const ids = activityNotificationIds({activityType,activityTarget,activityTitle});
+      if (ids.length) void markActivityNotifications(ids);
+    }
+
+    async function createNotification(recipientRole,type,targetId,text) {
+      if (!currentUser) return;
+      await sb.from('notifications').insert({recipient_role:recipientRole,type,target_id:String(targetId),text,created_by:currentUser.id});
+    }
+
+    async function loadNotifications() {
+      if (!currentUser || shelterDemo) return;
+      const role = currentRole;
+      const request = ++notificationsRequest;
+      const {data,error} = await sb.from('notifications').select('*').eq('recipient_role',role).order('created_at',{ascending:false});
+      if (error || request !== notificationsRequest) return;
+      notifications = (data || []).map(item => confirmedActivityReads.has(item.id) ? {...item,is_read:true} : item);
+      renderNotificationBadges();
+      renderCouponActivity();
+      renderHomeActivity();
+      observeActivityRows();
+    }
+
+    function renderNotificationBadges() {
+      for (const [type,id] of [['poem','poems-nav-new'],['song','songs-nav-new'],['cipher','ciphers-nav-new']]) {
+        document.getElementById(id)?.classList.toggle('show',notifications.some(item => item.type === type && !item.is_read));
       }
-      for(const n of notifications.filter(x=>!x.is_read).sort((a,b)=>Number(a.type==='coupon')-Number(b.type==='coupon')).slice(0,5)) rows.push(`<div class="activity-row actionable" onclick="openActivityNotification('${n.id}')"><span>${activityIcon(n.type)}</span><span>${escapeHtml(String(n.text ?? '').replace('Диас использовал(а)', 'Диас использовал'))}</span><span class="activity-time">Новое</span></div>`);
-      box.innerHTML=(currentRole==='admin'?rows:rows.slice(0,2)).join('');
-      document.getElementById('home-activity-card').hidden=!rows.length;
+    }
+
+    async function markActivityNotifications(ids) {
+      if (!currentUser) return false;
+      const unread = new Set(notifications.filter(item => !item.is_read).map(item => item.id));
+      const updates = [...new Set(ids)].filter(id => unread.has(id) && !pendingActivityReads.has(id));
+      if (!updates.length) return true;
+      const epoch = activityAccountEpoch;
+      const role = currentRole;
+      updates.forEach(id => pendingActivityReads.add(id));
+      try {
+        if (!shelterDemo) {
+          const {error} = await sb.from('notifications').update({is_read:true})
+            .eq('recipient_role',role).in('id',updates).eq('is_read',false);
+          if (error) return false;
+        }
+        if (epoch !== activityAccountEpoch) return false;
+        updates.forEach(id => confirmedActivityReads.add(id));
+        if (shelterDemo) {
+          uSet('demo_activity_read',JSON.stringify([...readActivityIds('demo_activity_read'),...updates]));
+        }
+        notifications.forEach(item => { if (confirmedActivityReads.has(item.id)) item.is_read = true; });
+        renderNotificationBadges();
+        renderHomeActivity();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        if (epoch === activityAccountEpoch) updates.forEach(id => pendingActivityReads.delete(id));
+      }
+    }
+
+    function readActivityIds(key) {
+      try {
+        const data = JSON.parse(uGet(key));
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function unreadActivityMessages() {
+      if (!currentUser) return [];
+      const dismissed = new Set(readActivityIds('activity_dismissed_messages'));
+      return chatMessages.filter(message => message.sender_id !== currentUser.id && !message.is_read && !dismissed.has(message.id));
+    }
+
+    async function clearHomeActivity() {
+      if (!currentUser) return;
+      const epoch = activityAccountEpoch;
+      const button = document.getElementById('activity-clear');
+      button.disabled = true;
+      const messageIds = unreadActivityMessages().map(message => message.id);
+      if (messageIds.length) {
+        uSet('activity_dismissed_messages',JSON.stringify([...readActivityIds('activity_dismissed_messages'),...messageIds]));
+      }
+      const success = await markActivityNotifications(notifications.filter(item => !item.is_read).map(item => item.id));
+      if (epoch !== activityAccountEpoch) return;
+      renderHomeActivity();
+      if (!success) showLizaToast('Не удалось очистить все уведомления. Попробуй ещё раз.');
+    }
+
+    async function openActivityNotification(id) {
+      const n = notifications.find(item => String(item.id) === id);
+      if (!n) return;
+      const epoch = activityAccountEpoch;
+      await markActivityNotifications([n.id]);
+      if (epoch !== activityAccountEpoch) return;
+      if (n.type === 'poem') { orbitNavigate('tab-poems'); openPoemScroll(n.target_id,false); }
+      if (n.type === 'song') { orbitNavigate('tab-songs'); openSongPlayer(n.target_id,false); }
+      if (n.type === 'cipher') {
+        if (!shelterDemo) await loadCiphers();
+        if (epoch !== activityAccountEpoch) return;
+        orbitNavigate('tab-cipher');
+        const entry = cipherBook.find(item => item.id === n.target_id) ||
+          (n.target_id === 'cipher' && cipherBook.find(item => n.text === 'Новый шифр: «' + item.title + '»'));
+        if (entry) selectCipher(entry.id);
+      }
+      if (n.type === 'coupon') orbitNavigate('tab-coupons');
+    }
+
+    function activityIcon(type) {
+      return {song:'♪',poem:'▤',cipher:'◇',coupon:'✦'}[type] || '✦';
+    }
+
+    function activityText(notification) {
+      return escapeHtml(String(notification.text ?? '').replace('Диас использовал(а)', 'Диас использовал'));
+    }
+
+    function renderCouponActivity() {
+      const items = notifications.filter(item => item.type === 'coupon');
+      const recent = items.filter((item,index) => index < 5 || !item.is_read);
+      document.getElementById('coupon-activity').hidden = !recent.length;
+      document.getElementById('coupon-activity-list').innerHTML = recent.map(item =>
+        '<li data-activity-type="coupon" data-activity-id="' + escapeHtml(String(item.id)) + '">' +
+          activityText(item) + '</li>').join('');
+    }
+
+    function renderHomeActivity() {
+      const box = document.getElementById('home-activity-list');
+      const rows = [];
+      const unread = unreadActivityMessages();
+      if (unread.length) {
+        const sender = currentRole === 'admin' ? 'Лизы' : 'Диаса';
+        const text = unread.length === 1 ? 'Новое сообщение от ' + sender : 'Новые сообщения от ' + sender + ' · ' + unread.length;
+        rows.push('<button type="button" class="activity-row actionable" onclick="orbitNavigate(\'tab-letters\')">' +
+          '<span aria-hidden="true">✉</span><span>' + text + '</span><span class="activity-time">Новое</span></button>');
+      }
+      for (const item of notifications.filter(n => !n.is_read)) {
+        rows.push('<button type="button" class="activity-row actionable" data-id="' + escapeHtml(String(item.id)) +
+          '" onclick="openActivityNotification(this.dataset.id)"><span aria-hidden="true">' + activityIcon(item.type) +
+          '</span><span>' + activityText(item) + '</span><span class="activity-time">Новое</span></button>');
+      }
+      box.innerHTML = rows.join('');
+      document.getElementById('activity-clear').disabled = !rows.length;
     }
 
     // ===== ПЕСНИ / ПЛЕЕР =====
@@ -4828,7 +4980,24 @@
       if(error)return;
       songsDatabase=data||[];await renderSongsList();restorePlayerPreferences();
     }
-    async function renderSongsList(){const box=document.getElementById('songs-list-container');if(!box)return;if(!songsDatabase.length){box.innerHTML='<div style="color:#94A3B8;font-size:.85rem;padding:14px;">Песен пока нет 🎵</div>';return}const rows=[];for(const x of songsDatabase){const cover=x.cover_path?await signedMedia(x.cover_path):null;rows.push(`<div class="song-card" onclick="openSongPlayer('${x.id}')"><div class="song-cover-thumb">${cover?`<img src="${cover}" alt="">`:'🎵'}</div><div><div class="song-main-title">${escapeHtml(x.title)}</div><div class="song-subtitle">${escapeHtml(x.subtitle||'Песня Созвездия')}</div></div></div>`)}box.innerHTML=rows.join('');}
+    async function renderSongsList() {
+      const box = document.getElementById('songs-list-container');
+      if (!songsDatabase.length) {
+        box.textContent = 'Песен пока нет.';
+        return;
+      }
+      const rows = [];
+      for (const song of songsDatabase) {
+        const cover = song.cover_path ? await signedMedia(song.cover_path) : null;
+        const id = escapeHtml(String(song.id));
+        rows.push(`<div class="song-card" data-activity-type="song" data-activity-target="${id}" onclick="openSongPlayer(this.dataset.activityTarget)">
+          <div class="song-cover-thumb">${cover ? `<img src="${cover}" alt="">` : '♪'}</div>
+          <div><div class="song-main-title">${escapeHtml(song.title)}</div><div class="song-subtitle">${escapeHtml(song.subtitle || 'Песня Созвездия')}</div></div>
+        </div>`);
+      }
+      box.innerHTML = rows.join('');
+      observeActivityRows();
+    }
     async function prepareSong(id,{showFull=false,savePlaceState=false,restoreTime=null,autoplay=false}={}){
       const song=songsDatabase.find(x=>x.id===id);if(!song)return false;
       const audio=document.getElementById('song-audio'),audioUrl=await signedMedia(song.audio_path);if(!audioUrl)return false;
@@ -4848,7 +5017,12 @@
         const apply=()=>{if(audio.dataset.songId!==id)return;try{audio.currentTime=Math.max(0,Math.min(Number(restoreTime)||0,audio.duration||Number(restoreTime)||0))}catch(e){}};
         if(audio.readyState>=1)apply();else audio.addEventListener('loadedmetadata',apply,{once:true});
       }
-      if(showFull){document.getElementById('songs-list-card').style.display='none';document.getElementById('song-player-card').style.display='block';if(savePlaceState)savePlace('tab-songs',{type:'song',id});}
+      if (showFull) {
+        document.getElementById('songs-list-card').style.display = 'none';
+        document.getElementById('song-player-card').style.display = 'block';
+        if (savePlaceState) savePlace('tab-songs',{type:'song',id});
+        if (document.getElementById('tab-songs').classList.contains('active')) checkActivityTarget('song',id);
+      }
       if(autoplay){try{await audio.play()}catch(e){}}
       syncPlayerUi();savePlayerState();
       return true;
@@ -5016,15 +5190,17 @@
     function renderVaultList(){
       const container=document.getElementById('vault-list-container');
       if(!cipherBook.length){container.innerHTML='<p>Шифров пока нет.</p>';return;}
-      container.innerHTML=cipherBook.map(item=>`<button type="button" class="vault-card" data-cipher-id="${escapeHtml(item.id)}" onclick="selectCipher(this.dataset.cipherId)">
+      container.innerHTML=cipherBook.map(item=>`<button type="button" class="vault-card" data-cipher-id="${escapeHtml(item.id)}" data-activity-type="cipher" data-activity-target="${escapeHtml(item.id)}" data-activity-title="${escapeHtml(item.title)}" onclick="selectCipher(this.dataset.cipherId)">
         <span class="vault-card-header">${item.mine?'Твоё послание':item.unlocked?'Открыто':'Закрыто'}</span>
         <span class="vault-card-title">${escapeHtml(item.title)}</span>
         <span class="vault-card-hint">${item.unlocked||item.mine?'Читать':escapeHtml(item.hint||'Введи код, чтобы открыть')}</span>
       </button>`).join('');
+      observeActivityRows();
     }
     function selectCipher(id){
       const item=cipherBook.find(entry=>entry.id===id);
       if(!item)return;
+      checkActivityTarget('cipher',id,item.title);
       selectedCipherId=id;
       if(item.mine||item.unlocked){requestCipher(id);return;}
       document.getElementById('q-desc').textContent=item.hint ? `${item.title} · Подсказка: ${item.hint}` : item.title;

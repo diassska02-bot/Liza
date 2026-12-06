@@ -669,6 +669,11 @@ body.orbit-edition[data-tab="tab-letters"] .chat-compose { padding-block-end: 0;
   background: #3a3150; color: var(--edition-paper); font: 650 .85rem var(--shelter-ui); cursor: pointer;
 }
 .coupon-gift-actions button[type="submit"] { background: #f4c3a7; color: #231731; }
+.telegram-settings-dialog .coupon-gift-actions [hidden] { display: none; }
+.telegram-settings-dialog .coupon-gift-actions a {
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0 13px; border-radius: 9px;
+  background: #f4c3a7; color: #231731; font: 650 .85rem var(--shelter-ui); text-decoration: none;
+}
 .coupon-gift-actions button:disabled { opacity: .65; cursor: default; }
 :is(.coupon-gift-trigger,.coupon-gift-actions button,#gift-hint):focus-visible {
   outline: 2px solid var(--orbit-gold); outline-offset: 2px;

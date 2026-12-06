@@ -2686,8 +2686,8 @@
 
 </style>
   <link rel='stylesheet' href='./shelter.css?v=20261129-messages'>
-  <link rel='stylesheet' href='./shelter-orbit.css?v=20261206-orbits'>
-  <script src='./shelter.js?v=20261206-orbits'></script>
+  <link rel='stylesheet' href='./shelter-orbit.css?v=telegram-1'>
+  <script src='./shelter.js?v=telegram-1'></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
@@ -2874,8 +2874,21 @@
     <button type="button" class="nav-btn" onclick="orbitNavigate('tab-coupons')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-ticket"/></svg><span>Купоны</span></button>
     <button type="button" class="nav-btn" onclick="orbitNavigate('tab-share')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-plus"/></svg><span>Добавить</span></button>
     <button type="button" class="nav-btn admin-only" id="admin-nav-btn" onclick="orbitNavigate('tab-admin')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-gear"/></svg><span>Панель Созвездия</span></button>
+    <button type="button" class="nav-btn" onclick="openTelegramSettings()"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-send"/></svg><span>Уведомления в Telegram</span></button>
     <button type="button" class="nav-btn sidebar-logout" onclick="toggleSidebar(); logoutFromConstellation()"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-exit"/></svg><span>Выйти</span></button>
   </nav>
+
+  <dialog class="coupon-gift-dialog telegram-settings-dialog" id="telegram-settings" aria-labelledby="telegram-title" onclose="closeTelegramSettings()">
+    <h2 id="telegram-title">Уведомления в Telegram</h2>
+    <p>Письма, подарки, купоны, напоминания и новое в Убежище.</p>
+    <p id="telegram-status" role="status"></p>
+    <div class="coupon-gift-actions">
+      <button type="button" onclick="document.getElementById('telegram-settings').close()">Закрыть</button>
+      <button type="button" id="telegram-start" onclick="startTelegramLink()" hidden>Подключить Telegram</button>
+      <a id="telegram-bot-link" target="_blank" rel="noopener noreferrer" hidden>Открыть бота</a>
+      <button type="button" id="telegram-stop" onclick="stopTelegramLink()" hidden>Отключить</button>
+    </div>
+  </dialog>
 
   <div class="gallery-viewer" id="gallery-viewer" onclick="galleryViewerBackdrop(event)">
     <div class="gallery-viewer-inner">
@@ -3581,6 +3594,7 @@
       updateGameHighScoreUI(); updateLastVisitText(); updateHomeActivity(); saveLastVisit();
       appBootedUserId = currentUser.id;
       restoreSavedPlace();
+      followTelegramLink();
     }
 
     async function showAuthScreen() {
@@ -3589,6 +3603,7 @@
       resetChat();
       resetTouchPhrase();
       resetGiftNotice();
+      document.getElementById('telegram-settings').close();
       currentUser = null; currentProfile = null; currentRole = 'user';
       counterpartProfile = null;
       clearInterval(presenceTimer);

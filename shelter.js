@@ -274,6 +274,106 @@ const previewGiftsKey = 'shelter-preview-gifts';
 let giftDraft = null;
 let giftSending = null;
 
+let telegramPollTimer;
+
+function closeTelegramSettings() {
+  clearInterval(telegramPollTimer);
+  const link = document.getElementById('telegram-bot-link');
+  link.removeAttribute('href');
+  link.hidden = true;
+}
+
+async function openTelegramSettings() {
+  const dialog = document.getElementById('telegram-settings');
+  if (!currentUser || dialog.open) return;
+  if (document.getElementById('sidebar').classList.contains('active')) toggleSidebar();
+  dialog.showModal();
+  document.getElementById('telegram-start').hidden = true;
+  document.getElementById('telegram-stop').hidden = true;
+  document.getElementById('telegram-status').textContent = shelterDemo
+    ? 'Подключить Telegram можно в рабочем Убежище.' : 'Проверяю подключение…';
+  if (shelterDemo) return;
+  await loadTelegramStatus(true);
+  if (dialog.open) telegramPollTimer = setInterval(loadTelegramStatus,8000);
+}
+
+async function loadTelegramStatus(reportError = false) {
+  const owner = currentUser?.id;
+  const dialog = document.getElementById('telegram-settings');
+  if (!owner || !dialog.open) return;
+  const {data,error} = await sb.rpc('shelter_telegram_status');
+  if (currentUser?.id !== owner || !dialog.open) return;
+  const status = document.getElementById('telegram-status');
+  if (error) {
+    if (reportError) status.textContent = 'Статус недоступен. Закрой окно и попробуй ещё раз.';
+    return;
+  }
+  const link = document.getElementById('telegram-bot-link');
+  if (data?.connected) {
+    link.removeAttribute('href');
+    link.hidden = true;
+  }
+  document.getElementById('telegram-stop').hidden = !data?.connected;
+  document.getElementById('telegram-start').hidden = !data?.ready || data.connected;
+  status.textContent = data?.connected ? 'Telegram подключён.' : !link.hidden
+    ? 'Открой бота и нажми «Старт». Ссылка действует 10 минут.'
+    : data?.ready ? 'Подключи личный чат с ботом.' : 'Бот пока недоступен.';
+}
+
+async function startTelegramLink() {
+  const owner = currentUser?.id;
+  const button = document.getElementById('telegram-start');
+  if (!owner || button.disabled || shelterDemo) return;
+  button.disabled = true;
+  try {
+    const {data,error} = await sb.rpc('shelter_telegram_start');
+    if (currentUser?.id !== owner || !document.getElementById('telegram-settings').open) return;
+    const status = document.getElementById('telegram-status');
+    if (error || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[a-f0-9]{64}$/.test(data||'')) {
+      status.textContent = 'Ссылка не готова. Попробуй ещё раз.';
+      return;
+    }
+    const link = document.getElementById('telegram-bot-link');
+    link.href = data;
+    link.hidden = false;
+    status.textContent = 'Открой бота и нажми «Старт». Ссылка действует 10 минут.';
+    link.focus();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function stopTelegramLink() {
+  const owner = currentUser?.id;
+  const button = document.getElementById('telegram-stop');
+  if (!owner || button.disabled || shelterDemo) return;
+  button.disabled = true;
+  try {
+    const {error} = await sb.rpc('shelter_telegram_stop');
+    if (currentUser?.id !== owner || !document.getElementById('telegram-settings').open) return;
+    if (error) document.getElementById('telegram-status').textContent = 'Не удалось отключить Telegram. Попробуй ещё раз.';
+    else await loadTelegramStatus(true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function followTelegramLink() {
+  const url = new URL(location.href);
+  const destination = url.searchParams.get('telegram');
+  const routes = new Map([
+    ['home','tab-home'],['letters','tab-letters'],['calendar','tab-calendar'],['coupons','tab-coupons'],
+    ['songs','tab-songs'],['gallery','tab-gallery'],['poems','tab-poems'],['cipher','tab-cipher'],
+  ]);
+  const tab = routes.get(destination);
+  if (!tab) return;
+  url.searchParams.delete('telegram');
+  history.replaceState(history.state,'',url);
+  if (tab === 'tab-songs' || tab === 'tab-gallery') orbitNavigate('tab-media');
+  orbitNavigate(tab);
+  if (destination === 'home') requestAnimationFrame(() => document.getElementById('home-activity-card').scrollIntoView());
+}
+
 function openGiftNotice() {
   const dialog = document.getElementById('gift-notice');
   if (!currentUser || giftSending || dialog.open) return;

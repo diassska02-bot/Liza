@@ -2686,8 +2686,8 @@
 
 </style>
   <link rel='stylesheet' href='./shelter.css?v=20261129-messages'>
-  <link rel='stylesheet' href='./shelter-orbit.css?v=20261129-messages'>
-  <script src='./shelter.js?v=20261129-messages'></script>
+  <link rel='stylesheet' href='./shelter-orbit.css?v=20261206-sky'>
+  <script src='./shelter.js?v=20261206-sky'></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
@@ -2879,6 +2879,7 @@
             <div class="orbit-photo"></div>
           </div>
           <h1 id="greeting-title">Привет, Лиза</h1>
+          <p class="partner-presence" data-partner-presence></p>
         </div>
 
         <div class="today-panel" hidden>
@@ -2886,21 +2887,14 @@
             <span class="today-stat-label">Сегодня</span>
             <span class="today-stat-value" id="today-date">--</span>
           </div>
-          <div class="today-stat">
-            <span class="today-stat-label" id="counterpart-label">Созвездие рядом</span>
-            <span class="today-stat-value" id="last-visit-text">—</span>
-          </div>
         </div>
 
-        <div class="touch-orb-card liza-only" id="constellation-card" hidden>
-          <canvas id="constellation-canvas" aria-hidden="true"></canvas>
-          <div class="constellation-glow"></div>
-          <button class="constellation-core" id="constellation-core" onclick="touchConstellation()" aria-label="Прикоснуться к созвездию">
-            <span class="touch-orb-icon">✦</span>
-            <span class="touch-orb-text" id="touch-text">Прикоснись к созвездию...</span>
-            <span class="orb-hint">нажми — и оно ответит</span>
+        <div class="home-star liza-only" id="constellation-card">
+          <button type="button" class="home-star-button" id="constellation-core" onclick="touchConstellation()" aria-controls="touch-text">
+            <span aria-hidden="true">✦</span>
+            <span id="star-button-label">Прикоснись к звезде</span>
           </button>
-          <div class="constellation-pulse" id="constellation-pulse"></div>
+          <p id="touch-text" aria-live="polite" aria-atomic="true"></p>
         </div>
 
         <nav class="orbit-home-nav" aria-label="Разделы Убежища">
@@ -3048,6 +3042,7 @@
         <header class="chat-header">
           <button class="back-btn" type="button" onclick="orbitNavigate('tab-home')">Главная</button>
           <h1 id="chat-heading">Письма</h1>
+          <p class="partner-presence" data-partner-presence></p>
         </header>
         <div id="chat-history" class="chat-history" aria-label="История переписки" tabindex="0"></div>
         <p id="chat-load-status" class="chat-status" role="status"></p>
@@ -3071,6 +3066,7 @@
             <button type="button" class="chat-icon-button" onclick="closeChatActions()" aria-label="Закрыть меню сообщения">×</button>
           </div>
           <p id="chat-actions-preview"></p>
+          <div class="chat-reaction-picker" role="group" aria-label="Поставить реакцию"></div>
           <div class="chat-action-list">
             <button type="button" data-chat-action="reply">Ответить</button>
             <button type="button" data-chat-action="copy">Копировать текст</button>
@@ -3513,7 +3509,7 @@
       document.getElementById('account-name').textContent = data.display_name || user.email || 'Пользователь';
       document.getElementById('account-role').textContent = currentRole === 'admin' ? '• Созвездие' : '• Личный профиль';
       const topStatus=document.getElementById('top-status-text'); if(topStatus) topStatus.textContent=currentRole==='admin'?'Режим Созвездия':'Созвездие любит Вас';
-      applyTimeOfDay(); updateTodayDate();
+      applyTimeOfDay(); updateTodayDate(); updateLastVisitText(); renderTouchPhrase();
     }
 
     let appBootedUserId = null;
@@ -3536,11 +3532,17 @@
       gameHighScore = parseInt(uGet('star_high_score') || '0', 10);
       await Promise.all([loadSharedHighScores(), loadMessages(), loadCouponsState(), loadRemotePoems(), loadSongs(), loadNotifications(), loadCiphers(), loadAdminDashboardExtras(), loadCounterpartPresence(), loadConstellationSettings(), loadGallery(), loadCalendarReminders()]);
       await loadRemoteFavorites();
-      await markPresence(true);
+      if (!document.hidden) await markPresence(true);
       subscribeRealtime();
       subscribeRealtimeV3();
       clearInterval(presenceTimer);
-      presenceTimer = setInterval(() => markPresence(true), 45000);
+      presenceTimer = setInterval(() => {
+        updateLastVisitText();
+        if (!document.hidden) {
+          void markPresence(true);
+          void loadCounterpartPresence();
+        }
+      }, 30000);
       updateGameHighScoreUI(); updateLastVisitText(); updateHomeActivity(); saveLastVisit();
       appBootedUserId = currentUser.id;
       restoreSavedPlace();
@@ -3551,6 +3553,8 @@
       if (currentUser) resetSongPlayback();
       resetChat();
       currentUser = null; currentProfile = null; currentRole = 'user';
+      counterpartProfile = null;
+      clearInterval(presenceTimer);
       calendarReminders=[];calendarReminderProfiles={};calendarRemindersStatus='loading';calendarReminderOwner=null;
       document.getElementById('calendar-due-banner').hidden=true;
       resetActivityNotifications();
@@ -3567,7 +3571,12 @@
       await sb.from('profiles').update({ online, last_seen: new Date().toISOString() }).eq('id', currentUser.id);
     }
 
-    window.addEventListener('pagehide', () => { if (currentUser && !shelterDemo) markPresence(false); });
+    document.addEventListener('visibilitychange', () => {
+      if (!currentUser || shelterDemo || document.hidden) return;
+      updateLastVisitText();
+      void markPresence(true);
+      void loadCounterpartPresence();
+    });
     document.getElementById('auth-form').addEventListener('submit',event=>{
       event.preventDefault();
       loginToConstellation();
@@ -3617,12 +3626,12 @@
 
     function createStars() {
       stars = [];
-      const count = Math.floor((canvas.width * canvas.height) / 3200);
+      const count = Math.min(1050, Math.floor((canvas.width * canvas.height) / 1260));
       for (let i = 0; i < count; i++) {
         stars.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          radius: Math.random() * 1.5 + 0.4,
+          radius: Math.random() < .13 ? Math.random() * .55 + 1 : Math.random() * .7 + .25,
           alpha: Math.random(),
           speed: 0.006 + Math.random() * 0.015
         });
@@ -3649,11 +3658,12 @@
 
     function renderLoop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      requestAnimationFrame(renderLoop);
-      if (skyReducedMotion.matches) return;
+      const stationary = skyReducedMotion.matches;
+      if (stationary) setTimeout(renderLoop,350);
+      else requestAnimationFrame(renderLoop);
 
       const edition = Boolean(document.body.dataset.edition);
-      for (let i = 0; !edition && i < stars.length; i++) {
+      for (let i = 0; !stationary && !edition && i < stars.length; i++) {
         for (let j = i + 1; j < stars.length; j++) {
           const dx = stars[i].x - stars[j].x;
           const dy = stars[i].y - stars[j].y;
@@ -3671,13 +3681,14 @@
       }
 
       stars.forEach(star => {
-        star.alpha += star.speed;
+        if (!stationary) star.alpha += star.speed;
         const currentAlpha = Math.abs(Math.sin(star.alpha));
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${currentAlpha * (edition ? .36 : .85)})`;
+        ctx.fillStyle = `rgba(220, 229, 255, ${edition ? .18 + currentAlpha * .47 : currentAlpha * .85})`;
         ctx.fill();
       });
+      if (stationary) return;
 
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
@@ -3922,31 +3933,37 @@
       uSet('last_visit', String(Date.now()));
     }
 
-    function relativePresenceText(profile) {
-      if(!profile) return '—';
-      const recent=profile.last_seen && Date.now()-new Date(profile.last_seen).getTime()<90000;
-      if(profile.online && recent) return 'сейчас здесь ✦';
-      if(!profile.last_seen) return 'ещё не заходила';
-      const mins=Math.max(0,Math.floor((Date.now()-new Date(profile.last_seen).getTime())/60000));
-      if(mins<1)return 'только что';
-      if(mins<60)return `${mins} мин назад`;
-      const h=Math.floor(mins/60); if(h<24)return `${h} ч назад`;
-      const d=Math.floor(h/24); return d===1?'вчера':`${d} дн назад`;
+    function partnerPresence() {
+      const name = currentRole === 'admin' ? 'Лиза' : 'Диас';
+      const lastSeen = counterpartProfile?.last_seen && new Date(counterpartProfile.last_seen);
+      const elapsed = lastSeen ? Date.now()-lastSeen.getTime() : NaN;
+      if (counterpartProfile?.online && elapsed < 90000) return {text:`${name} · в сети`,online:true};
+      if (!Number.isFinite(elapsed)) return {text:`${name} · нет данных о визите`,online:false};
+      const timeZone = currentRole === 'admin' ? 'Asia/Almaty' : 'Europe/Moscow';
+      const time = new Intl.DateTimeFormat('ru-RU',{timeZone,hour:'2-digit',minute:'2-digit'}).format(lastSeen);
+      const day = new Intl.DateTimeFormat('ru-RU',{timeZone,day:'numeric',month:'long'});
+      const date = day.format(lastSeen) === day.format(new Date()) && elapsed < 86400000 ? 'сегодня' : day.format(lastSeen);
+      const verb = currentRole === 'admin' ? 'была' : 'был';
+      return {text:`${name} · ${verb} ${date} в ${time}`,online:false};
     }
 
     async function loadCounterpartPresence(){
-      if(!currentUser)return;
+      const owner = currentUser?.id;
+      if (!owner || shelterDemo) return;
       const wanted=currentRole==='admin'?'user':'admin';
-      const {data}=await sb.from('profiles').select('id,display_name,role,online,last_seen').eq('role',wanted).limit(1).maybeSingle();
-      counterpartProfile=data||null;
-      const label=document.getElementById('counterpart-label');
-      if(label) label.textContent=currentRole==='admin'?'Лиза была здесь':'Созвездие рядом';
-      updateLastVisitText();
+      const {data,error}=await sb.from('profiles').select('online,last_seen').eq('role',wanted).limit(1).maybeSingle();
+      if (!error && currentUser?.id === owner) {
+        counterpartProfile=data || null;
+        updateLastVisitText();
+      }
     }
 
     function updateLastVisitText() {
-      const el=document.getElementById('last-visit-text'); if(!el)return;
-      el.textContent=relativePresenceText(counterpartProfile);
+      const {text,online} = partnerPresence();
+      document.querySelectorAll('[data-partner-presence]').forEach(el => {
+        el.classList.toggle('is-online',online);
+        if (el.textContent !== text) el.textContent=text;
+      });
     }
 
     function updateTodayDate() {
@@ -4157,180 +4174,6 @@
       }
       restoreSavedPlace();
     }
-
-    // 6. ПРИКОСНОВЕНИЕ К СОЗВЕЗДИЮ (30 фраз)
-    const touchPhrases = [
-      "Люблю тебя ❤️", "Мяу 🐾", "Хочу тебя ✨", "Извращенка моя 😏", "бе 😛",
-      "Попалась! Обнимаю крепко-крепко.", "Ты моё главное сокровище 🌟", "Самая красивая кисонька на свете.",
-      "Кусь за щёчку! 😼", "Ты чего такая милая, а?", "Мои мысли сейчас только о тебе.",
-      "Погладил тебя по голове 💫", "Ты невероятная умничка!", "Скучаю безумно каждую секунду.",
-      "Твоя улыбка — чистая магия.", "Зацеловал бы прямо сейчас.", "Самый лучший человечек во всей вселенной.",
-      "Не забывай, что ты под моей защитой.", "Мур-мур 🐾", "Хочу укутать тебя в плед и не отпускать.",
-      "Ты украла моё сердечко навсегда.", "Ты просто прелесть, честно.", "Посылаю заряд тепла прямо в сердечко ⚡❤️",
-      "Сладкая моя девочка.", "Никому тебя не отдам.", "Улыбнись, тебе безумно идёт!",
-      "Моё любимое вредное чудо.", "Жду не дождусь, когда смогу тебя обнять.", "Самая стойкая и прекрасная.",
-      "Ты сияешь ярче всех звёзд ✨"
-    ];
-
-    let touchDeck = [];
-
-    // 6. ЖИВОЕ СОЗВЕЗДИЕ
-    const constellationCanvas = document.getElementById('constellation-canvas');
-    const constellationCtx = constellationCanvas.getContext('2d');
-    const constellationCard = document.getElementById('constellation-card');
-    let constellationStars = [];
-    let constellationPointer = { x: 0, y: 0, active: false };
-
-    function resizeConstellation() {
-      if (constellationCard.hidden) return;
-      const rect = constellationCard.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      constellationCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      constellationCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      constellationCanvas.style.width = rect.width + 'px';
-      constellationCanvas.style.height = rect.height + 'px';
-      constellationCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      constellationStars = Array.from({length: 15}, (_, i) => ({
-        x: 20 + Math.random() * Math.max(20, rect.width - 40),
-        y: 20 + Math.random() * Math.max(20, rect.height - 40),
-        r: i < 4 ? Math.random() * 1.6 + 1.4 : Math.random() * 1.1 + .55,
-        phase: Math.random() * Math.PI * 2,
-        speed: .006 + Math.random() * .012,
-        vx: (Math.random() - .5) * .045,
-        vy: (Math.random() - .5) * .045
-      }));
-    }
-
-    function renderConstellation() {
-      if (constellationCard.hidden) return;
-      const rect = constellationCard.getBoundingClientRect();
-      constellationCtx.clearRect(0, 0, rect.width, rect.height);
-
-      constellationStars.forEach(star => {
-        star.phase += star.speed;
-        star.x += star.vx;
-        star.y += star.vy;
-        if (star.x < 10 || star.x > rect.width - 10) star.vx *= -1;
-        if (star.y < 10 || star.y > rect.height - 10) star.vy *= -1;
-      });
-
-      const all = constellationStars;
-      for (let i = 0; i < all.length; i++) {
-        for (let j = i + 1; j < all.length; j++) {
-          const dx = all[i].x - all[j].x;
-          const dy = all[i].y - all[j].y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 92) {
-            const alpha = .18 * (1 - dist / 92);
-            constellationCtx.beginPath();
-            constellationCtx.moveTo(all[i].x, all[i].y);
-            constellationCtx.lineTo(all[j].x, all[j].y);
-            constellationCtx.strokeStyle = `rgba(245,158,11,${alpha})`;
-            constellationCtx.lineWidth = .55;
-            constellationCtx.stroke();
-          }
-        }
-      }
-
-      all.forEach(star => {
-        const a = .35 + Math.abs(Math.sin(star.phase)) * .55;
-        constellationCtx.beginPath();
-        constellationCtx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-        constellationCtx.fillStyle = `rgba(255,255,255,${a})`;
-        constellationCtx.shadowBlur = 7;
-        constellationCtx.shadowColor = 'rgba(245,158,11,.55)';
-        constellationCtx.fill();
-        constellationCtx.shadowBlur = 0;
-      });
-
-      if (constellationPointer.active) {
-        const p = constellationPointer;
-        constellationCtx.beginPath();
-        constellationCtx.arc(p.x, p.y, 46, 0, Math.PI * 2);
-        constellationCtx.strokeStyle = 'rgba(245,158,11,.12)';
-        constellationCtx.stroke();
-
-        all.forEach(star => {
-          const dx = star.x - p.x;
-          const dy = star.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 125) {
-            constellationCtx.beginPath();
-            constellationCtx.moveTo(star.x, star.y);
-            constellationCtx.lineTo(p.x, p.y);
-            constellationCtx.strokeStyle = `rgba(255,255,255,${.12 * (1 - dist / 125)})`;
-            constellationCtx.stroke();
-          }
-        });
-      }
-
-      requestAnimationFrame(renderConstellation);
-    }
-
-    function setConstellationPointer(clientX, clientY, active = true) {
-      const rect = constellationCard.getBoundingClientRect();
-      constellationPointer.x = clientX - rect.left;
-      constellationPointer.y = clientY - rect.top;
-      constellationPointer.active = active;
-    }
-
-    constellationCard.addEventListener('pointermove', e => {
-      setConstellationPointer(e.clientX, e.clientY, true);
-    });
-    constellationCard.addEventListener('pointerleave', () => {
-      constellationPointer.active = false;
-    });
-
-    function touchConstellation() {
-      const el = document.getElementById('touch-text');
-      if (touchDeck.length === 0) touchDeck = [...touchPhrases].sort(() => Math.random() - 0.5);
-      const phrase = touchDeck.pop();
-
-      el.style.opacity = '0';
-
-      const pulse = document.getElementById('constellation-pulse');
-      pulse.classList.remove('active');
-      void pulse.offsetWidth;
-      pulse.classList.add('active');
-
-      const rect = constellationCard.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      for (let i = 0; i < 28; i++) {
-        sparkles.push({
-          x: cx + (Math.random() - 0.5) * 95,
-          y: cy + (Math.random() - 0.5) * 95,
-          size: Math.random() * 3.5 + 1,
-          alpha: 1,
-          color: Math.random() > 0.25 ? '#F59E0B' : '#FFFFFF'
-        });
-      }
-
-      constellationStars.forEach(star => {
-        const dx = star.x - rect.width / 2;
-        const dy = star.y - rect.height / 2;
-        const dist = Math.max(1, Math.hypot(dx, dy));
-        if (dist < 145) {
-          star.x += (dx / dist) * 9;
-          star.y += (dy / dist) * 9;
-        }
-      });
-
-      if (navigator.vibrate) navigator.vibrate(12);
-
-      setTimeout(() => {
-        el.innerText = phrase;
-        el.style.opacity = '1';
-      }, 170);
-    }
-
-    window.addEventListener('resize', resizeConstellation);
-    setTimeout(() => {
-      resizeConstellation();
-      renderConstellation();
-    }, 50);
 
     // 7. ОРАКУЛ ЧУВСТВ
     const crystalPredictions = [
@@ -4635,6 +4478,7 @@
       if (realtimeChannel) sb.removeChannel(realtimeChannel);
       realtimeChannel = sb.channel('constellation-live')
         .on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>loadMessages())
+        .on('postgres_changes',{event:'*',schema:'public',table:'shelter_chat_reactions'},()=>loadMessages())
         .on('postgres_changes',{event:'*',schema:'public',table:'poems'},()=>loadRemotePoems())
         .on('postgres_changes',{event:'*',schema:'public',table:'game_scores'},()=>loadSharedHighScores())
         .on('postgres_changes',{event:'*',schema:'public',table:'gallery_albums'},()=>loadGallery())

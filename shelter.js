@@ -1,5 +1,68 @@
 const shelterDemo = ['localhost', '127.0.0.1', ''].includes(location.hostname)
   && new URLSearchParams(location.search).has('preview');
+const previewStarPhrases = [];
+let starPhraseRequest = 0;
+
+function previewStarPhrase(advance) {
+  const key = 'star_deck_v1';
+  const state = JSON.parse(uGet(key) || '{"seen":[],"last":null}');
+  if (advance) {
+    let available = previewStarPhrases.map((_, index) => index).filter(index => !state.seen.includes(index));
+    if (!available.length) {
+      state.seen = [];
+      available = previewStarPhrases.map((_, index) => index).filter(index => index !== state.last);
+    }
+    if (!available.length) return '';
+    state.last = available[Math.floor(Math.random() * available.length)];
+    state.seen.push(state.last);
+    uSet(key,JSON.stringify(state));
+  }
+  return previewStarPhrases[state.last] || '';
+}
+
+async function renderTouchPhrase(advance = false) {
+  const request = ++starPhraseRequest;
+  const owner = currentUser?.id;
+  const button = document.getElementById('constellation-core');
+  const label = document.getElementById('star-button-label');
+  const text = document.getElementById('touch-text');
+  button.disabled = advance;
+  if (!advance) {
+    text.textContent = '';
+    label.textContent = 'Прикоснись к звезде';
+  }
+  if (!owner || currentRole !== 'user') return;
+  try {
+    let phrase;
+    if (shelterDemo) phrase = previewStarPhrase(advance);
+    else {
+      const {data,error} = await sb.rpc('shelter_star_for_liza',{p_advance:advance});
+      if (error) throw error;
+      phrase = data;
+    }
+    if (request !== starPhraseRequest || currentUser?.id !== owner || !phrase) return;
+    text.textContent = phrase;
+    label.textContent = 'Ещё от Созвездия';
+    if (advance && !skyReducedMotion.matches) button.animate([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],
+      {duration:420,easing:'ease-out'});
+  } catch {
+    if (advance && request === starPhraseRequest && currentUser?.id === owner) {
+      showLizaToast('Звезда пока не ответила. Попробуй ещё раз.');
+    }
+  } finally {
+    if (request === starPhraseRequest) button.disabled = false;
+  }
+}
+
+function touchConstellation() {
+  if (currentRole === 'user' && !document.getElementById('constellation-core').disabled) void renderTouchPhrase(true);
+}
+
+function renderPreviewPresence() {
+  const online = currentRole === 'user';
+  counterpartProfile = {online,last_seen:new Date(Date.now()-(online ? 0 : 24 * 60000)).toISOString()};
+  updateLastVisitText();
+}
 const shelterDemoCiphers = new Map([
   ['demo-cipher', {code:'160426',title:'Звезда у окна',hint:'Код для демо: 160426',body:'У каждой звезды здесь есть имя. Эта — твоя.'}]
 ]);
@@ -296,6 +359,8 @@ function shelterStartDemo() {
     setAuthError('');
     switchTab('tab-home');
     shelterDemoActivity();
+    renderPreviewPresence();
+    void renderTouchPhrase();
     return;
   }
   document.getElementById('account-name').textContent = currentProfile.display_name;
@@ -340,7 +405,8 @@ function shelterStartDemo() {
 
   cipherBook = [{id:'demo-cipher',title:'Звезда у окна',hint:'Код для демо: 160426',mine:false,unlocked:false}];
   renderCityWeather('almaty',8,3,22);
-  document.getElementById('last-visit-text').textContent = 'рядом ✦';
+  renderPreviewPresence();
+  void renderTouchPhrase();
   updateDedovskTime();
   updateAlmatyTime();
   applyTimeOfDay();
@@ -356,6 +422,10 @@ function shelterStartDemo() {
 const chatDay = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', dateStyle:'long'});
 const chatTime = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit'});
 const previewChatKey = 'shelter-preview-chat';
+const chatReactions = new Map([
+  ['❤️','Сердце'], ['🥰','Нежность'], ['😂','Смешно'], ['👍','Нравится'], ['🔥','Огонь'], ['✨','Искры']
+]);
+const pendingChatReactions = new Map();
 let chatMessages = [];
 let chatLoaded = false;
 let chatRequest = 0;
@@ -402,6 +472,11 @@ function bindChat() {
   history.addEventListener('scroll', markVisibleChatRead, {passive:true});
   history.addEventListener('click', event => {
     const bubble = event.target.closest('[data-chat-message]');
+    const reaction = event.target.closest('button[data-chat-reaction]');
+    if (bubble && reaction) {
+      void setChatReaction(bubble.dataset.chatMessage,reaction.dataset.chatReaction);
+      return;
+    }
     if (!bubble || (event.target.closest('button') && !event.target.closest('.chat-more')) ||
         !window.getSelection()?.isCollapsed) return;
     openChatActions(bubble.dataset.chatMessage);
@@ -415,6 +490,13 @@ function bindChat() {
   const actions = document.getElementById('chat-message-actions');
   actions.addEventListener('click', event => {
     if (event.target === actions) closeChatActions();
+    const reaction = event.target.closest('button[data-chat-reaction]');
+    if (reaction) {
+      const id = chatActionId;
+      closeChatActions();
+      void setChatReaction(id,reaction.dataset.chatReaction);
+      return;
+    }
     const action = event.target.closest('[data-chat-action]')?.dataset.chatAction;
     if (action) void runChatAction(action);
   });
@@ -455,6 +537,7 @@ function resetChat() {
   closeChatActions();
   chatPendingReads.clear();
   chatConfirmedReads.clear();
+  pendingChatReactions.clear();
   document.getElementById('chat-text').value = '';
   document.getElementById('chat-send-status').textContent = '';
   document.getElementById('chat-load-status').textContent = '';
@@ -525,6 +608,7 @@ function renderChat(toBottom = false) {
       <strong class="chat-author">${chatAuthor(message)}</strong>
       ${quote}
       <p class="chat-text">${escapeHtml(message.body)}</p>
+      ${renderChatReactions(message)}
       <div class="chat-bubble-footer">
         ${message.edited_at ? '<span class="chat-edited">изменено</span>' : ''}
         <time datetime="${escapeHtml(message.created_at)}">${chatTime.format(date)}</time>
@@ -570,9 +654,15 @@ async function loadMessages() {
   if (!chatLoaded) status.textContent = 'Загружаю переписку…';
   const messages = [];
   const pageSize = 250;
+  let columns = '*,shelter_chat_reactions(user_id,emoji)';
   for (let offset = 0; ; offset += pageSize) {
-    const {data,error} = await sb.from('messages').select('*').order('created_at').order('id')
+    const page = () => sb.from('messages').select(columns).order('created_at').order('id')
       .range(offset, offset + pageSize - 1);
+    let {data,error} = await page();
+    if (error?.code === 'PGRST200' && columns !== '*') {
+      columns = '*';
+      ({data,error} = await page());
+    }
     if (currentUser?.id !== account || request !== chatRequest) return;
     if (error) {
       status.textContent = 'Не удалось обновить переписку. Проверю подключение ещё раз.';
@@ -630,6 +720,10 @@ function openChatActions(id) {
   if (!message || !currentUser || dialog.open) return;
   chatActionId = id;
   dialog.querySelector('#chat-actions-preview').textContent = chatSnippet(message);
+  const selected = ownChatReaction(message);
+  dialog.querySelector('.chat-reaction-picker').innerHTML = Array.from(chatReactions, ([emoji,label]) =>
+    `<button type="button" data-chat-reaction="${emoji}" aria-label="${label}" aria-pressed="${selected === emoji}">${emoji}</button>`
+  ).join('');
   const own = message.sender_id === currentUser.id;
   dialog.querySelector('[data-chat-action="edit"]').hidden = !own;
   dialog.querySelector('[data-chat-action="delete"]').hidden = !own && (shelterDemo || currentRole !== 'admin');
@@ -639,6 +733,53 @@ function openChatActions(id) {
 function closeChatActions() {
   document.getElementById('chat-message-actions').close();
   chatActionId = null;
+}
+
+function ownChatReaction(message) {
+  return message.shelter_chat_reactions?.find(row => row.user_id === currentUser?.id)?.emoji;
+}
+
+function renderChatReactions(message) {
+  const reactions = message.shelter_chat_reactions || [];
+  if (!reactions.length) return '';
+  const buttons = Array.from(chatReactions, ([emoji,label]) => {
+    const users = reactions.filter(row => row.emoji === emoji);
+    if (!users.length) return '';
+    const mine = users.some(row => row.user_id === currentUser.id);
+    const names = users.map(row => row.user_id === currentUser.id ? 'Ты' : currentRole === 'admin' ? 'Лиза' : 'Диас').join(', ');
+    return `<button type="button" data-chat-reaction="${emoji}" aria-label="${label}, ${names}" title="${names}" aria-pressed="${mine}">${emoji}<span>${users.length}</span></button>`;
+  }).join('');
+  return `<div class="chat-reactions" aria-label="Реакции">${buttons}</div>`;
+}
+
+async function setChatReaction(id, emoji) {
+  const owner = currentUser?.id;
+  const message = chatMessages.find(row => row.id === id);
+  if (!owner || !message || !chatReactions.has(emoji) || pendingChatReactions.has(id)) return;
+  const remove = ownChatReaction(message) === emoji;
+  const attempt = {};
+  pendingChatReactions.set(id,attempt);
+  try {
+    if (shelterDemo) {
+      loadPreviewChat();
+      const fresh = chatMessages.find(row => row.id === id);
+      if (!fresh) return;
+      fresh.shelter_chat_reactions = (fresh.shelter_chat_reactions || []).filter(row => row.user_id !== owner);
+      if (!remove) fresh.shelter_chat_reactions.push({user_id:owner,emoji});
+      localStorage.setItem(previewChatKey,JSON.stringify(chatMessages));
+      renderChat();
+    } else {
+      const table = sb.from('shelter_chat_reactions');
+      const {error} = remove ? await table.delete().eq('message_id',id).eq('user_id',owner) :
+        await table.upsert({message_id:id,user_id:owner,emoji},{onConflict:'message_id,user_id'});
+      if (error) throw error;
+      if (currentUser?.id === owner) await loadMessages();
+    }
+  } catch {
+    if (currentUser?.id === owner) showLizaToast('Реакция не сохранилась. Попробуй ещё раз.');
+  } finally {
+    if (pendingChatReactions.get(id) === attempt) pendingChatReactions.delete(id);
+  }
 }
 
 async function runChatAction(action) {
@@ -773,7 +914,8 @@ async function sendChatMessage(event) {
   } catch (error) {
     if (chatSending === attempt && currentUser?.id === owner) {
       status.textContent = editing ? 'Не удалось сохранить правку. Текст остался в поле ввода.' :
-        error?.code === '23503' && reply ? 'Сообщение для ответа недоступно. Можно отменить цитату и отправить текст.' :
+        error?.code === '23503' && reply ? 'Сообщение для ответа недоступно. Убери цитату, чтобы отправить текст.' :
+        ['PGRST204','42703'].includes(error?.code) && reply ? 'Ответы с цитатой пока недоступны. Текст сохранён в черновике.' :
         'Не удалось отправить. Текст остался в поле ввода.';
     }
   } finally {

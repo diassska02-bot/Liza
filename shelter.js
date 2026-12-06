@@ -367,7 +367,12 @@ function followTelegramLink() {
   ]);
   const tab = routes.get(destination);
   if (!tab) return;
+  const message = url.searchParams.get('message');
+  if (destination === 'letters' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(message || '')) {
+    chatLinkTarget = message.toLowerCase();
+  }
   url.searchParams.delete('telegram');
+  if (destination === 'letters') url.searchParams.delete('message');
   history.replaceState(history.state,'',url);
   if (tab === 'tab-songs' || tab === 'tab-gallery') orbitNavigate('tab-media');
   orbitNavigate(tab);
@@ -630,6 +635,7 @@ const chatReactions = new Map([
 ]);
 const pendingChatReactions = new Map();
 let chatMessages = [];
+let chatLinkTarget = null;
 let chatLoaded = false;
 let chatRequest = 0;
 let chatReplyId = null;
@@ -696,6 +702,7 @@ function bindChat() {
     const reaction = event.target.closest('button[data-chat-reaction]');
     if (reaction) {
       const id = chatActionId;
+      closeChatActions();
       void setChatReaction(id,reaction.dataset.chatReaction);
       return;
     }
@@ -731,6 +738,7 @@ function changeChatDraft() {
 function resetChat() {
   chatRequest++;
   chatMessages = [];
+  chatLinkTarget = null;
   chatLoaded = false;
   chatDraftOwner = chatReplyId = chatDraftId = null;
   chatEditing = null;
@@ -820,6 +828,14 @@ function renderChat(toBottom = false) {
   }).join('');
   if (chatLoaded && !chatMessages.length) history.innerHTML = '<p class="chat-empty">Здесь появится ваша переписка.</p>';
   history.scrollTop = pinned ? history.scrollHeight : previousScroll;
+  if (chatLinkTarget && chatLoaded) {
+    const row = document.getElementById('chat-message-' + chatLinkTarget);
+    chatLinkTarget = null;
+    if (row) {
+      row.scrollIntoView({block:'center',behavior:'instant'});
+      row.focus({preventScroll:true});
+    } else if (!shelterDemo) showLizaToast('Сообщение недоступно. Переписка открыта.');
+  }
   renderChatReply();
   requestAnimationFrame(markVisibleChatRead);
 }
@@ -978,14 +994,6 @@ async function setChatReaction(id, emoji) {
       if (error) throw error;
       if (currentUser?.id === owner) await loadMessages();
       if (data === 'limit') throw new Error('reaction_limit');
-    }
-    if (chatActionId === id) {
-      const updated = chatMessages.find(row => row.id === id);
-      if (updated) {
-        const mine = ownChatReactions(updated);
-        document.querySelectorAll('.chat-reaction-picker button').forEach(button =>
-          button.setAttribute('aria-pressed',String(mine.includes(button.dataset.chatReaction))));
-      }
     }
   } catch(error) {
     if (currentUser?.id === owner) showLizaToast(error.message === 'reaction_limit' ?

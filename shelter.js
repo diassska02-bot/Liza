@@ -405,6 +405,13 @@ function readPreviewGifts() {
   return Array.isArray(data) ? data : [];
 }
 
+function savePreviewNotice(type,target,text,id=crypto.randomUUID()) {
+  const notices = readPreviewGifts();
+  const role = currentRole === 'admin' ? 'user' : 'admin';
+  notices.unshift({id,recipient_role:role,type,target_id:target,text});
+  localStorage.setItem(previewGiftsKey,JSON.stringify(notices));
+}
+
 function bindGiftNotice() {
   document.getElementById('gift-form').addEventListener('submit',sendGiftNotice);
   document.getElementById('gift-notice').addEventListener('cancel',event => {
@@ -434,9 +441,7 @@ async function sendGiftNotice(event) {
   status.textContent = 'Отправляю…';
   try {
     if (shelterDemo) {
-      const gifts = readPreviewGifts();
-      gifts.unshift({id,recipient_role:recipient,type:'gift',target_id:id,text});
-      localStorage.setItem(previewGiftsKey,JSON.stringify(gifts));
+      savePreviewNotice('gift',id,text,id);
     } else {
       const {error} = await createNotification(recipient,'gift',id,text,id);
       if (error?.code === '23505') {
@@ -484,7 +489,7 @@ function renderPreviewCoupons() {
     {id:'demo-model',title:'Фотомодель',description:'Фото, видео, кружок или голосовое в формате, на который вы оба согласны.',icon:'📸',cooldown_hours:72},
     {id:'demo-talk',title:'Поговорим начистоту',description:'Выделить время и спокойно обсудить неприятную тему или недопонимание.',icon:'🤝',cooldown_hours:72}
   ];
-  couponRedemptions = {};
+  couponRedemptions = JSON.parse(uGet('demo_coupon_redemptions') || '{}');
   renderCoupons();
 }
 
@@ -618,7 +623,8 @@ const chatDay = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', date
 const chatTime = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit'});
 const previewChatKey = 'shelter-preview-chat';
 const chatReactions = new Map([
-  ['❤️','Сердце'], ['🥰','Нежность'], ['😂','Смешно'], ['👍','Нравится'], ['🔥','Огонь'], ['✨','Искры'],
+  ['❤️','Сердце'], ['🥰','Нежность'], ['👅','Язык'], ['💅','Ногти'],
+  ['😂','Смешно'], ['👍','Нравится'], ['🔥','Огонь'], ['✨','Искры'],
   ['🫂','Обнимаю'], ['😘','Целую'], ['😍','Восхищение'], ['🤭','Смущаюсь'], ['😢','Грустно'],
   ['😮','Удивление'], ['💋','Поцелуй'], ['🥺','Трогательно']
 ]);
@@ -690,7 +696,6 @@ function bindChat() {
     const reaction = event.target.closest('button[data-chat-reaction]');
     if (reaction) {
       const id = chatActionId;
-      closeChatActions();
       void setChatReaction(id,reaction.dataset.chatReaction);
       return;
     }
@@ -917,9 +922,9 @@ function openChatActions(id) {
   if (!message || !currentUser || dialog.open) return;
   chatActionId = id;
   dialog.querySelector('#chat-actions-preview').textContent = chatSnippet(message);
-  const selected = ownChatReaction(message);
+  const selected = ownChatReactions(message);
   dialog.querySelector('.chat-reaction-picker').innerHTML = Array.from(chatReactions, ([emoji,label]) =>
-    `<button type="button" data-chat-reaction="${emoji}" aria-label="${label}" aria-pressed="${selected === emoji}">${emoji}</button>`
+    `<button type="button" data-chat-reaction="${emoji}" aria-label="${label}" aria-pressed="${selected.includes(emoji)}">${emoji}</button>`
   ).join('');
   const own = message.sender_id === currentUser.id;
   dialog.querySelector('[data-chat-action="edit"]').hidden = !own;
@@ -932,8 +937,8 @@ function closeChatActions() {
   chatActionId = null;
 }
 
-function ownChatReaction(message) {
-  return message.shelter_chat_reactions?.find(row => row.user_id === currentUser?.id)?.emoji;
+function ownChatReactions(message) {
+  return (message.shelter_chat_reactions || []).filter(row => row.user_id === currentUser?.id).map(row => row.emoji);
 }
 
 function renderChatReactions(message) {
@@ -953,7 +958,9 @@ async function setChatReaction(id, emoji) {
   const owner = currentUser?.id;
   const message = chatMessages.find(row => row.id === id);
   if (!owner || !message || !chatReactions.has(emoji) || pendingChatReactions.has(id)) return;
-  const remove = ownChatReaction(message) === emoji;
+  const selected = ownChatReactions(message);
+  const remove = selected.includes(emoji);
+  if (selected.length >= 2 && !remove) return showLizaToast('Можно поставить две реакции. Сними одну, чтобы выбрать другую.');
   const attempt = {};
   pendingChatReactions.set(id,attempt);
   try {
@@ -961,19 +968,28 @@ async function setChatReaction(id, emoji) {
       loadPreviewChat();
       const fresh = chatMessages.find(row => row.id === id);
       if (!fresh) return;
-      fresh.shelter_chat_reactions = (fresh.shelter_chat_reactions || []).filter(row => row.user_id !== owner);
+      if (!remove && ownChatReactions(fresh).length >= 2) throw new Error('reaction_limit');
+      fresh.shelter_chat_reactions = (fresh.shelter_chat_reactions || []).filter(row => !(row.user_id === owner && row.emoji === emoji));
       if (!remove) fresh.shelter_chat_reactions.push({user_id:owner,emoji});
       localStorage.setItem(previewChatKey,JSON.stringify(chatMessages));
       renderChat();
     } else {
-      const table = sb.from('shelter_chat_reactions');
-      const {error} = remove ? await table.delete().eq('message_id',id).eq('user_id',owner) :
-        await table.upsert({message_id:id,user_id:owner,emoji},{onConflict:'message_id,user_id'});
+      const {data,error} = await sb.rpc('shelter_set_chat_reaction',{p_message:id,p_emoji:emoji,p_add:!remove});
       if (error) throw error;
       if (currentUser?.id === owner) await loadMessages();
+      if (data === 'limit') throw new Error('reaction_limit');
     }
-  } catch {
-    if (currentUser?.id === owner) showLizaToast('Реакция не сохранилась. Попробуй ещё раз.');
+    if (chatActionId === id) {
+      const updated = chatMessages.find(row => row.id === id);
+      if (updated) {
+        const mine = ownChatReactions(updated);
+        document.querySelectorAll('.chat-reaction-picker button').forEach(button =>
+          button.setAttribute('aria-pressed',String(mine.includes(button.dataset.chatReaction))));
+      }
+    }
+  } catch(error) {
+    if (currentUser?.id === owner) showLizaToast(error.message === 'reaction_limit' ?
+      'Можно поставить две реакции. Сними одну, чтобы выбрать другую.' : 'Реакция не сохранилась. Попробуй ещё раз.');
   } finally {
     if (pendingChatReactions.get(id) === attempt) pendingChatReactions.delete(id);
   }

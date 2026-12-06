@@ -130,7 +130,8 @@ body.orbit-edition[data-edition] #tab-home > .home-card {
 }
 .orbit-edition #tab-home .orbit-portrait {
   width: min(100%, 302px);
-  height: clamp(148px, 47vw, 216px);
+  height: auto;
+  aspect-ratio: 1.35;
 }
 .orbit-edition #tab-home .orbit-portrait::before {
   content: "";
@@ -141,9 +142,9 @@ body.orbit-edition[data-edition] #tab-home > .home-card {
 }
 .orbit-edition #tab-home .orbit-photo {
   inset: 0;
-  background-position: center 59%;
-  background-size: cover;
-  mask-image: radial-gradient(ellipse 54% 55% at 50% 50%, #000 49%, transparent 96%);
+  background-position: center 51%;
+  background-size: 100% auto;
+  mask-image: radial-gradient(ellipse 59% 65% at 50% 50%, #000 68%, transparent 99%);
 }
 .orbit-edition #tab-home .orbit-hero #greeting-title {
   width: auto;
@@ -615,7 +616,7 @@ body.orbit-edition[data-tab="tab-letters"] .chat-compose { padding-block-end: 0;
 
 .chat-reaction-picker, .chat-reactions { display: flex; align-items: center; gap: 5px; }
 .chat-reaction-picker {
-  display: grid; grid-template-columns: repeat(7,minmax(0,1fr));
+  display: grid; grid-template-columns: repeat(8,minmax(0,1fr));
   margin-block: 0 12px;
 }
 .chat-reactions { flex-wrap: wrap; margin-block-start: 7px; }

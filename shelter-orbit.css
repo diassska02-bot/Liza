@@ -156,12 +156,12 @@ body.orbit-edition[data-edition] #tab-home > .home-card {
 }
 .orbit-edition #tab-home .orbit-tiles button {
   min-height: 72px;
-  border-color: #795362;
+  border-color: #79647e;
   border-radius: 16px;
-  background: linear-gradient(140deg, #382532, #2b1d29);
+  background: linear-gradient(140deg, #342b41, #282239);
 }
 .orbit-edition #tab-home .orbit-tiles button[data-orbit-feature] {
-  background: linear-gradient(140deg, #4b2c3b, #33212e);
+  background: linear-gradient(140deg, #42314b, #2e273e);
 }
 .orbit-edition #tab-home .orbit-tiles button span { overflow-wrap: anywhere; }
 .orbit-edition #tab-home .orbit-action svg { color: #f1b691; }
@@ -172,8 +172,8 @@ body.orbit-edition[data-edition] #tab-home > .home-card {
 }
 .orbit-edition #tab-home .orbit-links button svg { display: none; }
 .orbit-edition #tab-home .orbit-add {
-  border-color: #795362;
-  background: #34232e;
+  border-color: #79647e;
+  background: #30273d;
 }
 .orbit-edition #tab-home .home-activity-card {
   border-radius: 18px;
@@ -437,7 +437,7 @@ body.orbit-edition[data-edition] :is(#tab-admin .admin-action-btn,.site-modal-ca
 
 @media (prefers-reduced-motion: no-preference) {
   .home-mist i { animation: home-mist-flow var(--drift) ease-in-out var(--phase) infinite; }
-  .edition-constellation { transform-origin: center; animation: orbit-constellation-drift 13s ease-in-out infinite; }
+  .boot-content .edition-constellation { transform-origin: center; animation: orbit-constellation-drift 13s ease-in-out infinite; }
   .edition-constellation circle { animation: orbit-constellation-twinkle 4.8s ease-in-out infinite; }
   .edition-constellation circle:nth-of-type(2n) { animation-delay: -1.6s; }
   .edition-constellation circle:nth-of-type(3n) { animation-delay: -2.7s; }
@@ -614,7 +614,10 @@ body.orbit-edition[data-tab="tab-letters"] .chat-compose { padding-block-end: 0;
 .home-star #touch-text:empty { margin: 0; }
 
 .chat-reaction-picker, .chat-reactions { display: flex; align-items: center; gap: 5px; }
-.chat-reaction-picker { flex-wrap: wrap; margin-block: 0 12px; }
+.chat-reaction-picker {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr));
+  margin-block: 0 12px;
+}
 .chat-reactions { flex-wrap: wrap; margin-block-start: 7px; }
 .chat-reaction-picker button, .chat-reactions button {
   display: inline-flex; justify-content: center; align-items: center; gap: 4px;
@@ -623,12 +626,50 @@ body.orbit-edition[data-tab="tab-letters"] .chat-compose { padding-block-end: 0;
   color: var(--edition-paper); background: #211e36; cursor: pointer;
   font-size: .96rem;
 }
-.chat-reaction-picker button { flex: 1 1 34px; }
+.chat-reaction-picker button { min-width: 0; }
+@media (max-width: 370px) {
+  .chat-reaction-picker { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
 .chat-reactions button { min-height: 28px; min-width: 42px; font-size: .82rem; }
 .chat-reactions button span { color: #ded0e6; font: 650 .72rem var(--shelter-ui); }
 :is(.chat-reaction-picker,.chat-reactions) button[aria-pressed="true"] {
   border-color: #f6bad5; background: #623e62;
 }
 :is(.home-star-button,.chat-reaction-picker button,.chat-reactions button):focus-visible {
+  outline: 2px solid var(--orbit-gold); outline-offset: 2px;
+}
+
+.orbit-edition .coupon-gift-trigger {
+  width: 100%; min-height: 44px; margin: 2px 0 9px; padding: 8px 12px;
+  border: 1px solid var(--orbit-edge); border-radius: 10px;
+  color: var(--edition-paper); background: #302846;
+  font: 650 .9rem/1.3 var(--shelter-ui); cursor: pointer;
+}
+.orbit-edition .coupon-gift-dialog {
+  width: min(26rem,calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  margin: auto; padding: 16px;
+  border: 1px solid var(--orbit-edge); border-radius: 17px;
+  background: #25223a; color: var(--edition-paper);
+  box-shadow: 0 18px 55px #0c0f20b8;
+}
+.orbit-edition .coupon-gift-dialog::backdrop { background: #0d1026a8; }
+.coupon-gift-dialog h2 { margin: 0 0 4px; font: 600 1.6rem/1.1 var(--shelter-display); }
+.coupon-gift-dialog p, .coupon-gift-feedback { margin: 0 0 14px; color: var(--edition-muted); font-size: .83rem; }
+.coupon-gift-feedback:empty { display: none; }
+.coupon-gift-dialog label { display: block; margin: 0 0 5px; font-weight: 650; }
+.coupon-gift-dialog small { margin-left: 4px; color: var(--edition-muted); font-weight: 400; }
+.coupon-gift-dialog textarea {
+  width: 100%; min-height: 62px; padding: 9px 10px; border: 1px solid var(--orbit-edge);
+  border-radius: 9px; background: #18182b; color: var(--edition-paper); font: 16px var(--shelter-ui); resize: vertical;
+}
+.coupon-gift-dialog .coupon-gift-feedback { margin-block: 5px; }
+.coupon-gift-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.coupon-gift-actions button {
+  min-height: 44px; padding: 0 13px; border: 1px solid var(--orbit-edge); border-radius: 9px;
+  background: #3a3150; color: var(--edition-paper); font: 650 .85rem var(--shelter-ui); cursor: pointer;
+}
+.coupon-gift-actions button[type="submit"] { background: #f4c3a7; color: #231731; }
+.coupon-gift-actions button:disabled { opacity: .65; cursor: default; }
+:is(.coupon-gift-trigger,.coupon-gift-actions button,#gift-hint):focus-visible {
   outline: 2px solid var(--orbit-gold); outline-offset: 2px;
 }

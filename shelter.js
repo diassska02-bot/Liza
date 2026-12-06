@@ -3,59 +3,55 @@ const shelterDemo = ['localhost', '127.0.0.1', ''].includes(location.hostname)
 const previewStarPhrases = [];
 let starPhraseRequest = 0;
 
-function previewStarPhrase(advance) {
+function previewStarPhrase() {
   const key = 'star_deck_v1';
   const state = JSON.parse(uGet(key) || '{"seen":[],"last":null}');
-  if (advance) {
-    let available = previewStarPhrases.map((_, index) => index).filter(index => !state.seen.includes(index));
-    if (!available.length) {
-      state.seen = [];
-      available = previewStarPhrases.map((_, index) => index).filter(index => index !== state.last);
-    }
-    if (!available.length) return '';
-    state.last = available[Math.floor(Math.random() * available.length)];
-    state.seen.push(state.last);
-    uSet(key,JSON.stringify(state));
+  let available = previewStarPhrases.map((_, index) => index).filter(index => !state.seen.includes(index));
+  if (!available.length) {
+    state.seen = [];
+    available = previewStarPhrases.map((_, index) => index).filter(index => index !== state.last);
   }
+  if (!available.length) return '';
+  state.last = available[Math.floor(Math.random() * available.length)];
+  state.seen.push(state.last);
+  uSet(key,JSON.stringify(state));
   return previewStarPhrases[state.last] || '';
 }
 
-async function renderTouchPhrase(advance = false) {
-  const request = ++starPhraseRequest;
+function resetTouchPhrase() {
+  starPhraseRequest++;
+  document.getElementById('constellation-core').disabled = false;
+  document.getElementById('star-button-label').textContent = 'Прикоснись к звезде';
+  document.getElementById('touch-text').textContent = '';
+}
+
+async function touchConstellation() {
   const owner = currentUser?.id;
   const button = document.getElementById('constellation-core');
-  const label = document.getElementById('star-button-label');
-  const text = document.getElementById('touch-text');
-  button.disabled = advance;
-  if (!advance) {
-    text.textContent = '';
-    label.textContent = 'Прикоснись к звезде';
-  }
-  if (!owner || currentRole !== 'user') return;
+  if (!owner || currentRole !== 'user' || button.disabled) return;
+  const request = ++starPhraseRequest;
+  button.disabled = true;
   try {
     let phrase;
-    if (shelterDemo) phrase = previewStarPhrase(advance);
+    if (shelterDemo) phrase = previewStarPhrase();
     else {
-      const {data,error} = await sb.rpc('shelter_star_for_liza',{p_advance:advance});
+      const {data,error} = await sb.rpc('shelter_star_for_liza',{p_advance:true});
       if (error) throw error;
       phrase = data;
     }
-    if (request !== starPhraseRequest || currentUser?.id !== owner || !phrase) return;
-    text.textContent = phrase;
-    label.textContent = 'Ещё от Созвездия';
-    if (advance && !skyReducedMotion.matches) button.animate([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],
+    if (request !== starPhraseRequest || currentUser?.id !== owner) return;
+    if (!phrase) throw new Error('Star phrase unavailable');
+    document.getElementById('touch-text').textContent = phrase;
+    document.getElementById('star-button-label').textContent = 'Ещё от Созвездия';
+    if (!skyReducedMotion.matches) button.animate([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],
       {duration:420,easing:'ease-out'});
   } catch {
-    if (advance && request === starPhraseRequest && currentUser?.id === owner) {
+    if (request === starPhraseRequest && currentUser?.id === owner) {
       showLizaToast('Звезда пока не ответила. Попробуй ещё раз.');
     }
   } finally {
     if (request === starPhraseRequest) button.disabled = false;
   }
-}
-
-function touchConstellation() {
-  if (currentRole === 'user' && !document.getElementById('constellation-core').disabled) void renderTouchPhrase(true);
 }
 
 function renderPreviewPresence() {
@@ -274,18 +270,122 @@ function shelterSetLayout(tabId) {
   document.body.dataset.tab = tabId;
 }
 
+const previewGiftsKey = 'shelter-preview-gifts';
+let giftDraft = null;
+let giftSending = null;
+
+function openGiftNotice() {
+  const dialog = document.getElementById('gift-notice');
+  if (!currentUser || giftSending || dialog.open) return;
+  document.getElementById('gift-status').textContent = '';
+  document.getElementById('gift-feedback').textContent = '';
+  document.getElementById('gift-recipient').textContent = currentRole === 'admin'
+    ? 'Лиза увидит уведомление в «Сегодня для тебя».'
+    : 'Диас увидит уведомление в «Сегодня для тебя».';
+  dialog.showModal();
+}
+
+function closeGiftNotice() {
+  if (!giftSending) document.getElementById('gift-notice').close();
+}
+
+function resetGiftNotice() {
+  giftDraft = giftSending = null;
+  const form = document.getElementById('gift-form');
+  form.reset();
+  document.getElementById('gift-notice').close();
+  document.getElementById('gift-hint').readOnly = false;
+  document.getElementById('gift-send').disabled = false;
+  document.getElementById('gift-status').textContent = '';
+  document.getElementById('gift-feedback').textContent = '';
+}
+
+function readPreviewGifts() {
+  const data = JSON.parse(localStorage.getItem(previewGiftsKey) || '[]');
+  return Array.isArray(data) ? data : [];
+}
+
+function bindGiftNotice() {
+  document.getElementById('gift-form').addEventListener('submit',sendGiftNotice);
+  document.getElementById('gift-notice').addEventListener('cancel',event => {
+    if (giftSending) event.preventDefault();
+  });
+  window.addEventListener('storage',event => {
+    if (shelterDemo && currentUser && event.key === previewGiftsKey) shelterDemoActivity();
+  });
+}
+
+async function sendGiftNotice(event) {
+  event.preventDefault();
+  const sender = currentUser?.id;
+  if (!sender || giftSending) return;
+  const hintInput = document.getElementById('gift-hint');
+  const send = document.getElementById('gift-send');
+  const status = document.getElementById('gift-status');
+  const hint = hintInput.value.trim();
+  if (!giftDraft || giftDraft.hint !== hint) giftDraft = {id:crypto.randomUUID(),hint};
+  const {id} = giftDraft;
+  const recipient = currentRole === 'admin' ? 'user' : 'admin';
+  const headline = currentRole === 'admin' ? 'Диас приготовил тебе подарок' : 'Лиза приготовила тебе подарок';
+  const text = hint ? headline + '. Намёк: ' + hint : headline + '.';
+  const attempt = {};
+  giftSending = attempt;
+  send.disabled = hintInput.readOnly = true;
+  status.textContent = 'Отправляю…';
+  try {
+    if (shelterDemo) {
+      const gifts = readPreviewGifts();
+      gifts.unshift({id,recipient_role:recipient,type:'gift',target_id:id,text});
+      localStorage.setItem(previewGiftsKey,JSON.stringify(gifts));
+    } else {
+      const {error} = await createNotification(recipient,'gift',id,text,id);
+      if (error?.code === '23505') {
+        const existing = await sb.from('notifications').select('id').eq('id',id).eq('created_by',sender)
+          .eq('recipient_role',recipient).eq('type','gift').eq('target_id',id).eq('text',text).maybeSingle();
+        if (existing.error || !existing.data) throw error;
+      } else if (error) throw error;
+    }
+    if (giftSending !== attempt || currentUser?.id !== sender) return;
+    resetGiftNotice();
+    document.getElementById('gift-feedback').textContent = 'Уведомление отправлено.';
+  } catch {
+    if (giftSending === attempt && currentUser?.id === sender) {
+      status.textContent = 'Не удалось отправить. Попробуй ещё раз.';
+    }
+  } finally {
+    if (giftSending === attempt) {
+      giftSending = null;
+      send.disabled = hintInput.readOnly = false;
+    }
+  }
+}
+
 function shelterDemoActivity() {
   resetActivityNotifications();
   const read = readActivityIds('demo_activity_read');
-  notifications = currentRole === 'admin' ? [] : [
+  const samples = currentRole === 'admin' ? [] : [
     {id:'demo-activity-cipher', type:'cipher', target_id:'demo-cipher', text:'Новый шифр: «Звезда у окна»'},
     {id:'demo-activity-poem', type:'poem', target_id:'demo-stars', text:'Новый стих: «Две звезды»'},
-    {id:'demo-activity-song', type:'song', target_id:'demo-audio', text:'Новая песня: «Вечерний сигнал»'},
-    {id:'demo-activity-coupon', type:'coupon', target_id:'demo-movie', text:'Диас использовал купон «Выбор фильма»'}
-  ].map(item => ({...item,is_read:read.includes(item.id)}));
+    {id:'demo-activity-song', type:'song', target_id:'demo-audio', text:'Новая песня: «Вечерний сигнал»'}
+  ];
+  const gifts = readPreviewGifts().filter(item => item.recipient_role === currentRole);
+  notifications = [...gifts,...samples].map(item => ({...item,is_read:read.includes(item.id)}));
   renderNotificationBadges();
   renderHomeActivity();
   observeActivityRows();
+}
+
+function renderPreviewCoupons() {
+  const isAdmin = currentRole === 'admin';
+  couponCatalog = [
+    {id:'demo-verdict',title:isAdmin ? 'Безоговорочно прав' : 'Безоговорочно права',
+      description:'Один несерьёзный спор решается в твою пользу.',icon:'👑',cooldown_hours:72},
+    {id:'demo-wish',title:'Мини-желание',description:'Одно небольшое выполнимое желание на твой выбор.',icon:'✨',cooldown_hours:72},
+    {id:'demo-model',title:'Фотомодель',description:'Фото, видео, кружок или голосовое в формате, на который вы оба согласны.',icon:'📸',cooldown_hours:72},
+    {id:'demo-talk',title:'Поговорим начистоту',description:'Выделить время и спокойно обсудить неприятную тему или недопонимание.',icon:'🤝',cooldown_hours:72}
+  ];
+  couponRedemptions = {};
+  renderCoupons();
 }
 
 function shelterDemoWeather() {
@@ -359,8 +459,9 @@ function shelterStartDemo() {
     setAuthError('');
     switchTab('tab-home');
     shelterDemoActivity();
+    renderPreviewCoupons();
     renderPreviewPresence();
-    void renderTouchPhrase();
+    resetTouchPhrase();
     return;
   }
   document.getElementById('account-name').textContent = currentProfile.display_name;
@@ -374,13 +475,7 @@ function shelterStartDemo() {
   document.querySelector('.edition-header').after(previewSwitch);
   document.getElementById('shared-score-line').textContent = 'Демо-рекорды · Диас — 810 · Лиза — 730';
   loadPreviewChat();
-  couponCatalog = [
-    {id:'demo-movie', title:'Выбор фильма', description:'Ты выбираешь фильм для общего вечера.', icon:'🎬',cooldown_hours:24},
-    {id:'demo-letter',title:'Письмо на ночь',description:'Один тёплый текст перед сном.',icon:'✦',cooldown_hours:48},
-    {id:'demo-song',title:'Песня под настроение',description:'Выбери настроение, а Диас подберёт песню.',icon:'♪',cooldown_hours:72}
-  ];
-  couponRedemptions = {'demo-movie':{used_at:new Date().toISOString()}};
-  renderCoupons();
+  renderPreviewCoupons();
   poemsDatabase = [
     {id:'demo-stars',title:'Две звезды',date:'Пример стихотворения',text:'Между нами города,\nно небо у нас одно.'},
     {id:'demo-night',title:'Тихая ночь',date:'Пример стихотворения',text:'Давно погасли окна,\nа у нас ещё горит свет.'}
@@ -406,7 +501,7 @@ function shelterStartDemo() {
   cipherBook = [{id:'demo-cipher',title:'Звезда у окна',hint:'Код для демо: 160426',mine:false,unlocked:false}];
   renderCityWeather('almaty',8,3,22);
   renderPreviewPresence();
-  void renderTouchPhrase();
+  resetTouchPhrase();
   updateDedovskTime();
   updateAlmatyTime();
   applyTimeOfDay();
@@ -423,7 +518,9 @@ const chatDay = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', date
 const chatTime = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit'});
 const previewChatKey = 'shelter-preview-chat';
 const chatReactions = new Map([
-  ['❤️','Сердце'], ['🥰','Нежность'], ['😂','Смешно'], ['👍','Нравится'], ['🔥','Огонь'], ['✨','Искры']
+  ['❤️','Сердце'], ['🥰','Нежность'], ['😂','Смешно'], ['👍','Нравится'], ['🔥','Огонь'], ['✨','Искры'],
+  ['🫂','Обнимаю'], ['😘','Целую'], ['😍','Восхищение'], ['🤭','Смущаюсь'], ['😢','Грустно'],
+  ['😮','Удивление'], ['💋','Поцелуй'], ['🥺','Трогательно']
 ]);
 const pendingChatReactions = new Map();
 let chatMessages = [];

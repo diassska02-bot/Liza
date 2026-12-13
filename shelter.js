@@ -362,7 +362,6 @@ function followTelegramLink() {
   const url = new URL(location.href);
   const destination = url.searchParams.get('telegram');
   const routes = new Map([
-    ['story','tab-story'],['games','tab-games'],['room','tab-attic'],
     ['home','tab-home'],['letters','tab-letters'],['calendar','tab-calendar'],['coupons','tab-coupons'],
     ['songs','tab-songs'],['gallery','tab-gallery'],['poems','tab-poems'],['cipher','tab-cipher'],
   ]);
@@ -373,12 +372,6 @@ function followTelegramLink() {
     chatLinkTarget = message.toLowerCase();
   }
   url.searchParams.delete('telegram');
-  if(destination==='story'){
-    const id=url.searchParams.get('room');
-    if(/^[0-9a-f-]{36}$/i.test(id||''))uSet('story-room',id);
-    url.searchParams.delete('room');
-    orbitNavigate('tab-games');
-  }
   if (destination === 'letters') url.searchParams.delete('message');
   history.replaceState(history.state,'',url);
   if (tab === 'tab-songs' || tab === 'tab-gallery') orbitNavigate('tab-media');
@@ -664,7 +657,7 @@ function chatSnippet(message) {
 }
 
 function chatIsOpen() {
-  return document.getElementById('tab-letters').classList.contains('active') || Boolean(document.getElementById('bal-dialog')?.open);
+  return document.getElementById('tab-letters').classList.contains('active');
 }
 
 function chatNearBottom(history) {

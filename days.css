@@ -1,0 +1,9 @@
+#days{margin:14px var(--gutter) 28px;color:#eee8de;background:#101e36bc;border:1px solid #758ab357;border-radius:18px;font:15px/1.5 var(--shelter-ui);overflow-wrap:anywhere}
+#days summary{padding:16px;cursor:pointer;color:#ffdda2}#days small{color:#bfcae0;font-size:12px}#days summary small{margin-left:10px}
+#days section{padding:0 16px 16px}#days .row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#days :is(button,input,select){flex:auto;max-width:100%;min-width:0;min-height:44px;margin:0;padding:8px 11px;background:#1c2c46;border:1px solid #879abb66;border-radius:12px;color:#f6f1eb;font:inherit}
+#days input{font-size:16px;color-scheme:dark;width:180px}
+#days button:is(:hover,[aria-pressed=true]){color:#ffda97;background:#344661}
+#daylist>div{white-space:pre-line;padding:10px 0;border-bottom:1px solid #ffffff26}#daylist button{margin-left:10px}
+#results,#daylist{max-height:40dvh;overflow:auto}#results .row button:first-child{text-align:left;flex:1}#results button:last-child{max-width:52px;font-size:21px}
+@media(max-width:650px){#days{margin:12px 14px 100px}#days summary small{display:block;margin-left:0}}

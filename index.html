@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Убежище Созвездия</title>
-  <meta name="theme-color" content="#150f1b">
+  <meta name="theme-color" content="#090f20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -2687,7 +2687,16 @@
 </style>
   <link rel='stylesheet' href='./shelter.css?v=20261129-messages'>
   <link rel='stylesheet' href='./shelter-orbit.css?v=telegram-3'>
-  <script src='./shelter.js?v=telegram-3'></script>
+  <script src='./shelter.js?v=balcony-1'></script>
+<link rel="stylesheet" href="./balcony.css?v=1">
+  <script defer src="./balcony.js?v=1"></script>
+  <link rel="stylesheet" href="./story.css?v=1">
+  <script defer src="./story.js?v=1"></script>
+  <link rel="stylesheet" href="./days.css?v=1"><script defer src="./days.js?v=1"></script>
+  <link rel="stylesheet" href="./room.css?v=1">
+  <link rel="stylesheet" href="./room-objects.css?v=1">
+  <script defer src="./room-objects.js?v=1"></script>
+  <script defer src="./room.js?v=2"></script>
 </head>
 <body class="time-night auth-pending orbit-edition">
   <svg class="orbit-symbols" aria-hidden="true"><symbol id="orbit-icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="orbit-icon-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="orbit-icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-12 5h6m-3-3v6"/></symbol><symbol id="orbit-icon-game" viewBox="0 0 24 24"><path d="M7 7h10c2 0 2.7 1.8 3.1 3.7l1 4.5c.5 2.5-1.7 3.7-3.3 2.3L15 15H9l-2.8 2.5c-1.6 1.4-3.8.2-3.3-2.3l1-4.5C4.3 8.8 5 7 7 7Z"/><path d="M6.4 11h4m-2-2v4m7.6-2h.1m2.4 1.5h.1"/></symbol><symbol id="orbit-icon-key" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="orbit-icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="orbit-icon-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 1v10"/></symbol><symbol id="orbit-icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="orbit-icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
@@ -2782,14 +2791,11 @@
 
 
   <header class="edition-header" aria-label="Убежище">
-    <button class="edition-brand" type="button" onclick="orbitNavigate('tab-home')">Убежище</button>
+    <button class="edition-brand" type="button" onclick="orbitNavigate('tab-home')"><i aria-hidden="true">✦</i> Убежище</button>
     <nav class="edition-nav" aria-label="Основные разделы">
-      <button onclick="orbitNavigate('tab-letters')">Письма</button>
-      <button onclick="orbitNavigate('tab-calendar')">Календарь</button>
-      <button onclick="orbitNavigate('tab-media')">Медиа</button>
-      <button onclick="orbitNavigate('tab-games')">Игры</button>
-    </nav>
-    <svg class="edition-constellation" viewBox="0 0 116 48" aria-hidden="true">
+<button type="button" onclick="orbitNavigate('tab-home')"><span>Дом</span></button><button type="button" onclick="orbitNavigate('tab-letters')"><span>Письма</span></button><button type="button" onclick="orbitNavigate('tab-media')"><span>Медиа</span></button><button type="button" onclick="orbitNavigate('tab-games')"><span>Игры</span></button><button type="button" onclick="orbitNavigate('tab-calendar')"><span>Календарь</span></button>
+</nav><div class="bal-add"><button type="button" onclick="orbitNavigate('tab-share')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-plus"/></svg><span>Добавить</span></button></div>
+<svg class="edition-constellation" viewBox="0 0 116 48" aria-hidden="true">
       <path d="M8 38 L25 19 L58 8 L81 29 L105 37">
         <animate attributeName="d" values="M8 38 L25 19 L58 8 L81 29 L105 37;M8 31 L30 12 L54 22 L77 12 L105 23;M9 18 L31 30 L54 38 L80 24 L105 10;M7 27 L26 34 L57 15 L81 9 L106 27;M8 38 L25 19 L58 8 L81 29 L105 37" dur="18s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.5;.76;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/>
       </path>
@@ -2814,7 +2820,7 @@
         <animate attributeName="cy" values="37;23;10;27;37" dur="18s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;.5;.76;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/>
       </circle>
     </svg>
-    <button class="edition-menu" onclick="toggleSidebar()" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-menu"/></svg></button>
+    <button class="edition-menu" onclick="toggleSidebar()" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar"><span>Ещё</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-menu"/></svg></button>
     <button class="edition-logout" onclick="logoutFromConstellation()">Выйти</button>
   </header>
 
@@ -2823,7 +2829,7 @@
       <div class="dual-weather-grid">
         <div class="dedovsk-bar" id="dedovsk-weather-bar">
           <div class="weather-place">
-            <span class="weather-pin">📍</span>
+            
             <span class="weather-place-name">Дедовск</span><time id="dedovsk-time">—</time>
             <span class="weather-date-mini" id="dedovsk-date" hidden></span>
           </div>
@@ -2831,7 +2837,7 @@
         </div>
         <div class="dedovsk-bar" id="almaty-weather-bar">
           <div class="weather-place">
-            <span class="weather-pin">📍</span>
+            
             <span class="weather-place-name">Алматы</span><time id="almaty-time">—</time>
             <span class="weather-date-mini" id="almaty-date" hidden></span>
           </div>
@@ -2878,6 +2884,7 @@
     <button type="button" class="nav-btn sidebar-logout" onclick="toggleSidebar(); logoutFromConstellation()"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-exit"/></svg><span>Выйти</span></button>
   </nav>
 
+  <dialog id="bal-dialog" aria-label="Чат во время игры"></dialog>
   <dialog class="coupon-gift-dialog telegram-settings-dialog" id="telegram-settings" aria-labelledby="telegram-title" onclose="closeTelegramSettings()">
     <h2 id="telegram-title">Уведомления в Telegram</h2>
     <p>Письма, подарки, купоны, напоминания и новое в Убежище.</p>
@@ -2907,16 +2914,17 @@
     
     <!-- 1. ТВОЙ УГОЛОК (ГЛАВНАЯ) -->
     <div class="tab-content active" id="tab-home">
-      <div class="card home-card">
-        <div class="orbit-hero">
-          <div class="orbit-portrait" role="img" aria-label="Диас и Лиза вместе">
-            <div class="orbit-photo"></div>
-          </div>
-          <h1 id="greeting-title">Привет, Лиза</h1>
-          <p class="partner-presence" data-partner-presence></p>
-        </div>
-
-        <div class="today-panel" hidden>
+      <div class="bal-home">
+<section class="panorama">
+<div class="pan-art" role="img" aria-label="Диас и Лиза под звёздами на балконе"></div>
+<svg class="sky-heart" viewBox="0 0 120 90" aria-hidden="true">
+<path d="M60 80 24 55 8 25 26 9 44 11 58 26 78 8 101 10 112 29 96 57Z"/>
+<circle style="animation-delay:-0s" cx="60" cy="80" r="2.8"/><circle style="animation-delay:-0.47s" cx="24" cy="55" r="1.8"/><circle style="animation-delay:-0.94s" cx="8" cy="25" r="1.8"/><circle style="animation-delay:-1.41s" cx="26" cy="9" r="2.8"/><circle style="animation-delay:-1.88s" cx="44" cy="11" r="1.8"/><circle style="animation-delay:-2.3499999999999996s" cx="58" cy="26" r="1.8"/><circle style="animation-delay:-2.82s" cx="78" cy="8" r="2.8"/><circle style="animation-delay:-3.29s" cx="101" cy="10" r="1.8"/><circle style="animation-delay:-3.76s" cx="112" cy="29" r="1.8"/><circle style="animation-delay:-4.2299999999999995s" cx="96" cy="57" r="2.8"/></svg>
+<div class="pan-info"><h1 id="greeting-title">Привет, Лиза</h1>
+<p class="partner-presence" data-partner-presence></p></div>
+<div id="pan-weather"></div>
+<button id="attic-enter" type="button" onclick="orbitNavigate('tab-attic')"><span aria-hidden="true">✦</span> Наша комната</button></section>
+<div class="today-panel" hidden>
           <div class="today-stat">
             <span class="today-stat-label">Сегодня</span>
             <span class="today-stat-value" id="today-date">--</span>
@@ -2931,34 +2939,68 @@
           <p id="touch-text" aria-live="polite" aria-atomic="true"></p>
         </div>
 
-        <nav class="orbit-home-nav" aria-label="Разделы Убежища">
-          <div class="home-mist" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="orbit-tiles">
-            <button type="button" class="orbit-action" data-orbit-feature onclick="orbitNavigate('tab-letters')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-mail"/></svg><span>Письма</span></button>
-            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-media')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-media"/></svg><span>Медиа</span></button>
-            <button type="button" class="orbit-action " data-orbit-feature onclick="orbitNavigate('tab-calendar')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-cal"/></svg><span>Календарь</span></button>
-            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-games')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-game"/></svg><span>Игры</span></button>
-          </div>
-          <div class="orbit-links">
-            <button type="button" class="orbit-action "  onclick="currentRole === 'admin' ? openAdminSection('ciphers') : orbitNavigate('tab-cipher')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-key"/></svg><span>Шифры</span></button>
-            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-poems')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-book"/></svg><span>Стихи</span></button>
-            <button type="button" class="orbit-action "  onclick="orbitNavigate('tab-coupons')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-ticket"/></svg><span>Купоны</span></button>
-          </div>
-          <button type="button" class="orbit-action orbit-add" onclick="orbitNavigate('tab-share')"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-plus"/></svg>Добавить</button>
-        </nav>
+        <nav class="bal-quick" aria-label="Быстрый доступ">
+<button type="button" onclick="orbitNavigate('tab-letters')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-mail"/></svg><span>Письма</span></button><button type="button" onclick="orbitNavigate('tab-media')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-media"/></svg><span>Медиа</span></button><button type="button" onclick="orbitNavigate('tab-games')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-game"/></svg><span>Игры</span></button><button type="button" onclick="orbitNavigate('tab-coupons')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-ticket"/></svg><span>Купоны</span></button></nav>
+<div class="bal-columns">
+<section id="home-activity-card" aria-labelledby="activity-title">
+<div class="bal-heading"><h2 id="activity-title">Сегодня для тебя</h2><button id="activity-clear" onclick="clearHomeActivity()" disabled>Очистить</button></div>
+<div id="bal-due"></div><div id="home-activity-list"></div>
+<button id="bal-more" hidden aria-expanded="false" aria-controls="home-activity-list">Показать все</button>
+</section>
+<button class="bal-game" id="bal-catcher" onclick="orbitNavigate('tab-catcher')">
+<small id="bal-score">Мини-игра</small><strong>Ловец звёзд</strong><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3 14 9-14 9Z"/></svg>Играть</span></button>
+</div>
+<nav class="bal-tools" aria-label="Другие возможности">
+<a href="https://t.me/LisaKisa_agent_bot?start=god" target="_blank" rel="noopener noreferrer" id="bal-god"><i aria-hidden="true">✦</i>Позвать Боженьку</a>
+<button type="button" onclick="orbitNavigate('tab-coupons')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-ticket"/></svg><span>Купоны</span></button>
+<button onclick="currentRole==='admin'?openAdminSection('ciphers'):orbitNavigate('tab-cipher')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-key"/></svg>Шифры</button>
+<button type="button" onclick="orbitNavigate('tab-poems')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-book"/></svg><span>Стихи</span></button></nav>
+<nav class="bal-dock" aria-label="Навигация">
+<button type="button" onclick="orbitNavigate('tab-home')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-home"/></svg><span>Дом</span></button><button type="button" onclick="orbitNavigate('tab-calendar')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-cal"/></svg><span>Календарь</span></button><button type="button" onclick="orbitNavigate('tab-share')"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-plus"/></svg><span>Добавить</span></button>
+<button onclick="toggleSidebar()"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#orbit-icon-menu"/></svg>Ещё</button></nav>
+</div></div>
 
-        <section class="home-bottom-card home-activity-card" id="home-activity-card" aria-labelledby="activity-title">
-          <div class="activity-heading">
-            <span aria-hidden="true">✦</span>
-            <strong id="activity-title">Сегодня для тебя</strong>
-            <button type="button" id="activity-clear" onclick="clearHomeActivity()" disabled>Очистить</button>
-          </div>
-          <div class="activity-list" id="home-activity-list"></div>
-        </section>
-      </div>
+<section class="tab-content" id="tab-attic" aria-label="Наша комната">
+ <div class="attic-wrap">
+  <div class="attic-head"><button class="back-btn" onclick="orbitNavigate('tab-home')">Дом</button>
+  <h1>Наша комната</h1><button id="attic-labels" aria-pressed="false" aria-label="Подписать предметы">?</button></div>
+  <div class="attic-grid">
+   <div id="attic-scene">
+    <div id="attic-layer">
+     <div id="attic-sky"></div><i class="drape"></i><i class="drape right"></i>
+     <i class="resident dias"></i><i class="resident liza"></i><i class="resident kitten"></i>
+     <div id="attic-spots"></div>
+     <div id="attic-spark" aria-hidden="true"></div>
     </div>
-
-    <section class="tab-content" id="tab-media">
+   </div>
+   <div id="attic-controls">
+    <p class="partner-presence" data-partner-presence></p>
+    <p id="attic-news" role="status"></p>
+    <div class="attic-row"><button data-gesture="hug">Обнять</button><button data-gesture="kiss">Поцеловать</button><button data-gesture="stroke">Погладить</button></div>
+    <div class="attic-row"><button id="attic-note">Записки</button><button id="attic-pet">Наш кот</button><button id="attic-tilt" hidden>Наклон</button></div>
+    <form id="attic-paper" hidden>
+     <p id="attic-inbox"></p><textarea aria-label="Записка" maxlength="240" required rows="3" placeholder="Оставить записку…"></textarea>
+     <button>Оставить записку</button>
+    </form>
+    <div id="attic-cat" hidden><p id="attic-care"></p><div class="attic-row"><button data-pet="feed">Покормить</button><button data-pet="stroke">Погладить кота</button></div></div>
+    <details id="attic-evening">
+     <summary>Вечер вдвоём</summary>
+     <div class="attic-row"><button data-mode="film" aria-pressed="true">Фильм</button><button data-mode="pick">Рулетка</button><button data-mode="date">Свидание</button></div>
+     <form id="attic-choice">
+      <p id="attic-rule"></p>
+      <input aria-label="Мой вариант" maxlength="90" required placeholder="Название фильма">
+      <button>Предложить</button>
+     </form>
+     <p id="attic-options"></p>
+     <button id="attic-draw">Выбрать</button>
+     <p id="attic-result" aria-live="polite"></p>
+    </details>
+    <p id="attic-feedback" role="status"></p>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="tab-content" id="tab-media">
       <div class="card">
         <button class="back-btn" type="button" onclick="switchTab('tab-home')">Твой уголок</button>
         <h1>Медиа</h1>
@@ -2973,10 +3015,19 @@
       <div class="card">
         <button class="back-btn" type="button" onclick="switchTab('tab-home')">Твой уголок</button>
         <h1>Игры</h1>
+        <div id="story-library"></div>
         <div class="admin-command-grid section-card-grid">
           <button class="admin-command-card" type="button" onclick="switchTab('tab-catcher')"><span class="admin-command-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#orbit-icon-star"/></svg></span><span class="admin-command-copy"><b>Ловец звёзд</b><small id="hub-score-meta">Рекорд: 0</small></span><span class="admin-command-arrow edition-chevron" aria-hidden="true"></span></button>
         </div>
       </div>
+    </section>
+    <section class="tab-content" id="tab-story" aria-label="Сюжетная игра">
+      <div class="story-top">
+        <button class="back-btn" onclick="switchTab('tab-games')">К играм</button>
+        <button class="bal-chat-open" onclick="openGameChat()">Чат</button>
+      </div>
+      <div id="story-room"></div>
+      <p id="story-status" role="status"></p>
     </section>
     <!-- 2. ВВОД ШИФРА И КНИГА ОТКРЫТЫХ ТАЙН -->
     <section class="tab-content" id="tab-share"></section>
@@ -3155,6 +3206,7 @@
     <div class="tab-content" id="tab-catcher">
       <div class="card">
         <button class="back-btn" onclick="switchTab('tab-games')">К играм</button>
+        <button class="bal-chat-open" onclick="openGameChat()">Чат</button>
         <div class="protocol-tag">Мини-аркада</div>
         <h1>Ловец звёзд</h1>
         
@@ -3450,13 +3502,13 @@
 
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./mini.js?v=1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // ===== ВСТАВЬ ДВЕ СТРОКИ ИЗ SUPABASE → Project Settings → API =====
     const SUPABASE_URL = "https://etpgsduknslmocyvdist.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_GDqeQlkJLs5Gv883Fz0fXw_fyIIsEUM";
 
-    const sb = shelterDemo ? null : window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = shelterDemo ? null : window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, miniMode ? {auth:{persistSession:false,detectSessionInUrl:false,storageKey:'shelter-mini'}} : {});
     let currentUser = null;
     let currentProfile = null;
     let currentRole = 'user';
@@ -3532,7 +3584,7 @@
         savePlayerState(true);
         pauseStarGame();
         await markPresence(false);
-        const {error}=await sb.auth.signOut();
+        const {error}=await sb.auth.signOut({scope:'local'});
         if(error)throw error;
         const channels=[realtimeChannel,realtimeV3].filter(Boolean);
         realtimeChannel=realtimeV3=null;
@@ -3598,6 +3650,7 @@
     }
 
     async function showAuthScreen() {
+      document.getElementById('bal-dialog').close();
       if (currentUser) pauseStarGame();
       if (currentUser) resetSongPlayback();
       resetChat();
@@ -3643,7 +3696,7 @@
         try {
           if (!authConfigured()) { await showAuthScreen(); setAuthError('Вход пока недоступен.'); return; }
           if (session?.user) await bootAuthenticatedApp(session);
-          else await showAuthScreen();
+          else if(!miniMode || _event!=='INITIAL_SESSION') await showAuthScreen();
         } catch (e) {
           console.error(e);
           setAuthError('Не удалось загрузить профиль. Попробуй войти снова.');
@@ -4072,13 +4125,16 @@
     let navigationRevision = 0;
 
     function setActiveTabUI(tabId) {
-      if (tabId !== 'tab-catcher') pauseStarGame();
-      if (tabId === 'tab-home') resetTouchPhrase();
+      if (tabId !== 'tab-catcher') { document.getElementById('bal-dialog').close(); pauseStarGame(); }
+      if (tabId === 'tab-home') {
+        resetTouchPhrase();
+        if(typeof refreshBalconyGame==='function')refreshBalconyGame();
+      }
       shelterSetLayout(tabId);
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(tabId); if (target) target.classList.add('active');
-      const navId = { 'tab-songs':'tab-media', 'tab-gallery':'tab-media', 'tab-catcher':'tab-games' }[tabId] || tabId;
+      const navId = { 'tab-songs':'tab-media', 'tab-gallery':'tab-media', 'tab-catcher':'tab-games','tab-story':'tab-games' }[tabId] || tabId;
       const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => (b.getAttribute('onclick') || '').includes(navId));
       if (matchingNav) matchingNav.classList.add('active');
       const sidebar = document.getElementById('sidebar'); if (sidebar?.classList.contains('active')) toggleSidebar();
@@ -4197,7 +4253,7 @@
       let tab = saved?.tab || uGet(LAST_TAB_KEY) || 'tab-home';
       if (tab === 'tab-admin' || !document.getElementById(tab)) tab = 'tab-home';
       const nested = saved?.tab === tab ? saved.nested : null;
-      const parent = {'tab-songs':'tab-media','tab-gallery':'tab-media','tab-catcher':'tab-games'}[tab];
+      const parent = {'tab-songs':'tab-media','tab-gallery':'tab-media','tab-catcher':'tab-games','tab-story':'tab-games'}[tab];
       recordPlace('tab-home',null,true);
       if (parent) recordPlace(parent);
       if (tab !== 'tab-home') recordPlace(tab);
@@ -4317,6 +4373,7 @@
     function updateGameHighScoreUI() {
       const homeScore = document.getElementById('hub-score-meta');
       const gameScoreEl = document.getElementById('game-high-score');
+      if(typeof refreshBalconyGame==='function')refreshBalconyGame();
       if (homeScore) homeScore.innerText = `рекорд: ${gameHighScore}`;
       if (gameScoreEl) gameScoreEl.innerText = gameHighScore;
     }
@@ -5846,7 +5903,7 @@
       const seen=(uGet(key)||'').split(',');
       if(due.some(reminder=>!seen.includes(String(reminder.id)))){
         uSet(key,[...new Set([...seen.filter(Boolean),...due.map(reminder=>String(reminder.id))])].join(','));
-        showLizaToast(`◷ ${escapeHtml(label)}`);
+        if(document.body.dataset.tab!=="tab-home") showLizaToast(`◷ ${escapeHtml(label)}`);
       }
     }
 
@@ -6007,7 +6064,7 @@
       updateDedovskDate(); updateAlmatyDate();
     }, 60000);
 
-    if (shelterDemo) shelterStartDemo();
+    if (shelterDemo) shelterStartDemo(); else if(sb && miniMode) void startMini();
     else if (!sb) {
       showAuthScreen();
       setAuthError('Не удалось подключить вход. Обнови страницу.');

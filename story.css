@@ -1,0 +1,30 @@
+#tab-story,#story-library{width:min(100%,820px);margin:0 auto 24px;color:#f9efe1;text-align:left;font:16px/1.52 var(--shelter-ui,sans-serif)}
+#tab-story{padding:0 14px 42px}
+.story-top,.st-options,.st-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.story-top,.st-options{justify-content:space-between;margin:12px 0}
+#tab-story .story-top button{margin:0}
+#story-room,#story-library{border:1px solid #7893ba60;border-radius:22px;padding:clamp(14px,3vw,28px);background:#0b162be8}
+#story-room:empty,#story-library:empty,#story-status:empty,.bal-home #bal-catcher[hidden],.bal-home #story-resume[hidden]{display:none!important}
+.bal-home #story-resume,.st-banner{background:linear-gradient(90deg,#081025dd,transparent 95%),url(dawn.webp) center/cover}
+.st-banner{display:flex;flex-direction:column;justify-content:end;border-radius:14px;min-height:clamp(145px,23vw,236px);padding:clamp(14px,2vw,26px);text-shadow:0 2px 8px #020618}
+.st-banner.st-sun{background-image:linear-gradient(90deg,#081025dd,transparent),url(balcony-day.webp)}
+.st-banner.st-scope{background-image:linear-gradient(90deg,#081025dd,transparent),url(observatory.webp)}
+body.orbit-edition .st-banner h2{font:600 clamp(28px,4vw,48px)/1.06 var(--display);color:#fff3df;margin:5px 0 0;text-align:left}
+:is(#story-room,#story-library) small{color:#e5d6c1;font-size:14px}
+:is(#story-room,#story-library) p{color:#ebeff9;font-size:16px;line-height:1.53;margin:14px 0}
+:is(#story-room,#story-library) details{font-size:14px;color:#c9d8f1;margin-top:10px}
+:is(#story-room,#story-library) summary{cursor:pointer;padding:7px 0;color:#ffd497}
+#story-room .st-log p{font-size:14px;color:#cfdaec}
+#story-room aside{border-left:2px solid #f7c887;background:#ffd9960e;border-radius:0 12px 12px 0;padding:12px 15px;margin:14px 0}
+#story-room aside strong{display:block;font-size:14px;color:#ffd499}
+body.orbit-edition :is(#tab-story,#story-library) button[data-act],#story-library select{cursor:pointer;min-height:46px;padding:10px 14px;font:600 15px/1.3 var(--shelter-ui,sans-serif);text-transform:none;letter-spacing:normal;background:#1a2b48;color:#eef4ff;border:1px solid #49638b;border-radius:14px;flex:1 1 auto;width:auto;margin:0}
+body.orbit-edition :is(#tab-story,#story-library) button[data-act]:is(:hover,:focus-visible,[data-act=pair],[data-act=join]){color:#142039;background:#ffdaa7}
+#story-library select{flex:none}
+#story-library label{display:flex;align-items:center;gap:6px;font-size:14px;color:#dbe8fa;margin:0}
+#story-library input{width:18px;height:18px;accent-color:#ffd599;margin:0}
+.st-actions:not(:empty){margin-top:12px}
+@media(max-width:580px){#story-room .st-actions button[data-act]{flex-basis:100%}#tab-story{padding-inline:4px}.st-options{gap:6px}#story-library select{padding:8px}}
+
+body.orbit-edition[data-tab=tab-story] :is(.edition-weather,#calendar-due-banner){display:none!important}
+.bal-home #story-resume.st-post{background-image:linear-gradient(90deg,#081025dd,transparent),url(observatory.webp)}
+body.orbit-edition #story-library button[aria-pressed=true]{border-color:#ffce92;color:#ffdaae;background:#423446}

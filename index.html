@@ -3450,6 +3450,7 @@
 
   </div>
 
+  <script src="./library.js?v=4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // ===== ВСТАВЬ ДВЕ СТРОКИ ИЗ SUPABASE → Project Settings → API =====
@@ -3594,10 +3595,10 @@
       updateGameHighScoreUI(); updateLastVisitText(); updateHomeActivity(); saveLastVisit();
       appBootedUserId = currentUser.id;
       restoreSavedPlace();
-      followTelegramLink();
+      followTelegramLink();window.shelfRoute?.();
     }
 
-    async function showAuthScreen() {
+    async function showAuthScreen() {document.getElementById('shelf')?.close();
       if (currentUser) pauseStarGame();
       if (currentUser) resetSongPlayback();
       resetChat();
@@ -4652,7 +4653,7 @@
       const {data,error}=await sb.from('poems').select('*').eq('published',true).order('created_at',{ascending:false});
       status.textContent=error?'Не удалось загрузить стихи.':'';
       if(error)return;
-      poemsDatabase=(data||[]).map(p=>({id:p.id,title:p.title,date:p.subtitle||formatDbDate(p.created_at),text:String(p.body||'').replace(/\\n/g,'\n'),remote:true,created_at:p.created_at})); remotePoemIds=new Set(poemsDatabase.map(p=>p.id));
+      poemsDatabase=(data||[]).map(p=>({id:p.id,title:p.title,date:p.subtitle||formatDbDate(p.created_at),text:String(p.body||'').replace(/\\n/g,'\n'),remote:true,created_by:p.created_by,created_at:p.created_at})); remotePoemIds=new Set(poemsDatabase.map(p=>p.id));
       document.getElementById('poem-count-label').textContent=`Сборник стихов (${poemsDatabase.length})`; renderPoemsList(); const c=document.getElementById('adm-poems-count');if(c)c.textContent=poemsDatabase.length;
     }
     async function adminPublishPoem(){
@@ -5081,7 +5082,7 @@
     function toggleSongPlayback(){const a=document.getElementById('song-audio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();}
     function seekSong(delta){const a=document.getElementById('song-audio');a.currentTime=Math.max(0,Math.min(a.duration||0,a.currentTime+delta));savePlayerState();}
     function toggleSongLoop(){const a=document.getElementById('song-audio');a.loop=!a.loop;syncPlayerUi();savePlayerState();}
-    async function playAdjacentSong(dir){if(!songsDatabase.length)return;let i=songsDatabase.findIndex(x=>x.id===currentlyOpenSongId);if(i<0)i=0;else i=(i+dir+songsDatabase.length)%songsDatabase.length;await prepareSong(songsDatabase[i].id,{autoplay:true});}
+    async function playAdjacentSong(dir){if(await window.shelfNext?.(dir))return;if(!songsDatabase.length)return;let i=songsDatabase.findIndex(x=>x.id===currentlyOpenSongId);if(i<0)i=0;else i=(i+dir+songsDatabase.length)%songsDatabase.length;await prepareSong(songsDatabase[i].id,{autoplay:true});}
     function setupMediaSession(song,cover){if(!('mediaSession'in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:song.title,artist:'Созвездие',album:song.subtitle||'Архив песен',artwork:cover?[{src:cover}]:[]});try{navigator.mediaSession.setActionHandler('play',()=>document.getElementById('song-audio').play());navigator.mediaSession.setActionHandler('pause',()=>document.getElementById('song-audio').pause());navigator.mediaSession.setActionHandler('previoustrack',()=>playAdjacentSong(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>playAdjacentSong(1));navigator.mediaSession.setActionHandler('seekbackward',()=>seekSong(-10));navigator.mediaSession.setActionHandler('seekforward',()=>seekSong(10));}catch(e){}}
     function syncPlayerUi(){
       const a=document.getElementById('song-audio');
